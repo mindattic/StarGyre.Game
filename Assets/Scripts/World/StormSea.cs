@@ -153,6 +153,8 @@ namespace StarGyre
             static readonly Color Under = new Color(0.1f, 0.085f, 0.14f), Over = new Color(1f, 0.96f, 0.92f);
             readonly List<Vector3> v = new List<Vector3>();
             readonly List<Vector2> uv = new List<Vector2>();
+            readonly List<Vector4> on = new List<Vector4>();       // each corner's place on its own card, without which it is drawn as a plain square
+            readonly List<Vector4> its = new List<Vector4>();
             readonly List<Color> tint = new List<Color>();
             readonly List<int> tris = new List<int>();
 
@@ -171,13 +173,15 @@ namespace StarGyre
                     tint.Add(t);
                 }
                 uv.AddRange(card.uv);
+                card.GetUVs(1, its);
+                foreach (Vector4 c in its) on.Add(new Vector4(c.x, c.y, c.z + first * 0.61f, 1f));
                 foreach (int i in card.triangles) tris.Add(first + i);
             }
 
             public MeshRenderer On(Transform parent, string name, Material m, float z)
             {
                 var mesh = new Mesh { name = "cloud" };
-                mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(tint); mesh.SetTriangles(tris, 0);
+                mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, on); mesh.SetColors(tint); mesh.SetTriangles(tris, 0);
                 mesh.RecalculateBounds();
                 return MeshKit.Child(parent, name, mesh, m, new Vector3(0f, 0f, z), Vector3.zero).GetComponent<MeshRenderer>();
             }
@@ -821,7 +825,7 @@ namespace StarGyre
                 strike = 0f;
                 flash = 1f;
                 bolt = (bolt + UnityEngine.Random.Range(1, now.Bolts.Count)) % now.Bolts.Count;
-                if (AudioHub.I != null) AudioHub.I.Play(Sfx.BigBoom, 0.12f * first, 0.5f);
+                if (AudioHub.I != null) AudioHub.I.Play(Sfx.Thunder, 0.35f * first, 0.8f);
             }
             flash = Mathf.Max(0f, flash - 2.4f * dt);
             for (int i = 0; i < now.Bolts.Count; i++)
