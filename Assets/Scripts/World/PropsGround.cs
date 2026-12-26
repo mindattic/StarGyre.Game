@@ -25,6 +25,8 @@ namespace StarGyre
             public bool Holds;              // dry, still and cool enough to put a thing on
             public float Drift;
             internal float Reach;
+            /// <summary>This part goes its own way within its piece; and if so, whether what stands on it would stay upright (RSG-T346).</summary>
+            public bool Moves, Upright = true;
             internal Vector3 Was, WasIn;
             internal Quaternion Turned, TurnedIn, Way;
             internal Vector3[] V;
@@ -108,7 +110,7 @@ namespace StarGyre
                     if (m == null || m.renderQueue >= 2500 || Solid.IsBent(m)) continue;
                     var f = r.GetComponent<MeshFilter>();
                     Mesh mesh = f != null ? f.sharedMesh : null;
-                    if (mesh == null || !mesh.isReadable) continue;
+                    if (mesh == null || !mesh.isReadable || mesh.GetTopology(0) != MeshTopology.Triangles) continue;
                     Transform t = r.transform;
                     Vector3 s = t.lossyScale;
                     float big = Mathf.Max(Mathf.Abs(s.x), Mathf.Max(Mathf.Abs(s.y), Mathf.Abs(s.z)));
@@ -118,7 +120,7 @@ namespace StarGyre
                     {
                         R = r, T = t, Mesh = mesh, It = it, Holds = rides && Firm(m) && Dry(t.name),
                         Reach = Vector3.Distance(t.TransformPoint(b.center), it.T.position) + b.extents.magnitude * big + 0.5f,
-                        Was = it.Pos, WasIn = t.localPosition, Turned = it.T.localRotation, TurnedIn = t.localRotation, Way = Way(it.Pos.z)
+                        Was = it.Pos, WasIn = it.T.InverseTransformPoint(t.position), Turned = it.T.localRotation, TurnedIn = Quaternion.Inverse(it.T.rotation) * t.rotation, Way = Way(it.Pos.z)
                     });
                 }
             }
@@ -240,16 +242,27 @@ namespace StarGyre
             bool aimed = led < slid;
             float dx = s.It.Pos.x - s.Was.x, dy = s.It.Pos.y - s.Was.y;
             if (Mathf.Min(led, slid) > 0.015f || dx * dx + dy * dy > 0.02f) n.Still = false;
-            if (s.T != t && ((s.T.localPosition - s.WasIn).sqrMagnitude > 0.0004f || Apart(s.T.localRotation, s.TurnedIn) > 0.01f)) n.Still = false;
+            if (s.T != t)
+            {
+                // Measured from the piece itself, for what turns it may be any joint between.
+                Quaternion lies = Quaternion.Inverse(t.rotation) * s.T.rotation;
+                if (Apart(lies, s.TurnedIn) > 0.002f)
+                {
+                    Quaternion d = lies * Quaternion.Inverse(s.TurnedIn);
+                    s.Moves = true;
+                    if (Mathf.Abs((t.localRotation * new Vector3(d.x, d.y, d.z).normalized).y) < 0.97f) s.Upright = false;
+                }
+                if ((t.InverseTransformPoint(s.T.position) - s.WasIn).sqrMagnitude > 0.0004f) { s.Moves = true; s.Upright = false; }
+                if (!s.Upright) n.Still = false;
+            }
             n.In = Matrix4x4.Translate(s.It.Pos) * Matrix4x4.Rotate(aimed ? Quaternion.Inverse(way) : Quaternion.identity) * Matrix4x4.Translate(-t.position) * s.T.localToWorldMatrix;
             return true;
         }
 
-        /// <summary>From the flat reckoning to the item's own, so that a thing stays on it wherever it goes.</summary>
+        /// <summary>From the flat reckoning to the very part's own, so that a thing stays where it was set on it, wherever that goes and however it turns.</summary>
         public Matrix4x4 Onto(Source s)
         {
-            // Mesh to flat is n.In, mesh to world the transform's; the mesh drops out.
-            foreach (Near n in near) if (n.S == s) return s.It.T.worldToLocalMatrix * s.T.localToWorldMatrix * n.Out;
+            foreach (Near n in near) if (n.S == s) return n.Out;
             return Matrix4x4.identity;
         }
 
@@ -402,6 +415,6 @@ namespace StarGyre
         }
 
         /// <summary>Whether two surfaces go along together, so that one group may stand on both.</summary>
-        public static bool Together(Source a, Source b) => a != null && b != null && (a == b || (a.It != null ? a.It == b.It : b.It == null && a.Drift == b.Drift));
+        public static bool Together(Source a, Source b) => a != null && b != null && (a == b || (a.It != null ? a.It == b.It && !a.Moves && !b.Moves : b.It == null && a.Drift == b.Drift));
     }
 }

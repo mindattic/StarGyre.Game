@@ -49,7 +49,7 @@ namespace StarGyre
         {
             if (shapes.TryGetValue(mesh, out Shape s)) return s;
             shapes[mesh] = s = new Shape { Mesh = mesh, Box = !mesh.isReadable };
-            if (!s.Box) { mesh.GetVertices(s.V); s.T = mesh.triangles; Chunk(s); }
+            if (!s.Box) { mesh.GetVertices(s.V); s.T = mesh.GetTopology(0) == MeshTopology.Triangles ? mesh.triangles : new int[0]; Chunk(s); }
             return s;
         }
 
