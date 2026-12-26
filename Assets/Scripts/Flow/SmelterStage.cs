@@ -6,7 +6,7 @@ namespace StarGyre
 {
     /// <summary>
     /// Stage 67, THE SMELTER (RSG-T137): the Cordon's foundry, where captured ships go in whole. Forge presses slam across half the lane, left die and
-    /// right die in turn, on one steady beat; white-hot billets cross between them; and the last plate of the DAUNTLESS goes into the pour. THE CRUCIBLE runs it.
+    /// right die in turn, on one steady beat; white-hot billets cross between them; and the warship DAUNTLESS goes whole into the pour. THE CRUCIBLE runs it.
     /// </summary>
     public static class SmelterStage
     {
@@ -21,8 +21,8 @@ namespace StarGyre
             l.Add(new BannerStep("", "Forge presses ahead - left, right, left, right", 2.2f));
             l.Add(Line((0f, 'L', 0f), (2f, 'R', 0f), (2f, 'L', 0f), (2f, 'R', 0f), (2f, 'H', 90f)));
             l.Add(new WaveStep(new WaveSpec { Pattern = "2V2V2V2V2V2V", Also = "RepairTender Splitter", Streams = 3, SpinTurns = -1.4f, EnterTime = 2.6f, FormationSpin = 0.3f, DiveEvery = 1.9f, FireEvery = 2.3f, ShotSpeed = 16.5f, TimeLimit = 17f }));
-            // The moment: the last plate of a warship goes into the vat, and you fly on through the spray it sends up.
-            l.Add(new SceneStep(LastPlate.Create, 11.5f));
+            // The moment: a captured warship breaks loose, comes over you, and goes down whole in the river of metal ahead.
+            l.Add(new SceneStep(Dauntless.Create, 11.5f));
             l.Add(new BannerStep("", "Billets on the line - go over or under them", 2f));
             l.Add(Line((0f, 'H', 0f), (2f, 'R', 20f), (2f, 'V', 0f), (2f, 'L', -20f), (2f, 'H', 60f)));
             l.Add(new BannerStep("", "It won't stand much longer - watch the posts", 1.6f));
@@ -177,111 +177,104 @@ namespace StarGyre
     }
 
     /// <summary>
-    /// The stage's set piece: a crane lets the last plate of a warship's side down into the vat, her name still on it, and it goes in as you come up to
-    /// it. What it sends up is thrown right across the lane: light only, and you fly through it.
+    /// The stage's set piece (RSG-T337): the warship Dauntless makes a run for it. She comes over you from behind, burning, under the roof of the hall, and
+    /// can't hold herself up: she comes down in the river of metal ahead of you, ploughs along it on her keel with a wave of it going up on either hand,
+    /// loses way, and founders beneath you. What she throws up is light only, and you fly through it.
     /// </summary>
-    public sealed class LastPlate : StageScene
+    public sealed class Dauntless : StageScene
     {
-        const string Name = "DAUNTLESS";
-        const float Goes = 6.6f, Lasts = 13f;
-        const int Drops = 56;
-        // Each letter in five rows of four, top row first, a bit for each square it fills, the left one the highest.
-        static readonly Dictionary<char, int[]> Letters = new Dictionary<char, int[]>
-        {
-            ['D'] = new[] { 14, 9, 9, 9, 14 }, ['A'] = new[] { 6, 9, 15, 9, 9 }, ['U'] = new[] { 9, 9, 9, 9, 6 }, ['N'] = new[] { 9, 13, 15, 11, 9 }, ['T'] = new[] { 15, 6, 6, 6, 6 },
-            ['L'] = new[] { 8, 8, 8, 8, 15 }, ['E'] = new[] { 15, 8, 14, 8, 15 }, ['S'] = new[] { 7, 8, 6, 1, 14 }
-        };
-        sealed class Drop { public MeshRenderer R; public Vector3 Go; public float At, Life; }
+        const float River = -21f, Wide = 21f, Falls = 1.9f, Strikes = 3f, Slows = 5.6f, Lasts = 11f;
+        const int Drops = 46;
+        sealed class Drop { public Transform T; public Vector3 Go; public float At, Life; }
         readonly List<Drop> drops = new List<Drop>();
-        Transform set, plate;
-        MeshRenderer bath, glare;
-        bool gone;
+        Transform hull;
+        MeshRenderer glare;
+        float high, flareIn, z = -48f, pace = 52f;
+        bool struck;
 
         public static void Create(Game g)
         {
-            var p = Begin<LastPlate>(g, "Last Plate");
+            var p = Begin<Dauntless>(g, "Dauntless");
             p.Build();
             p.Step(0f);
         }
 
         void Build()
         {
-            Material iron = Skins.Of(Surface.Plate, new Color(0.15f, 0.14f, 0.14f), 9f, 0.06f), hull = Skins.Of(Surface.Plate, new Color(0.34f, 0.42f, 0.52f), 9f, 0.12f), pale = Skins.Of(Surface.Plate, new Color(0.42f, 0.38f, 0.34f), 6f, 0.08f);
-            set = Smith.Node(transform, "Pour");
-            // The vat, sunk below the lane on the right.
-            Smith.Bit(set, "Vat", Foundry.Lathe("smelter great vat", 30, new Vector2(-9f, 0f), new Vector2(-9f, 9f), new Vector2(-6f, 11.4f), new Vector2(-0.6f, 12.4f), new Vector2(0f, 13f), new Vector2(0.7f, 12.9f), new Vector2(0.7f, 11.4f), new Vector2(-2f, 11f), new Vector2(-2f, 0f)), iron, new Vector3(0f, -13f, 0f), new Vector3(-90f, 0f, 0f));
-            for (int k = 0; k < 10; k++) Smith.Bit(set, "Rib", MeshKit.Box(new Vector3(0.9f, 8f, 1f)), pale, new Vector3(12.2f * Mathf.Cos(k * 0.628f), -17.4f, 12.2f * Mathf.Sin(k * 0.628f)), new Vector3(0f, -k * 36f, 0f));
-            bath = Smith.Bit(set, "Bath", Foundry.Lathe("smelter bath", 26, new Vector2(0f, 11.4f), new Vector2(0.2f, 6f), new Vector2(0.3f, 0f)), Look.Glow(new Color(1f, 0.74f, 0.36f), 1f), new Vector3(0f, -14f, 0f), new Vector3(-90f, 0f, 0f)).GetComponent<MeshRenderer>();
-            glare = Signals.Light(set, "Glare", Look.HaloCard, new Vector3(0f, -9f, -6f), 38f);
-            // The last plate, bent where it was cut out of her, on four chains from a crab overhead.
-            plate = Smith.Node(set, "Plate");
-            Smith.Bit(plate, "Side", Foundry.Sheet("smelter last plate", 14, 6, (u, v) =>
-            {
-                float x = (u - 0.5f) * 21f, torn = 0.5f * Mathf.Sin(u * 31f) + 0.35f * Mathf.Sin(u * 57f + 1f);
-                return new Vector3(x, Mathf.Lerp(-3.8f - (v < 0.1f ? torn : 0f), 3.8f, v), 0.011f * x * x);
-            }, (u, v) => 0.5f), hull);
-            for (int k = 0; k < 6; k++) Smith.Bit(plate, "Frame", MeshKit.Box(new Vector3(0.4f, 7.4f, 0.9f)), iron, new Vector3((k - 2.5f) * 3.7f, 0f, 0.8f + 0.011f * Mathf.Pow((k - 2.5f) * 3.7f, 2f)));
-            Act01A.Weld(plate, "smelter name", Look.Lit(new Color(0.86f, 0.88f, 0.9f), 0.5f), s =>
-            {
-                const float cell = 0.42f;
-                float wide = Name.Length * cell * 5f - cell;
-                for (int i = 0; i < Name.Length; i++)
-                    for (int row = 0; row < 5; row++)
-                        for (int col = 0; col < 4; col++)
-                        {
-                            if ((Letters[Name[i]][row] >> (3 - col) & 1) == 0) continue;
-                            float x = -wide * 0.5f + (i * 5f + col + 0.5f) * cell;
-                            s.Box(new Vector3(x, 0.7f + (2 - row) * cell * 1.25f, 0.011f * x * x - 0.34f), new Vector3(cell * 1.02f, cell * 1.28f, 0.12f));
-                        }
-            });
-            for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 2; k++) Smith.Bit(plate, "Chain", Foundry.Rod("smelter chain" + e, 6, 0.16f, 0.16f, Vector3.zero, new Vector3(-e * 1.2f, 14f, 0f), new Vector3(-e * 2.4f, 40f, 0f)), iron, new Vector3(e * (4f + 4.6f * k), 3.6f, 0.6f));
-            for (int i = 0; i < Drops; i++) drops.Add(new Drop { R = Signals.Light(transform, "Spray", Signals.Tail), Life = 0f });
+            hull = Smith.Node(transform, "Hull");
+            Transform ship = Fleet.Make(hull, "GalacticLeopard", 3, Livery.Grey, 40f, 1.6f);
+            if (ship == null) ship = Yard.Warship(hull, 1, 2, 40f);
+            Bounds size = Yard.Size(hull);
+            float fit = Mathf.Min(1.75f, Wide * 0.5f / Mathf.Max(0.1f, size.extents.x));
+            ship.localPosition -= size.center;
+            hull.localScale = Vector3.one * fit;
+            high = size.extents.y * fit;
+            Vector3 e = size.extents;
+            WreckFire.On(hull, new Vector3(-e.x * 0.35f, e.y * 0.6f, e.z * 0.1f), 22f);
+            WreckFire.On(hull, new Vector3(e.x * 0.3f, e.y * 0.6f, e.z * 0.55f), 16f);
+            WreckFire.On(hull, new Vector3(0f, e.y * 0.8f, -e.z * 0.4f), 26f);
+            foreach (float x in new[] { -0.5f, 0.5f }) WreckFire.On(hull, new Vector3(e.x * x, 0f, -e.z * 0.96f), 18f);
+            glare = Signals.Light(transform, "Glare", Look.HaloCard, Vector3.zero, 60f);
+            for (int i = 0; i < Drops; i++) drops.Add(new Drop { T = Blaze.Shot(transform, "Spray", new Color(1f, 0.5f, 0.14f), 0.5f, 5f, 0.7f), Life = 0f });
         }
 
         protected override void Step(float dt)
         {
-            // Out of the haze and up close, on your right; it hangs, it goes in, and you pass it wide.
-            float near = Tunnel.EaseOut(Mathf.Clamp01(Age / 4.4f)), by = Mathf.Clamp01((Age - 9f) / 3f);
-            by *= by;
-            set.localPosition = new Vector3(Mathf.Lerp(4f, 9f, near) + 22f * by, 3f, Mathf.Lerp(150f, 44f, near) - 78f * by);
-            set.localRotation = Quaternion.Euler(0f, 14f, 0f);
-            float down = Tunnel.EaseInOut(Mathf.Clamp01((Age - 3.4f) / 1.8f)) * 4f + Mathf.Pow(Mathf.Max(0f, Age - Goes + 0.9f), 2f) * 9f;
-            plate.localPosition = new Vector3(0f, 6f - Mathf.Min(down, 26f), 0f);
-            plate.localRotation = Quaternion.Euler(0f, 0f, 3.5f * Mathf.Sin(Age * 0.7f) * Mathf.Exp(-Age * 0.25f));
-            float lit = Mathf.Clamp01((160f - set.localPosition.z) / 60f), up = Mathf.Clamp01(1f - Mathf.Abs(Age - Goes - 0.6f) / 1.6f);
-            Look.Fade(bath, new Color(1f, 0.74f, 0.36f) * ((1.1f + 0.9f * up) * lit), Color.black, 0.999f);
-            Signals.Tint(glare, new Color(1f, 0.52f, 0.2f) * ((0.4f + 0.7f * up) * lit * (1f - by)));
-            if (!gone && Age > Goes)
+            // Over you and away ahead; held there while she ploughs; then the hall's own pace, as she stops in it.
+            float want = Age < Strikes ? Mathf.Lerp(52f, 6f, Mathf.Clamp01((z - 20f) / 45f)) : Age < Slows ? -2f : -Fixture.WorldPace;
+            pace = Mathf.MoveTowards(pace, want, dt * (Age < Slows ? 90f : 26f));
+            z += pace * dt;
+            float fall = Mathf.Clamp01((Age - Falls) / (Strikes - Falls)), after = Mathf.Max(0f, Age - Strikes), sink = Mathf.Max(0f, Age - Slows + 0.4f);
+            float afloat = River + high * 0.45f;
+            float y = Mathf.Lerp(Mathf.Max(20.5f, high + 13.5f), afloat, fall * fall) + 2.6f * Mathf.Abs(Mathf.Sin(after * 3.4f)) * Mathf.Exp(-after * 1.5f) - 1.5f * sink * sink;
+            float nose = Mathf.Lerp(3f, 15f, fall) * Mathf.Exp(-after * 2.6f) - 5f * Mathf.Sin(after * 3.4f) * Mathf.Exp(-after * 1.5f) - Mathf.Min(16f, 4f * sink * sink);
+            float list = 7f * Mathf.Sin(Age * 1.3f) * Mathf.Exp(-after * 0.7f) + 6f * Mathf.Min(1f, sink);
+            Vector3 way = Bend(z + 8f) - Bend(z - 8f) + new Vector3(0f, 0f, 16f);
+            hull.localPosition = Bend(z) + new Vector3(0f, y, z);
+            hull.localRotation = Quaternion.LookRotation(way) * Quaternion.Euler(nose, 0f, list);
+            bool ploughs = Age > Strikes && y > River - high && z > -30f;
+            hull.gameObject.SetActive(y > River - high - 6f && z > -70f);
+
+            Vector3 foot = Bend(z) + new Vector3(0f, River, z);
+            float speed = Mathf.Clamp01((Fixture.WorldPace + pace) / Mathf.Max(1f, Fixture.WorldPace)), throws = ploughs ? Mathf.Max(0.35f, speed) : 0f;
+            glare.transform.localPosition = foot + new Vector3(0f, 3f, -4f);
+            glare.enabled = ploughs && z > 6f;
+            Signals.Tint(glare, new Color(1f, 0.52f, 0.2f) * (0.9f * throws));
+            // She burns from end to end, and once she is down blasts run along her where the metal meets her.
+            flareIn -= dt;
+            if (flareIn <= 0f && z > -8f && hull.gameObject.activeSelf)
             {
-                gone = true;
-                AudioHub.I.Play(Sfx.BigBoom, 0.8f, 0.5f);
-                Juice.I.Shake(0.3f);
+                flareIn = Age > Strikes ? 0.16f : 0.3f;
+                float side = UnityEngine.Random.value < 0.5f ? -1f : 1f, along = UnityEngine.Random.Range(-28f, 28f);
+                Vector3 at = ploughs ? foot + new Vector3(side * Wide * 0.45f, 0.8f, along) : hull.TransformPoint(new Vector3(side * 2f, 0f, along / hull.localScale.x));
+                Vfx.I.Fireball(at, UnityEngine.Random.Range(1.4f, 2.6f) * (ploughs ? 1.7f : 1f), new Color(1f, 0.55f, 0.18f));
+            }
+            if (!struck && Age > Strikes)
+            {
+                struck = true;
+                AudioHub.I.Play(Sfx.BigBoom, 0.9f, 0.5f);
+                Juice.I.Shake(0.5f);
                 Juice.I.Flash(new Color(1f, 0.7f, 0.35f), 0.16f);
             }
-            bool pours = gone && Age < Goes + 2.6f;
-            Vector3 bright = set.localPosition + new Vector3(0f, -11f, 0f);
+            bool pours = ploughs;
             for (int i = 0; i < drops.Count; i++)
             {
                 Drop d = drops[i];
                 d.At += dt;
                 if (d.At >= d.Life)
                 {
-                    d.R.enabled = pours;
+                    d.T.gameObject.SetActive(pours);
                     if (!pours) continue;
                     d.At = 0f;
                     d.Life = Mathf.Lerp(0.9f, 1.7f, Forms.Hash(i, 71));
-                    float a = Forms.Hash(i, (int)(Age * 10f)) * Tunnel.TwoPi, r = 9f * Mathf.Sqrt(Forms.Hash(i, 73));
-                    d.R.transform.localPosition = bright + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
-                    // Up, over to your side, and down the lane toward you with the wind of the pour.
-                    d.Go = new Vector3(-4f - 12f * Forms.Hash(i, 74), 16f + 14f * Forms.Hash(i, 75), -24f - 16f * Forms.Hash(i, 76));
+                    float side = i % 2 == 0 ? 1f : -1f, along = Mathf.Lerp(28f, -24f, Mathf.Pow(Forms.Hash(i, (int)(Age * 10f)), 1.5f));
+                    d.T.localPosition = foot + new Vector3(side * Wide * 0.42f, 0.4f, along);
+                    // Out and up from her shoulders, a wave on either hand, and back toward you as she leaves it behind.
+                    d.Go = new Vector3(side * (6f + 9f * Forms.Hash(i, 74)), (13f + 8f * Forms.Hash(i, 75)) * throws, -10f - 26f * speed * Forms.Hash(i, 76));
                 }
                 d.Go += Vector3.down * (13f * dt);
-                Transform t = d.R.transform;
-                t.localPosition += d.Go * dt;
-                t.localRotation = Quaternion.LookRotation(-d.Go, Vector3.back);
-                t.localScale = new Vector3(0.42f, 1f, 2.6f);
-                float k = 1f - d.At / d.Life;
-                Signals.Tint(d.R, Color.Lerp(new Color(1f, 0.3f, 0.06f), new Color(1f, 0.86f, 0.5f), k) * (2f * k));
+                d.T.localPosition += d.Go * dt;
+                d.T.localScale = Vector3.one * (d.T.localPosition.y < River ? 0f : (0.6f + 0.9f * Forms.Hash(i, 77)) * Mathf.Sqrt(Mathf.Max(0f, 1f - d.At / d.Life)));
             }
             if (Age > Lasts) Destroy(gameObject);
         }
