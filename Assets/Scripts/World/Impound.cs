@@ -78,7 +78,7 @@ namespace StarGyre
 
         async void Lines()
         {
-            Material ground = Solid(t => t.Rock * 0.4f, 0.08f, Surface.Sand, 16f), worn = Solid(t => t.Rock * 0.58f, 0.08f, Surface.Plate, 12f), iron = Solid(t => t.Rock * 0.32f, 0.07f, Surface.Plate, 5f), pale = Solid(t => t.Rock * 0.84f, 0.09f, Surface.Plate, 7f), yellow = Solid(t => new Color(0.55f, 0.44f, 0.14f), 0.1f, Surface.Plate, 5f);
+            Material ground = Finish.On(Solid(t => t.Rock * 0.4f, 0.08f, Surface.Sand, 16f), Finish.Kind.Concrete, 0.1f, 0.8f), worn = Solid(t => t.Rock * 0.58f, 0.08f, Surface.Plate, 12f), iron = Solid(t => t.Rock * 0.32f, 0.07f, Surface.Plate, 5f), pale = Solid(t => t.Rock * 0.84f, 0.09f, Surface.Plate, 7f), yellow = Solid(t => new Color(0.55f, 0.44f, 0.14f), 0.1f, Surface.Plate, 5f);
             Material lamp = Shine(t => Lime * 1.4f), white = Shine(t => new Color(1f, 0.98f, 0.86f) * 1.3f), riding = Shine(t => new Color(1f, 0.35f, 0.2f) * 1.3f);
             Material[] hulls = { Solid(t => new Color(0.5f, 0.3f, 0.2f), 0.09f, Surface.Plate, 8f), Solid(t => new Color(0.6f, 0.6f, 0.54f), 0.1f, Surface.Plate, 8f), Solid(t => new Color(0.27f, 0.38f, 0.36f), 0.09f, Surface.Plate, 8f), Solid(t => new Color(0.52f, 0.46f, 0.24f), 0.09f, Surface.Plate, 8f) };
             const float Period = Span / 5f;

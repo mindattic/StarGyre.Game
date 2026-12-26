@@ -44,10 +44,10 @@ namespace StarGyre
             worn = Solid(t => Color.Lerp(t.Rock, new Color(0.7f, 0.55f, 0.35f), 0.45f) * 0.48f, 0.08f);
             worn.SetFloat("_Smoothness", 0.7f);
             black = Solid(t => Color.Lerp(t.Rock, t.Fog, 0.7f) * 0.32f, 0.05f);
-            bronze = Solid(t => Color.Lerp(new Color(0.3f, 0.4f, 0.31f), t.Rock, 0.35f) * 0.62f, 0.09f, Surface.Sand, 13f);
+            bronze = Solid(t => Color.Lerp(new Color(0.3f, 0.4f, 0.31f), t.Rock, 0.35f) * 0.62f, 0.09f, Surface.Plate, 9f);
             bronze.SetFloat("_Gloss", 0.7f);
             bronze.SetFloat("_Relief", 0.4f);
-            stone = Solid(t => Color.Lerp(t.Rock, Color.gray, 0.2f) * 0.46f, 0.08f, Surface.Sand, 28f);
+            stone = Finish.On(Solid(t => Color.Lerp(t.Rock, Color.gray, 0.2f) * 0.46f, 0.08f, Surface.Sand, 28f), Finish.Kind.Concrete, 0.1f, 0.8f);
             stone.SetFloat("_Relief", 0.4f);
             cut = Solid(t => Color.Lerp(t.Fog * 0.3f, t.Rock, 0.12f) * 0.7f, 0.04f);
             lamp = Shine(t => t.Accent * 1.2f);

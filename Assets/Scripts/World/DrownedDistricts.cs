@@ -215,7 +215,7 @@ namespace StarGyre
         async void Market()
         {
             Material iron = Solid(t => Color.Lerp(t.Rock, new Color(0.12f, 0.24f, 0.22f), 0.7f) * 0.7f, 0.08f), gold = Solid(t => Color.Lerp(t.Rock, new Color(0.62f, 0.4f, 0.14f), 0.6f) * 0.6f, 0.1f), plank = Solid(t => Color.Lerp(t.Rock, new Color(0.3f, 0.2f, 0.12f), 0.6f) * 0.6f, 0.08f, Surface.Sand, 9f),
-                plaster = Solid(t => Color.Lerp(t.Rock, new Color(0.5f, 0.38f, 0.28f), 0.4f) * 0.5f, 0.08f, Surface.Sand, 26f), glass = Solid(t => Color.Lerp(t.Fog, new Color(0.4f, 0.22f, 0.26f), 0.4f) * 0.9f, 0.3f), lamp = Shine(t => t.Accent * 1.25f), window = Shine(t => Color.Lerp(t.Accent, new Color(1f, 0.5f, 0.3f), 0.3f) * 0.62f), blind = Solid(t => t.Rock * 0.16f, 0.04f),
+                plaster = Finish.On(Solid(t => Color.Lerp(t.Rock, new Color(0.5f, 0.38f, 0.28f), 0.4f) * 0.5f, 0.08f, Surface.Sand, 26f), Finish.Kind.Concrete, 0.1f, 0.8f), glass = Solid(t => Color.Lerp(t.Fog, new Color(0.4f, 0.22f, 0.26f), 0.4f) * 0.9f, 0.3f), lamp = Shine(t => t.Accent * 1.25f), window = Shine(t => Color.Lerp(t.Accent, new Color(1f, 0.5f, 0.3f), 0.3f) * 0.62f), blind = Solid(t => t.Rock * 0.16f, 0.04f),
                 stripe = Solid(t => new Color(0.5f, 0.42f, 0.34f), 0.1f), dye = Solid(t => new Color(0.32f, 0.09f, 0.08f), 0.1f), green = Solid(t => new Color(0.1f, 0.24f, 0.2f), 0.1f), foam = Solid(t => Color.Lerp(t.Fog, new Color(0.7f, 0.62f, 0.5f), 0.36f), 0.14f), coat = Solid(t => t.Rock * 0.36f, 0.07f), hull = Solid(t => new Color(0.24f, 0.17f, 0.12f), 0.09f, Surface.Hide, 5f);
             iron.SetFloat("_Smoothness", 0.6f);
             gold.SetFloat("_Smoothness", 0.7f);
@@ -416,7 +416,7 @@ namespace StarGyre
         async void MarketFront()
         {
             Transform g = Node("Market Front", Vector3.zero);
-            Material stone = Solid(t => new Color(0.4f, 0.33f, 0.3f) * 0.85f, 0.09f, Surface.Sand, 24f), dressed = Solid(t => new Color(0.52f, 0.44f, 0.38f) * 0.8f, 0.09f), iron = Iron(0.4f), lamp = Shine(t => Oil * 1.25f), blind = Shine(t => Oil * 0.55f), coat = Solid(t => t.Rock * 0.36f, 0.07f);
+            Material stone = Finish.On(Solid(t => new Color(0.4f, 0.33f, 0.3f) * 0.85f, 0.09f, Surface.Sand, 24f), Finish.Kind.Ashlar, 0.1f, 0.8f), dressed = Solid(t => new Color(0.52f, 0.44f, 0.38f) * 0.8f, 0.09f), iron = Iron(0.4f), lamp = Shine(t => Oil * 1.25f), blind = Shine(t => Oil * 0.55f), coat = Solid(t => t.Rock * 0.36f, 0.07f);
             var mats = new[] { stone, dressed };
             await Slices.Breath;
             Faced(Bore((a, u) => 14.7f, a => Mathf.Max(16f, Wall(a, 48f, 27f + 7f * Mathf.Abs(Mathf.Sin(a)), 30f)), -4f, 4f, 72, 0f, 2, (a, r, face) => face == 0 || r < 18f ? 1 : 0), g, mats);
@@ -458,7 +458,7 @@ namespace StarGyre
         async void Breach()
         {
             Transform g = Node("Breach", Vector3.zero);
-            Material stone = Solid(t => new Color(0.3f, 0.31f, 0.31f) * 0.8f, 0.08f, Surface.Sand, 20f), broken = Solid(t => new Color(0.42f, 0.4f, 0.38f) * 0.72f, 0.08f, Surface.Rock, 24f), iron = Iron(0.34f), foam = Solid(t => new Color(0.36f, 0.5f, 0.52f), 0.16f);
+            Material stone = Finish.On(Solid(t => new Color(0.3f, 0.31f, 0.31f) * 0.8f, 0.08f, Surface.Sand, 20f), Finish.Kind.Ashlar, 0.1f, 0.8f), broken = Solid(t => new Color(0.42f, 0.4f, 0.38f) * 0.72f, 0.08f, Surface.Rock, 24f), iron = Iron(0.34f), foam = Solid(t => new Color(0.36f, 0.5f, 0.52f), 0.16f);
             await Slices.Breath;
             Faced(Bore((a, u) => 15f + 1.5f * Hash(Mathf.RoundToInt(a * 9.5f), 95) + 1.4f * Mathf.Abs(Mathf.Sin(a * 3f + 0.7f)) + 2.4f * u, a => 95f, -4f, 5f, 60, 1.6f, 2, (a, r, face) => face == 0 || r < 19f ? 1 : 0), g, new[] { stone, broken });
             Sculpt rubble = new Sculpt(), rods = new Sculpt(), lap = new Sculpt();

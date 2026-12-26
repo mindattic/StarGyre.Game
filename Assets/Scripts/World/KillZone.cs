@@ -190,7 +190,7 @@ namespace StarGyre
 
         async void Bowl()
         {
-            Material cast = Solid(t => t.Rock * 0.66f, 0.09f, Surface.Sand, 16f), shade = Solid(t => t.Rock * 0.4f, 0.07f, Surface.Plate, 9f), tread = Solid(t => t.Rock * 0.86f, 0.09f, Surface.Plate, 12f), iron = Solid(t => t.Rock * 0.26f, 0.06f, Surface.Plate, 5f), hollow = Solid(t => t.Background * 0.35f, 0.02f), burnt = Solid(t => new Color(0.16f, 0.13f, 0.115f), 0.05f, Surface.Plate, 6f);
+            Material cast = Finish.On(Solid(t => t.Rock * 0.66f, 0.09f, Surface.Sand, 16f), Finish.Kind.Concrete, 0.1f, 0.8f), shade = Solid(t => t.Rock * 0.4f, 0.07f, Surface.Plate, 9f), tread = Solid(t => t.Rock * 0.86f, 0.09f, Surface.Plate, 12f), iron = Solid(t => t.Rock * 0.26f, 0.06f, Surface.Plate, 5f), hollow = Solid(t => t.Background * 0.35f, 0.02f), burnt = Solid(t => new Color(0.16f, 0.13f, 0.115f), 0.05f, Surface.Plate, 6f);
             Material[] hull = { Solid(t => new Color(0.38f, 0.24f, 0.18f), 0.07f, Surface.Plate, 7f), Solid(t => new Color(0.4f, 0.41f, 0.4f), 0.07f, Surface.Plate, 7f), Solid(t => new Color(0.25f, 0.31f, 0.34f), 0.07f, Surface.Plate, 7f) };
             Material warm = Shine(t => Muzzle * 1.2f), white = Shine(t => t.Accent * 1.6f);
             const float Period = Span / 4f;

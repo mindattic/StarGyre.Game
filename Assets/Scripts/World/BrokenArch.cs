@@ -67,7 +67,7 @@ namespace StarGyre
 
         async void Roads()
         {
-            Material steel = Steel(0.62f), dark = Steel(0.36f), rust = Steel(0.6f, 0.6f), road = Solid(t => t.Rock * 0.3f, 0.08f, Surface.Sand, 8f), stone = Cut(0.55f), lamp = Shine(t => Flood * 1.9f), shield = Solid(t => Color.Lerp(t.Rock, new Color(0.3f, 0.33f, 0.27f), 0.6f) * 0.7f, 0.08f, Surface.Plate, 5f);
+            Material steel = Steel(0.62f), dark = Steel(0.36f), rust = Steel(0.6f, 0.6f), road = Finish.On(Solid(t => t.Rock * 0.3f, 0.08f, Surface.Sand, 8f), Finish.Kind.Asphalt, 0.1f, 0.8f), stone = Cut(0.55f), lamp = Shine(t => Flood * 1.9f), shield = Solid(t => Color.Lerp(t.Rock, new Color(0.3f, 0.33f, 0.27f), 0.6f) * 0.7f, 0.08f, Surface.Plate, 5f);
             // Four rows of the twenty make a bay. The upper road is shot through in the second bay on the right, the fourth on the left.
             for (int k = -1; k <= 1; k += 2)
             {
@@ -511,7 +511,7 @@ namespace StarGyre
             Transform g = Node("Dropped Road", Vector3.zero);
             float Out(float a) => Builder.Edge(a, 30f, 43f, 60f) - 2.6f * Hash(Mathf.RoundToInt(a * 9f), 120);
             float In(float a, float u) => 15.1f + 2.2f * Hash(Mathf.RoundToInt(a * 6.5f), 121) + 1.1f * Mathf.Abs(u - 0.35f);
-            Material[] m = { Solid(t => t.Rock * 0.42f, 0.08f, Surface.Sand, 9f), Steel(0.4f), Solid(t => t.Rock * 0.62f, 0.08f, Surface.Rock, 6f) };
+            Material[] m = { Finish.On(Solid(t => t.Rock * 0.42f, 0.08f, Surface.Sand, 9f), Finish.Kind.Asphalt, 0.1f, 0.8f), Steel(0.4f), Solid(t => t.Rock * 0.62f, 0.08f, Surface.Rock, 6f) };
             await Slices.Breath;
             Mesh[] slab = Bore(In, Out, 0f, 8.4f, 56, 0f, 3, (a, r, face) => face == 0 ? 2 : r < 19f ? 2 : face < 0 ? 0 : 1);
             await Slices.Breath;
@@ -552,7 +552,7 @@ namespace StarGyre
 
         async void Gap()
         {
-            Material steel = Steel(0.6f), dark = Steel(0.34f), rust = Steel(0.62f, 0.5f), road = Solid(t => t.Rock * 0.42f, 0.08f, Surface.Sand, 8f), stone = Cut(0.62f), rock = Solid(t => t.Rock * 0.5f, 0.1f, Surface.Rock, 14f);
+            Material steel = Steel(0.6f), dark = Steel(0.34f), rust = Steel(0.62f, 0.5f), road = Finish.On(Solid(t => t.Rock * 0.42f, 0.08f, Surface.Sand, 8f), Finish.Kind.Asphalt, 0.1f, 0.8f), stone = Cut(0.62f), rock = Solid(t => t.Rock * 0.5f, 0.1f, Surface.Rock, 14f);
             // Each cable sags from tower to tower, and under it a road that has turned over on its hangers.
             for (int k = -1; k <= 1; k += 2)
             {

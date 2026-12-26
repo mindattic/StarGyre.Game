@@ -47,7 +47,7 @@ namespace StarGyre
             Roiled(ridge, 0.55f, 0.25f);
             iron = Solid(t => Color.Lerp(t.Rock, new Color(0.2f, 0.19f, 0.2f), 0.6f) * 0.5f, 0.07f, Surface.Plate, 9f);
             iron.SetFloat("_Relief", 0.5f);
-            rust = Solid(t => Color.Lerp(t.Rock, new Color(0.34f, 0.15f, 0.09f), 0.65f) * 0.55f, 0.07f, Surface.Sand, 8f);
+            rust = Solid(t => Color.Lerp(t.Rock, new Color(0.34f, 0.15f, 0.09f), 0.65f) * 0.55f, 0.07f, Surface.Plate, 6f);
             rust.SetFloat("_Relief", 0.6f);
             paint = Solid(t => Color.Lerp(t.Rock, new Color(0.55f, 0.52f, 0.48f), 0.6f) * 0.55f, 0.08f);
             lamp = Shine(t => new Color(1.2f, 0.36f, 0.22f));
