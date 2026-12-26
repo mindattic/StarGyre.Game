@@ -11,12 +11,14 @@ namespace StarGyre
     /// <summary>
     /// Where a frame's time goes (RSG-T292): -profile S logs, after S seconds of play, what cost most over the next 200 frames. A build
     /// made with -Development names every script; a release build only the engine's own totals. -tune name=value,... sets fields of
-    /// Tuning for the run, to try the game with something off.
+    /// Tuning for the run, to try the game with something off. -spikes S instead tells, from then on, what every frame over a tenth of a second went on.
     /// </summary>
     public sealed class FrameProfile : MonoBehaviour
     {
         const int Frames = 200;
         float after;
+        bool spikes;
+        int told;
         int frames;
         readonly List<(string name, ProfilerRecorder r)> on = new List<(string, ProfilerRecorder)>();
         double[] sum;
@@ -27,6 +29,7 @@ namespace StarGyre
             for (int i = 0; i + 1 < args.Length; i++)
             {
                 if (args[i] == "-tune") Set(args[i + 1]);
+                if (args[i] == "-spikes" && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float at)) { var f = root.AddComponent<FrameProfile>(); f.after = at; f.spikes = true; }
                 if (args[i] == "-profile" && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) root.AddComponent<FrameProfile>().after = s;
             }
         }
@@ -56,6 +59,15 @@ namespace StarGyre
                     if (d.UnitType == ProfilerMarkerDataUnit.TimeNanoseconds) on.Add((d.Name, new ProfilerRecorder(h, 1, ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.SumAllSamplesInFrame)));
                 }
                 sum = new double[on.Count];
+                return;
+            }
+            if (spikes)
+            {
+                if (Time.unscaledDeltaTime < 0.1f || told >= 12) return;
+                told++;
+                var one = new StringBuilder($"[StarGyre] spike of {Time.unscaledDeltaTime * 1000f:0} ms at {Time.unscaledTime:0.0} s, frame {Time.frameCount}:\n");
+                foreach (var x in on.Where(o => o.r.Valid && o.r.LastValue > 3000000).OrderByDescending(o => o.r.LastValue).Take(45)) one.Append((x.r.LastValue * 1e-6).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append("  ").Append(x.name).Append('\n');
+                Debug.Log(one.ToString());
                 return;
             }
             for (int i = 0; i < on.Count; i++) if (on[i].r.Valid) sum[i] += on[i].r.LastValue;
