@@ -30,11 +30,6 @@ namespace StarGyre
         {
             public Wrecker Of;
             public override bool Open(Part p) { foreach (Press h in Of.halves) if (h.Slack || h.Wide > 0.5f) return true; return false; }
-            public override bool Accepts(Part p, float angle, KitBoss boss)
-            {
-                foreach (Press h in Of.halves) if ((h.Slack || h.Wide > 0.5f) && Mathf.Abs(Tunnel.Delta(h.Ang, angle)) < 1.2f) return true;
-                return false;
-            }
             public override float StandAt(Part p, KitBoss boss, ref bool roll)
             {
                 // At its edge, not in the middle of where it will come down.

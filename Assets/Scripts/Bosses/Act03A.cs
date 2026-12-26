@@ -380,7 +380,6 @@ namespace StarGyre
             public bool Out;
             public float At = 0.5f;
             public override bool Open(Part p) => Out;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Out && Mathf.Abs(Tunnel.Delta(At, angle)) < 0.85f;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Out ? At : float.NaN;
         }
 

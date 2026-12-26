@@ -212,12 +212,18 @@ namespace StarGyre
         }
 
         /// <summary>
-        /// Every weak point and lump has its own depth and its own place across the tunnel; the shot stops at the nearest.
-        /// A weak point is seen through its own body unless it sits well behind it, and a shot that meets nothing flies on.
+        /// Every weak point and lump has its own depth and its own place across the tunnel; the shot stops at the nearest. Where a lit one lies
+        /// ahead, nothing else on the boss stops it, armour, rings or a shut weak point: it goes through them and into the light (RSG-T338).
         /// </summary>
         public sealed override bool SweepShot(float angle, float prevZ, float z, int damage)
         {
             if (State == St.Done) return false;
+            if (Lure(angle, prevZ, out Vector3 spot, out float into, out Part bright))
+            {
+                if (z < into) return false;
+                Damage(bright, damage, new Vector3(spot.x, spot.y, into));
+                return true;
+            }
             Part hit = null;
             Piece struck = null;
             float at = float.MaxValue, off = float.MaxValue;
@@ -229,10 +235,9 @@ namespace StarGyre
                 if (plane > at + 0.5f || (plane > at - 0.5f && d >= off)) continue;
                 hit = p; at = plane; off = d;
             }
-            bool coreShows = CoreOpen && Core != null && Core.Alive;
             foreach (Piece c in pieces)
             {
-                if (!c.Solid && !(c == body && coreShows)) continue;
+                if (!c.Solid) continue;
                 float plane = PlaneOf(c);
                 if (!Crossed(prevZ, z, c.LastPlane, plane) || !Covers(PiecePos(c), c.Radius, angle)) continue;
                 if (plane >= at - (struck == null ? 2f : 0f)) continue;
@@ -241,17 +246,28 @@ namespace StarGyre
             if (hit == null && struck == null) return false;
             Vector3 where = Tunnel.Point(angle, at);
             if (State != St.Fight || Turning) { Effects.I.Sparks(where, Color.white, 2); return true; }
-            if (struck == null) Shoot(hit, angle, damage, where);
-            else if (struck == body && coreShows) Shoot(Core, angle, damage, where);
-            else Deflect(where);
+            Deflect(where);
             return true;
         }
 
-        void Shoot(Part p, float angle, int damage, Vector3 at)
+        /// <summary>The nearest lit weak point before a shot from this angle, or the core when that is lit: it takes one from all round.</summary>
+        private protected override bool Lure(float angle, float from, out Vector3 at, out float plane, out Part to)
         {
-            Lock l = LockOf(p);
-            if (l == null || l.Accepts(p, angle, this)) Damage(p, damage, at);
-            else { Deflect(at); l.Refused(p, angle, this); }
+            at = Vector3.zero; plane = float.MaxValue; to = null;
+            if (State != St.Fight || Turning) return false;
+            float off = float.MaxValue;
+            foreach (Part p in Parts)
+            {
+                if (!Open(p)) continue;
+                float d = Mathf.Abs(Tunnel.Delta(AimAt(p), angle)), z = PlaneOf(p);
+                if (d >= p.Half || from >= Mathf.Max(z, planes.TryGetValue(p, out float was) ? was : z) || z > plane + 0.5f || (z > plane - 0.5f && d >= off)) continue;
+                to = p; at = PartPos(p); plane = z; off = d;
+            }
+            if (Core != null && Open(Core) && Covers(PiecePos(body), body.Radius + 2f, angle) && from < Mathf.Max(PlaneOf(body), body.LastPlane) && PlaneOf(body) < plane - (to == null ? 0f : 2f))
+            {
+                to = Core; at = SpotOf(Core); plane = PlaneOf(body);
+            }
+            return to != null;
         }
 
         /// <summary>A shot rings off armour.</summary>

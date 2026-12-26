@@ -1144,7 +1144,6 @@ namespace StarGyre
             public CrystalArms Of;
             float Line(float from) => Of == null || Of.Dead ? float.NaN : Of.Broken(from);
             public override bool Open(Part p) => !float.IsNaN(Line(0f));
-            public override bool Accepts(Part p, float angle, KitBoss boss) { float l = Line(angle); return !float.IsNaN(l) && Mathf.Abs(Tunnel.Delta(l, angle)) < 0.3f; }
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Line(((Glassheart)boss).G.Player.Angle);
         }
 

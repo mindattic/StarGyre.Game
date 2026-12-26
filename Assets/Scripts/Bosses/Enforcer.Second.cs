@@ -58,7 +58,7 @@ namespace StarGyre
                 Ride(p, seats[i]);
                 int n = i;
                 // It is shot past the fist that it belongs to, from either side.
-                Guard(new When(_ => heaving > 0.3f && Down(n), null, _ => Beside(n)), p);
+                Guard(new When(_ => heaving > 0.3f && Down(n), _ => Beside(n)), p);
             }
         }
 

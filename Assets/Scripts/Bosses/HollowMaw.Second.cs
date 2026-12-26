@@ -202,6 +202,8 @@ namespace StarGyre
             reach = Mathf.MoveTowards(reach, 0f, dt * 14f);
             crown.localPosition = new Vector3(0f, 0f, Mathf.Lerp(3.4f, -0.5f, out01));
             bloom = Mathf.MoveTowards(bloom, gapeTo, dt * (gapeTo > bloom ? 3.4f : 2.2f));
+            // Once plates are gone its throat shows through the holes, and shots go in by them.
+            if (State == St.Fight) CoreOpen = !changing && (bloom > 0.45f || System.Array.IndexOf(missing, true) >= 0);
             float open = Mathf.Lerp(Shut, Wide, Tunnel.EaseInOut(bloom)), breath = bloom * 6f * Mathf.Sin(t * 5f);
             for (int i = 0; i < Plates; i++) leaves[i].Aim = turned[i] * (open + breath * (i % 2 == 0 ? 1f : -1f));
             float rate = changing ? turnRate : bore != null && !bore.Over ? 620f * drive : Mathf.Lerp(raging ? 150f : 105f, 26f, bloom);
@@ -242,23 +244,12 @@ namespace StarGyre
 
         // ---------------------------------------------------------------- what hits it
 
-        /// <summary>Is the plate that stands before the throat at this angle gone?</summary>
-        bool Hole(float angle)
-        {
-            float a = Tunnel.Delta(crown.eulerAngles.z * Mathf.Deg2Rad, angle);
-            int i = Mathf.RoundToInt(Mathf.Repeat(a, Tunnel.TwoPi) / Tunnel.TwoPi * Plates) % Plates;
-            return missing[i];
-        }
-
         bool SweepBore(float angle, float prevZ, float z, int damage)
         {
             if (prevZ >= Mathf.Max(planeWas, Plane) || z < Plane) return false;
             // Well off to one side it leaves the rest of the lane clear.
-            if (off.magnitude > 3f && Mathf.Abs(Tunnel.Delta(Tunnel.AngleOf(off), angle)) > 0.75f) return false;
-            CoreOpen = !changing && (bloom > 0.45f || Hole(angle));
-            bool stopped = TakeShot(angle, damage, Tunnel.Point(angle, Plane));
-            CoreOpen = !changing && bloom > 0.45f;
-            return stopped;
+            if (!CoreOpen && off.magnitude > 3f && Mathf.Abs(Tunnel.Delta(Tunnel.AngleOf(off), angle)) > 0.75f) return false;
+            return TakeShot(angle, damage, Tunnel.Point(angle, Plane));
         }
 
         /// <summary>A gland bursts and lets go of its plates. The last one's stay on, but it can no longer shut them.</summary>
@@ -330,7 +321,6 @@ namespace StarGyre
             gapeTo = 1f;
             AudioHub.I.Play(Sfx.Roll, 0.9f, 0.35f);
             yield return Wait(0.7f);
-            CoreOpen = true;
             float a = PlayerReady ? G.Player.Angle : 0f, way = Random.value < 0.5f ? 1f : -1f;
             for (int i = 0; i < heaves; i++, a += way * 0.85f)
             {
@@ -339,7 +329,7 @@ namespace StarGyre
                 yield return Wait(1.35f);
             }
             yield return Wait(0.8f);
-            if (AnyPartAlive) { gapeTo = 0f; CoreOpen = false; }
+            if (AnyPartAlive) gapeTo = 0f;
         }
 
         // ---------------------------------------------------------------- the end

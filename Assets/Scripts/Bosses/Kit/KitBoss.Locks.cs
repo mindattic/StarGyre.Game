@@ -14,12 +14,8 @@ namespace StarGyre
         {
             internal readonly List<Part> Parts = new List<Part>();
             public virtual void Tick(float dt, KitBoss boss) { }
-            /// <summary>Can it be hurt now, from somewhere? This is what lights its lamps.</summary>
+            /// <summary>Can it be hurt now? This is what lights its lamps, and all that a shot asks (RSG-T338).</summary>
             public abstract bool Open(Part p);
-            /// <summary>Does it feel a shot from this angle?</summary>
-            public virtual bool Accepts(Part p, float angle, KitBoss boss) => Open(p);
-            /// <summary>A shot was turned away.</summary>
-            public virtual void Refused(Part p, float angle, KitBoss boss) { }
             /// <summary>Where the autopilot should stand; NaN for nowhere yet.</summary>
             public virtual float StandAt(Part p, KitBoss boss, ref bool roll) => Open(p) ? boss.AimAt(p) : float.NaN;
         }
@@ -133,7 +129,6 @@ namespace StarGyre
                     Facing = Tunnel.Wrap(Facing + Mathf.Clamp(Tunnel.Delta(Facing, ship.Angle), -TurnRate * dt, TurnRate * dt));
             }
             public override bool Open(Part p) => lost > 0f;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Mathf.Abs(Tunnel.Delta(Facing, angle)) > half;
             public override float StandAt(Part p, KitBoss boss, ref bool roll)
             {
                 roll = !Lost && !boss.G.Player.Rolling && boss.G.Player.RollReady01 >= 1f;
@@ -156,15 +151,17 @@ namespace StarGyre
 
         readonly Dictionary<Part, bool> lit = new Dictionary<Part, bool>();
 
+        private protected override bool Open(Part p) => !Turning && base.Open(p) && (LockOf(p)?.Open(p) ?? true);
+
         void Relight(Part p)
         {
-            bool on = State == St.Fight && !Turning && p.Alive && p.Targetable && (p != Core || CoreOpen) && (LockOf(p)?.Open(p) ?? true);
+            bool on = Open(p);
             if (lit.TryGetValue(p, out bool was) && was == on) return;
             lit[p] = on;
             for (int i = 0; i < p.R.Length; i++)
             {
                 if (p.R[i] == null || p.R[i].name != LampName) continue;
-                p.M[i] = on ? Look.Glow(p.Color, 2.6f) : Look.Lit(p.Color * 0.22f, 0.02f);
+                p.M[i] = on ? Look.Glow(WeakLights.Hue, 2.6f) : Look.Lit(p.Color * 0.22f, 0.02f);
                 if (p.Flash <= 0f) p.R[i].sharedMaterial = p.M[i];
             }
             if (State == St.Fight) OnLit(p, on);

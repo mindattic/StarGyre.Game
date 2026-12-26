@@ -28,7 +28,6 @@ namespace StarGyre
             public float Left;
             public override void Tick(float dt, KitBoss boss) => Left -= dt;
             public override bool Open(Part p) => Left > 0f;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Left > 0f && Mathf.Abs(Tunnel.Delta(((Deluge)boss).LaneOf(Six), angle)) < 0.8f;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Left > 0f ? ((Deluge)boss).LaneOf(Six) : float.NaN;
         }
 

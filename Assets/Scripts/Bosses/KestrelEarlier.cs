@@ -41,7 +41,6 @@ namespace StarGyre
             public override void Tick(float dt, KitBoss boss) => Left -= dt;
             public override bool Open(Part p) => Left > 0f;
             static float Across(KitBoss boss) => Tunnel.Wrap(((KestrelEarlier)boss).BodyAngle + Mathf.PI);
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Left > 0f && Mathf.Abs(Tunnel.Delta(Across(boss), angle)) < 0.95f;
             public override float StandAt(Part p, KitBoss boss, ref bool roll)
             {
                 if (Left <= 0f) return float.NaN;
@@ -698,8 +697,7 @@ namespace StarGyre
 
         void Fire(float angle, Vector3 from, float size)
         {
-            Transform t = spare.Count > 0 ? spare.Pop() : MeshKit.Child(transform, "Lance", Turned("echo lance", 8, -0.9f, 0f, -0.7f, 0.12f, 0.3f, 0.2f, 0.75f, 0.12f, 1.1f, 0f), Look.Glow(new Color(0.12f, 0.5f, 1f), 2f), Vector3.zero, Vector3.zero).transform;
-            if (t.childCount == 0) MeshKit.Child(t, "Heart", Turned("echo heart", 6, -1.2f, 0f, 0f, 0.11f, 1.2f, 0f), Look.Glow(new Color(0.8f, 0.95f, 1f), 2f), new Vector3(0f, 0f, 0.1f), Vector3.zero);
+            Transform t = spare.Count > 0 ? spare.Pop() : Blaze.Shot(transform, "Lance", new Color(0.35f, 0.7f, 1f), 0.24f, 7f);
             t.gameObject.SetActive(true);
             t.localScale = Vector3.one * size;
             var l = new Lance { Angle = angle, Z = from.z, T = t, From = from };

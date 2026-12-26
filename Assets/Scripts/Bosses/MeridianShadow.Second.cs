@@ -66,9 +66,9 @@ namespace StarGyre
         {
             // The reactor had no lock of its own; now it has the copy's.
             Unguard(Core);
-            Guard(new When(p => CoreOpen, null, _ => Meeting(G.Player.Angle)), Core);
+            Guard(new When(p => CoreOpen, _ => Meeting(G.Player.Angle)), Core);
             // A cannon is to one side of it. For every step you take from the mirror it takes one the other way, so stand half as far off.
-            Guard(new When(p => CoreOpen, null, p => Tunnel.Wrap(Meeting(G.Player.Angle) + Mathf.Clamp(Tunnel.Delta(BodyAngle, AimAt(p)) * 0.5f, -0.3f, 0.3f))), cells);
+            Guard(new When(p => CoreOpen, p => Tunnel.Wrap(Meeting(G.Player.Angle) + Mathf.Clamp(Tunnel.Delta(BodyAngle, AimAt(p)) * 0.5f, -0.3f, 0.3f))), cells);
             charging = armed = sending = dying = flying = together = false;
             sink = tipsOn = back = swing = moved = 0f;
             divide = null;

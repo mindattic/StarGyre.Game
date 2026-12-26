@@ -23,7 +23,6 @@ namespace StarGyre
             readonly Strangler it;
             public Between(Strangler it) { this.it = it; }
             public override bool Open(Part p) => it.parted > 0.6f;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Open(p) && it.Clear(angle) >= Shade;
             public override float StandAt(Part p, KitBoss boss, ref bool roll)
             {
                 if (!Open(p)) return float.NaN;

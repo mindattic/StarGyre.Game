@@ -1741,7 +1741,6 @@ namespace StarGyre
             public SporeCurtain Curtain; public bool Awake;
             bool Down => Curtain != null && !Curtain.Dead && Curtain.IsDown && Awake;
             public override bool Open(Part p) => Down;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Down && Mathf.Abs(Tunnel.Delta(Curtain.Patch, angle)) < SporeCurtain.PatchHalf;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Down ? Curtain.Patch : float.NaN;
         }
 

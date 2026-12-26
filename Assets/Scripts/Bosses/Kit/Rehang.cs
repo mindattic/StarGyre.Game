@@ -260,15 +260,13 @@ namespace StarGyre
 
     public abstract partial class KitBoss
     {
-        /// <summary>Open whenever the boss says so (RSG-T313), to shots from where it says; the autopilot stands where it is told, or stays where it is.</summary>
+        /// <summary>Open whenever the boss says so (RSG-T313); the autopilot stands where it is told, or stays where it is.</summary>
         protected sealed class When : Lock
         {
             readonly Func<Part, bool> open;
-            readonly Func<Part, float, bool> from;
             readonly Func<Part, float> stand;
-            public When(Func<Part, bool> open, Func<Part, float, bool> from = null, Func<Part, float> stand = null) { this.open = open; this.from = from; this.stand = stand; }
+            public When(Func<Part, bool> open, Func<Part, float> stand = null) { this.open = open; this.stand = stand; }
             public override bool Open(Part p) => open(p);
-            public override bool Accepts(Part p, float angle, KitBoss boss) => open(p) && (from == null || from(p, angle));
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => !open(p) ? float.NaN : stand != null ? stand(p) : p == boss.Core && boss.BodyOut < 0.05f ? boss.G.Player.Angle : boss.AimAt(p);
         }
 

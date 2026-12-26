@@ -33,7 +33,6 @@ namespace StarGyre
             readonly GridWalker boss;
             public Hub(GridWalker boss) { this.boss = boss; }
             public override bool Open(Part p) => boss.CoreOpen;
-            public override bool Accepts(Part p, float angle, KitBoss b) => boss.CoreOpen && Mathf.Abs(Tunnel.Delta(boss.at.At, angle)) < Bare;
             public override float StandAt(Part p, KitBoss b, ref bool roll) => boss.CoreOpen ? Tunnel.Wrap(boss.at.At) : float.NaN;
         }
 

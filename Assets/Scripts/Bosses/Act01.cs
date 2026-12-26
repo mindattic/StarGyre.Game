@@ -1288,7 +1288,6 @@ namespace StarGyre
         {
             public bool Hot;
             public override bool Open(Part p) => Hot;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Hot && Mathf.Abs(Tunnel.Delta(boss is Plough b ? b.Spin : 0f, angle)) < NotchHalf;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Hot && boss is Plough b ? b.Spin : float.NaN;
         }
 

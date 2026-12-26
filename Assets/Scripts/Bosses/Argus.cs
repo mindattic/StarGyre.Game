@@ -19,13 +19,12 @@ namespace StarGyre
         sealed class Plate { public Transform T; public Skeleton.Spring Out; public float To; public Vector3 Way; public bool Gone; }
         sealed class Shell { public Transform T; public Skeleton.Spring Round; public float To; public readonly List<Plate> Plates = new List<Plate>(); }
 
-        /// <summary>The lens is bare while it stares, but a shot straight at it is held like all the rest: only what the shutter lets go counts.</summary>
+        /// <summary>The lens is bare while it stares: a shot from beside the stare goes straight in, one from within it is held and lands when the shutter lets go.</summary>
         sealed class Stared : Lock
         {
             readonly Argus boss;
             public Stared(Argus boss) { this.boss = boss; }
             public override bool Open(Part p) => boss.CoreOpen;
-            public override bool Accepts(Part p, float angle, KitBoss b) => false;
             public override float StandAt(Part p, KitBoss b, ref bool roll) => boss.CoreOpen ? boss.stare.Stand(boss.G.Player.Angle) : float.NaN;
         }
 
@@ -467,7 +466,6 @@ namespace StarGyre
         float age, warn, hold, follow, was, deep = Near;
         int caught;
         bool let;
-        static Material held;
 
         public float Angle { get; private set; }
         /// <summary>From its first warning until it shuts.</summary>
@@ -528,7 +526,7 @@ namespace StarGyre
         {
             if (Dead || let) return;
             float a = Angle + across * Half;
-            its.Add(new Its { T = MeshKit.Child(transform, "Held", Signals.BoltMesh, Signals.Bolt, from, Vector3.zero, 1.15f).transform, From = from, To = Tunnel.Ring(a) * 0.96f + new Vector3(0f, 0f, 5f + 1.3f * (its.Count % 3)), Angle = a });
+            its.Add(new Its { T = Blaze.Shot(transform, "Held", Look.EnemyShot, 0.36f, 5f), From = from, To = Tunnel.Ring(a) * 0.96f + new Vector3(0f, 0f, 5f + 1.3f * (its.Count % 3)), Angle = a });
         }
 
         /// <summary>Where to stand to fill it: inside its nearer edge, and out again before it shuts.</summary>
@@ -629,9 +627,9 @@ namespace StarGyre
             float at = Mathf.Max(prevZ, deep);
             // Each at its own depth, so that they hang as a cloud and not a wall.
             deep = Mathf.Lerp(Near, Far, Mathf.Repeat(++caught * 0.618f, 1f));
-            if (held == null) held = Signals.BoltOf(new Color(0.35f, 0.8f, 1f), 2.4f);
             Vector3 p = Tunnel.Point(angle, at);
-            Transform t = MeshKit.Child(transform, "Held shot", Signals.BoltMesh, held, p, Vector3.zero, 0.9f + 0.08f * Mathf.Min(damage, 6)).transform;
+            Transform t = Blaze.Shot(transform, "Held shot", new Color(0.35f, 0.8f, 1f), 0.24f + 0.03f * Mathf.Min(damage, 6), 6f, 0.3f);
+            t.position = p;
             t.rotation = Quaternion.LookRotation(Tunnel.Point(angle, at + 1f) - p);
             yours.Add(new Yours { T = t, Angle = angle, At = p, Damage = damage });
             if (caught % 3 == 0) AudioHub.I.Play(Sfx.Ping, 0.2f, 1.5f);

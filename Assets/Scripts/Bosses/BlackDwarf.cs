@@ -23,7 +23,6 @@ namespace StarGyre
             readonly BlackDwarf ship;
             public Seam(BlackDwarf ship) { this.ship = ship; }
             public override bool Open(Part p) => ship.split > 0.6f;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Open(p) && Mathf.Abs(Tunnel.Delta(ship.seam, angle)) < EmberRing.Cool + 0.12f;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => ship.held ? ship.seam : float.NaN;
         }
 

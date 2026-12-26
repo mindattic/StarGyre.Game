@@ -152,7 +152,7 @@ namespace StarGyre
 
         protected override IEnumerator Metamorphosis()
         {
-            Guard(new When(p => CoreOpen, (p, a) => !Behind(a, 0f), p => WayIn(G.Player.Angle)), Core);
+            Guard(new When(p => CoreOpen, p => WayIn(G.Player.Angle)), Core);
             loud = false;
             hush = 1f;          // the whole of it goes by without a sound
             foreach (Wing w in wings)

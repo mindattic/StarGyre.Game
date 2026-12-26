@@ -166,7 +166,50 @@ namespace StarGyre
             Animate(dt);
             if (State == St.Intro || !lit) Arrive(dt);
             if (State == St.Fight) Smoulder(dt);
+            weak ??= new WeakLights(this);
+            foreach (Part p in Parts) weak.Tick(p, Open(p), PartPos(p), false, dt);
+            if (Core != null) weak.Tick(Core, Open(Core), SpotOf(Core), true, dt);
             beam.Tick(dt, G);
+        }
+
+        WeakLights weak;
+        /// <summary>Can it be hurt just now, from somewhere (RSG-T333)?</summary>
+        private protected virtual bool Open(Part p) => State == St.Fight && p.Alive && p.Targetable && (p != Core || CoreOpen);
+
+        protected Vector3 SpotOf(Part p) => p != Core ? PartPos(p) : Core.T != null ? Core.T.position : CentrePos;
+
+        /// <summary>
+        /// The lit spot that a shot from this angle, and as deep as this, goes into, and the depth it strikes at (RSG-T338). The shot bends in to it over the last of its
+        /// way, so that it is seen to go through whatever turns before the spot and to land on the spot itself.
+        /// </summary>
+        private protected virtual bool Lure(float angle, float from, out Vector3 at, out float plane, out Part to)
+        {
+            at = Vector3.zero; plane = 0f; to = null;
+            if (State != St.Fight) return false;
+            float best = float.MaxValue;
+            foreach (Part p in Parts)
+            {
+                if (!Open(p)) continue;
+                float d = Mathf.Abs(Tunnel.Delta(p.WorldAngle(Spin), angle));
+                if (d < p.Half && d < best) { to = p; best = d; }
+            }
+            if (to == null && Core != null && Open(Core)) to = Core;
+            if (to == null) return false;
+            at = SpotOf(to);
+            plane = at.z - 1.5f;
+            return true;
+        }
+
+        const float Bend = 16f;
+        /// <summary>Where a shot from this angle is at this depth, once a lit spot has it; false while nothing does.</summary>
+        internal bool Draws(float angle, float z, out Vector3 at)
+        {
+            at = default;
+            if (!Lure(angle, z - 3f, out Vector3 spot, out float plane, out _) || z < plane - Bend || z > plane + 6f) return false;
+            z = Mathf.Min(z, plane);
+            Vector3 p = Tunnel.Point(angle, z);
+            at = Vector3.Lerp(p, new Vector3(spot.x, spot.y, z), Tunnel.EaseInOut(1f - (plane - z) / Bend));
+            return true;
         }
 
         // ---------------------------------------------------------------- the entrance (RSG-T177)
@@ -475,7 +518,6 @@ namespace StarGyre
     public sealed class BossBeam : MonoBehaviour
     {
         Transform body;
-        MeshRenderer bodyR;
         float angle, speed, telegraph, duration, half, t;
         bool on;
         System.Func<float> bossZ;
@@ -485,8 +527,7 @@ namespace StarGyre
             var go = new GameObject("Beam");
             go.transform.SetParent(parent, false);
             var b = go.AddComponent<BossBeam>();
-            b.body = MeshKit.Make("Body", MeshKit.Box(Vector3.one), Look.Glow(Look.Danger, 1f), go.transform).transform;
-            b.bodyR = b.body.GetComponent<MeshRenderer>();
+            b.body = Blaze.Beam(go.transform, "Body", Look.Danger);
             b.body.gameObject.SetActive(false);
             return b;
         }
@@ -515,14 +556,11 @@ namespace StarGyre
             Vector3 from = new Vector3(0, 0, z);
             Vector3 to = Tunnel.Ring(angle) * 1.45f;
             to.z = -0.5f;
-            float width = active ? Mathf.Tan(half) * Tunnel.RingRadius * 1.1f : 0.08f;
-            body.position = (from + to) * 0.5f;
-            body.rotation = Quaternion.LookRotation(to - from, Vector3.forward) * Quaternion.identity;
-            body.localScale = new Vector3(width, active ? 0.25f : 0.08f, (to - from).magnitude);
-            // Face the flat side to the camera.
-            body.rotation = Quaternion.LookRotation(to - from, new Vector3(0, 0, -1f));
             bool blink = !active && Mathf.Repeat(t * 10f, 1f) < 0.5f;
-            bodyR.sharedMaterial = active ? Look.Glow(new Color(1f, 0.35f, 0.25f), 4f) : Look.Glow(Look.Danger, blink ? 2.5f : 0.6f);
+            float width = active ? Mathf.Tan(half) * Tunnel.RingRadius * 0.55f : blink ? 0.06f : 0.02f;
+            body.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
+            body.localScale = new Vector3(width, width, (to - from).magnitude);
+            Blaze.Recolour(body, active ? new Color(1f, 0.35f, 0.25f) : Look.Danger);
 
             if (active)
             {

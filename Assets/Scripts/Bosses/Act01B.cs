@@ -827,14 +827,13 @@ namespace StarGyre
     public sealed partial class Stalker : KitBoss
     {
         static readonly Color Black = new Color(0.055f, 0.06f, 0.08f), Slate = new Color(0.1f, 0.11f, 0.14f), Rust = new Color(0.34f, 0.095f, 0.045f), Light = new Color(1f, 0.9f, 0.62f), Burnt = new Color(1f, 0.45f, 0.14f), Seam = new Color(0.1f, 0.75f, 1f);
-        const float Half = 0.42f, BackHalf = 1.35f, Tilt = 32f;
+        const float Half = 0.42f, Tilt = 32f;
 
         /// <summary>Open while the light is up, and only to shots from behind it.</summary>
         sealed class Behind : Lock
         {
             public bool Lit;
             public override bool Open(Part p) => Lit;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Lit && boss is Stalker l && Mathf.Abs(Tunnel.Delta(l.facing + Mathf.PI, angle)) < BackHalf;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Lit && boss is Stalker l ? Tunnel.Wrap(l.facing + Mathf.PI) : float.NaN;
         }
 

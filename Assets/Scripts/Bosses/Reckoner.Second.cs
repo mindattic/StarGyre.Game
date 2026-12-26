@@ -34,7 +34,7 @@ namespace StarGyre
 
         public override bool HasSecond => true;
         protected override int SecondCore => 100;
-        protected override float SecondUptime => 0.14f;
+        protected override float SecondUptime => 0.24f;
 
         // ---------------------------------------------------------------- the astrolabe
 
@@ -211,7 +211,7 @@ namespace StarGyre
 
         protected override IEnumerator Metamorphosis()
         {
-            Guard(new When(p => CoreOpen, (p, a) => launched || Mathf.Abs(Tunnel.Delta(lane, a)) < 0.52f, p => launched ? G.Player.Angle : lane), Core);
+            Guard(new When(p => CoreOpen, p => launched ? G.Player.Angle : lane), Core);
             slew.Damp = 0.8f;
             // It stops. For a moment nothing in it moves.
             AudioHub.I.Play(Sfx.Hit, 0.9f, 0.35f);

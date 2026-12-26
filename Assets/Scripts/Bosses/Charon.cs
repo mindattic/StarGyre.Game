@@ -27,7 +27,6 @@ namespace StarGyre
             internal float At;
             internal bool Bare;
             public override bool Open(Part p) => Bare;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Bare && Mathf.Abs(Tunnel.Delta(At, angle)) < Slice * 0.62f;
             public override float StandAt(Part p, KitBoss boss, ref bool roll)
             {
                 if (!Bare) return float.NaN;

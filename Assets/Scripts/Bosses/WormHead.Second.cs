@@ -433,12 +433,25 @@ namespace StarGyre
                 return true;
             }
             Vector3 at = head.position;
-            float mouthZ = at.z - 1.5f, r = new Vector2(at.x, at.y).magnitude;
-            if (!CoreOpen || !Core.Alive || !Past(mouthZ)) return false;
-            // Hanging in the middle it is before every gun; off to one side only before those on that side.
-            if (r > 2.6f && Mathf.Abs(Tunnel.Delta(Mathf.Atan2(at.y, at.x), angle)) > 0.6f) return false;
+            if (!CoreOpen || !Core.Alive || !Past(at.z - 1.5f)) return false;
             Damage(Core, damage, MouthPos);
             return true;
+        }
+
+        private protected override bool Lure(float angle, float from, out Vector3 at, out float plane, out Part to)
+        {
+            if (Form != 2) return base.Lure(angle, from, out at, out plane, out to);
+            at = Vector3.zero; plane = float.MaxValue; to = null;
+            if (State != St.Fight || changing) return false;
+            foreach (Part p in glands)
+            {
+                Vector3 g = GlandPos(p);
+                if (!Open(p) || g.z <= from || g.z >= plane || Mathf.Abs(Tunnel.Delta(p.WorldAngle(Spin), angle)) > p.Half) continue;
+                to = p; at = g; plane = g.z;
+            }
+            float mouth = head.position.z - 1.5f;
+            if (Open(Core) && mouth > from && mouth < plane) { to = Core; at = MouthPos; plane = mouth; }
+            return to != null;
         }
 
         // ---------------------------------------------------------------- what it does

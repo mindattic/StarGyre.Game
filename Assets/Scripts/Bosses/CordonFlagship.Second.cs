@@ -15,7 +15,7 @@ namespace StarGyre
         /// <summary>How much of the wheel is worn: its size over what it was, where it sits on the drum, and where the winch holds her spine.</summary>
         const float Collar = 1.3f, Seated = -0.55f, Gripped = -3.7f, Before = -7.5f, Near = 13.5f;
         /// <summary>The gap's place round the drum, how the wheel is turned to put it there, and how far either side of it a shot gets in.</summary>
-        const float GapAt = 4.5f * Tunnel.TwoPi / Count, GapTurn = 240.3f, GapHalf = 0.42f;
+        const float GapAt = 4.5f * Tunnel.TwoPi / Count, GapTurn = 240.3f;
         const float Reload = 1.8f;
 
         readonly Transform[] seats = new Transform[Batteries], lids = new Transform[Guns];
@@ -92,7 +92,7 @@ namespace StarGyre
                 a.Dead = a.Holding = true;
             }
             // It is open whenever it fights, but only to a shot that comes in by the gap.
-            Guard(new When(p => CoreOpen, (p, angle) => Mathf.Abs(Tunnel.Delta(Gap, angle)) < GapHalf, p => Gap), Core);
+            Guard(new When(p => CoreOpen, p => Gap), Core);
             Guard(new When(p => { int i = System.Array.IndexOf(breeches, p); return i >= 0 && bare[i] > 0f; }), breeches);
             Body.Radius = 4.2f;
             drumTo = drum.At;

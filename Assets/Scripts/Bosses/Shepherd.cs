@@ -22,7 +22,6 @@ namespace StarGyre
             internal float Facing;
             internal bool Drawing;
             public override bool Open(Part p) => Drawing;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => Drawing && Mathf.Abs(Tunnel.Delta(Facing, angle)) < 0.72f;
             public override float StandAt(Part p, KitBoss boss, ref bool roll) => Drawing ? Facing : float.NaN;
         }
 

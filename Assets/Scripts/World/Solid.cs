@@ -242,6 +242,31 @@ namespace StarGyre
             return true;
         }
 
+        /// <summary>The first of a boss's own surfaces on the way from a to b (RSG-T333).</summary>
+        internal static bool Skin(Boss boss, Vector3 a, Vector3 b, out Vector3 at, out Vector3 normal, out Transform on)
+        {
+            at = normal = Vector3.zero;
+            on = null;
+            float best = 1f;
+            Vector3 mid = (a + b) * 0.5f, half = (b - a) * 0.5f;
+            half = new Vector3(Mathf.Abs(half.x), Mathf.Abs(half.y), Mathf.Abs(half.z));
+            foreach (Body n in bodies)
+            {
+                if (n.Of != boss || n.R == null || !n.R.enabled || !n.R.gameObject.activeInHierarchy) continue;
+                Bounds box = n.R.bounds;
+                Vector3 d = box.center - mid, e = box.extents + half;
+                if (Mathf.Abs(d.x) > e.x || Mathf.Abs(d.y) > e.y || Mathf.Abs(d.z) > e.z) continue;
+                Vector3 p = n.T.InverseTransformPoint(a), q = n.T.InverseTransformPoint(b);
+                if (!Cast(n.S, p, q - p, 0.8f, ref best, out Vector3 face)) continue;
+                normal = n.T.localToWorldMatrix.inverse.transpose.MultiplyVector(face).normalized;
+                on = n.T;
+            }
+            if (on == null) return false;
+            at = Vector3.Lerp(a, b, best);
+            if (Vector3.Dot(normal, b - a) > 0f) normal = -normal;
+            return true;
+        }
+
         /// <summary>
         /// Does the scenery stand between a place and the light (RSG-T323)? way points to the light. Only faces turned to it count, as only
         /// they throw a shadow: a tube drawn from the inside alone does not.
@@ -304,6 +329,82 @@ namespace StarGyre
                 }
             }
             return any;
+        }
+
+        /// <summary>
+        /// Every piece of the boss that cuts through a piece of the scenery just now (RSG-T329): the edges of each against the faces of the
+        /// other. Told with both, how much of a space the places they cross take up, and one of them.
+        /// </summary>
+        internal static void Meet(Boss boss, System.Action<Transform, Transform, float, Vector3> tell)
+        {
+            Railscape rail = Railscape.I;
+            if (rail == null || boss == null) return;
+            var mine = new List<Body>();
+            var theirs = new List<Body>();
+            var was = new List<Body>(bodies);
+            bodies.Clear(); List(boss, null, true, boss); mine.AddRange(bodies);
+            bodies.Clear(); List(rail, null); theirs.AddRange(bodies);
+            bodies.Clear(); bodies.AddRange(was);
+            foreach (Body a in mine)
+            {
+                Bounds ba = a.R.bounds;
+                foreach (Body b in theirs)
+                {
+                    if (!b.R.gameObject.activeInHierarchy) continue;
+                    Bounds bb = b.R.bounds;
+                    if (bb.min.z > ba.max.z || bb.max.z < ba.min.z) continue;
+                    if (!b.Bent && !ba.Intersects(bb)) continue;
+                    KeepUp(b.S);
+                    bool any = false;
+                    Bounds cut = default;
+                    Edges(a, b, rail, ref any, ref cut);
+                    Edges(b, a, rail, ref any, ref cut);
+                    if (any) tell(a.T, b.T, cut.size.magnitude, cut.center);
+                }
+            }
+        }
+
+        static void Edges(Body from, Body onto, Railscape rail, ref bool any, ref Bounds cut)
+        {
+            if (from.S.Box) return;
+            Bounds box = onto.S.Mesh.bounds;
+            Transform f = from.T, o = onto.T;
+            int faces = from.S.T.Length / 3, skip = Mathf.Max(1, faces / 6000);
+            for (int c = 0; c < from.S.Chunks.Length; c++)
+            {
+                // A chunk nowhere near the other's box is left out whole.
+                Bounds k = from.S.Chunks[c];
+                Vector3 mid = Across(from, onto, rail, k.center);
+                float big = f.TransformVector(k.extents).magnitude * 1.8f + 0.01f;
+                Vector3 s = o.lossyScale;
+                Bounds wide = box;
+                wide.Expand(2f * big / Mathf.Max(1e-4f, Mathf.Min(Mathf.Abs(s.x), Mathf.Min(Mathf.Abs(s.y), Mathf.Abs(s.z)))));
+                if (!onto.S.Moving && !wide.Contains(mid)) continue;
+                int start = c * PerChunk * 3, to = Mathf.Min(start + PerChunk * 3, from.S.T.Length);
+                for (int i = start; i < to; i += 3 * skip)
+                {
+                    Vector3 p0 = Across(from, onto, rail, from.S.V[from.S.T[i]]), p1 = Across(from, onto, rail, from.S.V[from.S.T[i + 1]]), p2 = Across(from, onto, rail, from.S.V[from.S.T[i + 2]]);
+                    if ((p0 - p1).sqrMagnitude < 1e-10f && (p0 - p2).sqrMagnitude < 1e-10f) continue;
+                    for (int j = 0; j < 2; j++)
+                    {
+                        Vector3 a = j == 0 ? p0 : p1, b = j == 0 ? p1 : p2;
+                        float t = 1f;
+                        if (!Cast(onto.S, a, b - a, 0.62f, ref t, out _)) continue;
+                        Vector3 w = o.TransformPoint(Vector3.Lerp(a, b, t));
+                        if (onto.Bent) w += rail.Bend(w.z);
+                        if (!any) { cut = new Bounds(w, Vector3.zero); any = true; } else cut.Encapsulate(w);
+                    }
+                }
+            }
+        }
+
+        /// <summary>A point of one body in the other's own space, as both are drawn.</summary>
+        static Vector3 Across(Body from, Body onto, Railscape rail, Vector3 v)
+        {
+            Vector3 w = from.T.TransformPoint(v);
+            if (from.Bent) w += rail.Bend(w.z);
+            if (onto.Bent) w -= rail.Bend(w.z);
+            return onto.T.InverseTransformPoint(w);
         }
 
         static bool Slab(Bounds b, Vector3 o, Vector3 d, out float enter, out Vector3 normal)

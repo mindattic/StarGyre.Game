@@ -19,8 +19,6 @@ namespace StarGyre
         readonly Stack<PShot> plasmaPool = new Stack<PShot>();
         readonly Stack<EShot> ePool = new Stack<EShot>();
         bool turn;
-        Mesh pMesh;
-        Material pMat;
         static readonly Color SolidSpark = new Color(1f, 0.72f, 0.35f);
         // How far into an obstacle a shot still reaches, so the obstacle can answer for it; and how far from its muzzle
         // an enemy's shot is before the scenery counts, so it leaves whatever fired it.
@@ -45,12 +43,6 @@ namespace StarGyre
             int n = 0;
             for (int i = 0; i < enemy.Count && n < at.Length; i++) if (enemy[i].Pos.z > -4f && enemy[i].Pos.z < 55f) at[n++] = enemy[i].Pos;
             return n;
-        }
-
-        void Awake()
-        {
-            pMesh = MeshKit.Octa(0.09f, 0.09f, 1.15f);     // a needle: no square ends (RSG-T99)
-            pMat = Look.Glow(Look.PlayerShot, 3.2f);
         }
 
         /// <summary>A plasma ball (RSG-T68): the top gun's big blue-white shot, one of a staggered pair (RSG-T96), all particles
@@ -84,7 +76,7 @@ namespace StarGyre
         public void FirePlayer(float angle, int damage, float late = 0f)
         {
             if (player.Count > 60) return;
-            PShot s = pPool.Count > 0 ? pPool.Pop() : new PShot { T = MeshKit.Make("Shot", pMesh, pMat, transform).transform };
+            PShot s = pPool.Count > 0 ? pPool.Pop() : new PShot { T = Blaze.Shot(transform, "Shot", Look.PlayerShot, 0.16f, 10f, 0.2f) };
             s.T.gameObject.SetActive(true);
             Launch(s, angle, damage, late);
         }
@@ -101,7 +93,7 @@ namespace StarGyre
             EShot s = ePool.Count > 0 ? ePool.Pop() : null;
             if (s == null)
             {
-                s = new EShot { T = MeshKit.Make("EnemyShot", Signals.BoltMesh, Signals.Bolt, transform).transform };
+                s = new EShot { T = Blaze.Shot(transform, "EnemyShot", Look.EnemyShot, 0.32f, 5f) };
             }
             s.T.gameObject.SetActive(true);
             s.Pos = from;
@@ -129,10 +121,19 @@ namespace StarGyre
             player.Clear();
         }
 
+        /// <summary>Down the cone of fire, and at the end of it into the boss's lit spot (RSG-T338).</summary>
+        static Vector3 Where(PShot s, float z, out bool drawn)
+        {
+            Boss boss = Game.I.Boss;
+            Vector3 at = default;
+            drawn = boss != null && boss.Draws(s.Angle, z, out at);
+            return drawn ? at : Tunnel.Point(s.Angle, z);
+        }
+
         static void Orient(PShot s)
         {
-            Vector3 p = Tunnel.Point(s.Angle, s.Z);
-            Vector3 ahead = Tunnel.Point(s.Angle, s.Z + 1f);
+            Vector3 p = Where(s, s.Z, out bool drawn), ahead = Where(s, s.Z + 1f, out _);
+            if (drawn && (ahead - p).sqrMagnitude < 0.01f) ahead = p + Vector3.forward;
             s.T.position = p;
             s.T.rotation = Quaternion.LookRotation(ahead - p, Vector3.up);
         }
@@ -165,7 +166,7 @@ namespace StarGyre
                 // over all it has covered since and a frame on, and reaches nothing past what it found.
                 if (s.Turn = !s.Turn) Sight(s, speed * dt);
                 float reach = Mathf.Max(prevZ, Mathf.Min(s.Z, s.Stop));
-                Vector3 a = Tunnel.Point(s.Angle, prevZ), b = Tunnel.Point(s.Angle, reach);
+                Vector3 a = Where(s, prevZ, out _), b = Where(s, reach, out bool drawn);
                 bool spent = s.Z > Tunnel.FarZ - 4f || game.ResolvePlayerShot(s.Angle, prevZ, reach, a, b, s.Damage);
                 if (!spent && s.Plasma)
                 {
@@ -193,7 +194,7 @@ namespace StarGyre
                     // closer to the target than its far end. A shot that just ran out of tunnel makes none.
                     if (s.Z <= Tunnel.FarZ - 4f) 
                     {
-                        Vector3 at = (a + b) * 0.5f;
+                        Vector3 at = drawn ? b : (a + b) * 0.5f;
                         Vfx.I.Impact(at, s.Plasma);
                     }
                     s.T.gameObject.SetActive(false);

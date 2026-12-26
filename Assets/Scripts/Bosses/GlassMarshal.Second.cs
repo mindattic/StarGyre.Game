@@ -31,7 +31,6 @@ namespace StarGyre
         sealed class Veil : Lock
         {
             public override bool Open(Part p) => true;
-            public override bool Accepts(Part p, float angle, KitBoss boss) => boss is GlassMarshal m && m.Gap(angle);
             public override float StandAt(Part p, KitBoss boss, ref bool roll)
             {
                 if (!(boss is GlassMarshal m)) return float.NaN;
