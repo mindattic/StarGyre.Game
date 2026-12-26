@@ -7,7 +7,8 @@ namespace StarGyre
 {
     /// <summary>
     /// Stage 44, THE DELUGE (RSG-T132): the machine that was built to hold the river in its bed. An armoured carrier's hull reared up between four
-    /// jointed legs that stand across the whole canyon, feet planted while the hull works above them; and in her belly, turned on you, a slewing ring of
+    /// jointed legs that stand across the whole canyon, the upper pair planted while the hull works above them, the lower pair
+    /// folded up behind her until she needs them (RSG-T349); and in her belly, turned on you, a slewing ring of
     /// six projector gates. She opens them one after another, in an order that her lamps show first, and lava comes down the lane of each. The
     /// control bridge is behind gate six, and gate six is always the last. Once it has run dry it stands open.
     /// </summary>
@@ -46,7 +47,7 @@ namespace StarGyre
         Skeleton.Float keel;
         Transform ship, ring, backlight, glare;
         Material plate, dark, steel, burnt;
-        float slew, slewTo, slewRate, split, drop;
+        float slew, slewTo, slewRate, split, drop, brace, curl;
         int step, stamper;
 
         protected override float Uptime => 0.24f;
@@ -283,6 +284,9 @@ namespace StarGyre
         IEnumerator Stamp()
         {
             stamper = step % 2;
+            // The lower pair come down and take the weight before an upper foot leaves the ground.
+            brace = 3f;
+            yield return Wait(0.5f);
             stamp.Go();
             AudioHub.I.Play(Sfx.Flick, 0.7f, 0.3f);
             while (!stamp.Landed && stamp.Busy) yield return null;
@@ -352,6 +356,9 @@ namespace StarGyre
                 if (PlayerReady && State == St.Fight) guns[i].Track(G.Player.Position); else guns[i].Rest();
             }
             if (split > 0f && State == St.Fight && Random.value < dt * 6f) Effects.I.Sparks(ship.TransformPoint(P(0f, -0.2f, Random.Range(-6f, 6f))), Lava, 3);
+            brace -= dt;
+            bool tucked = State == St.Fight && brace <= 0f;
+            curl = Mathf.MoveTowards(curl, tucked ? 1f : 0f, dt / (tucked ? 1.1f : 0.45f));
             // Planted feet: whatever the hull does, the legs give and the feet stay where they stand.
             for (int k = 0; k < 4; k++)
             {
@@ -370,7 +377,17 @@ namespace StarGyre
                 legs[k].Reach = ship.InverseTransformPoint(at + P(0f, 1.9f, 0f));
                 // Knees up and out.
                 legs[k].Elbow = ship.InverseTransformDirection(P(k % 2 == 0 ? 0.7f : -0.7f, 1f, k < 2 ? -0.3f : 0.3f));
-                legs[k].Wrist = (Quaternion.Inverse(feet[k].parent.rotation) * Quaternion.LookRotation(Vector3.down, Vector3.forward)).eulerAngles;      // soles flat
+                Vector3 sole = Vector3.down;
+                if (k > 1 && curl > 0f)
+                {
+                    // Curled: the knee goes back behind the hull, the shin doubles under the thigh and the claws close toward her side.
+                    float c = Tunnel.EaseInOut(curl), side = k % 2 == 0 ? 1f : -1f;
+                    Vector3 tuck = legs[k].T.position + P(side * 3.6f, -3.4f + 0.25f * Mathf.Sin(Time.time * 0.9f + k), 0.5f);
+                    legs[k].Reach = ship.InverseTransformPoint(Vector3.Lerp(at + P(0f, 1.9f, 0f), tuck, c) + P(side * 3f, 0f, -1f) * Mathf.Sin(c * Mathf.PI));
+                    legs[k].Elbow = ship.InverseTransformDirection(Vector3.Lerp(P(side * 0.7f, 1f, 0.3f), P(side * 0.4f, 0.35f, 1f), c));
+                    sole = Vector3.Slerp(sole, P(-side, 0.35f, 0.15f).normalized, c);
+                }
+                legs[k].Wrist = (Quaternion.Inverse(feet[k].parent.rotation) * Quaternion.LookRotation(sole, Vector3.forward)).eulerAngles;      // soles flat
             }
         }
 
