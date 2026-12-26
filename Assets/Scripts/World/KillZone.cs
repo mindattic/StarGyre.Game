@@ -71,6 +71,50 @@ namespace StarGyre
             if (Marked == bowl) drum.localRotation = Quaternion.Euler(0f, 14f * Mathf.Sin(Clock * 0.22f), 0f);
         }
 
+        // ---------------------------------------------------------------- the dead ships
+
+        /// <summary>One of the ships that died here, or what is left of her: the same class, built from the same lengths, as the hulk the Grid lives on
+        /// (RSG-T348). Her torn end is toward -z and you see into it.</summary>
+        Transform[] Hulks()
+        {
+            Material skin = Solid(t => Color.Lerp(t.Rock, new Color(0.62f, 0.44f, 0.33f), 0.65f) * 0.85f, 0.09f, Surface.Plate, 8f), soot = Solid(t => t.Rock * 0.1f, 0.03f), frame = Solid(t => t.Rock * 0.62f, 0.08f, Surface.Plate, 6f);
+            var made = new Transform[3];
+            for (int kind = 0; kind < made.Length; kind++)
+            {
+                int n = kind == 0 ? 5 : kind == 1 ? 3 : 4;
+                Mesh Of(System.Action<Sculpt> with) { var s = new Sculpt(); with(s); return s.Done("dead hull"); }
+                Matrix4x4 At(int i, float roll = 0f) => Matrix4x4.TRS(new Vector3(0f, 0f, (i - (n - 1) * 0.5f) * DeadHull.Long), Quaternion.Euler(0f, 0f, roll), Vector3.one);
+                const float girth = 2.9f;
+                var plates = new List<(Mesh, Matrix4x4)>();
+                var black = new List<(Mesh, Matrix4x4)> { (Of(s => DeadHull.Tongues(s, girth)), At(0)), (Of(s => DeadHull.Backs(s, 3)), At(0, 13f)), (Of(s => DeadHull.Backs(s, 2)), At(0, 13f)) };
+                for (int i = 0; i < n; i++)
+                {
+                    int length = i == 0 ? 0 : i + kind;
+                    plates.Add((Of(s => DeadHull.Plating(s, length, girth)), At(i)));
+                    if (i > 1) black.Add((Of(s => DeadHull.Drum(s, girth)), At(i)));
+                }
+                if (kind != 1) plates.Add((Of(s => DeadHull.Stumps(s, girth)), At(n - 1)));
+                Transform t = Node("Dead Ship", Vector3.zero);
+                MeshKit.Child(t, "Plating", Foundry.Merge("dead ship plating" + kind, plates.ToArray()), skin, Vector3.zero, Vector3.zero);
+                MeshKit.Child(t, "Inside", Foundry.Merge("dead ship inside" + kind, black.ToArray()), soot, Vector3.zero, Vector3.zero);
+                MeshKit.Child(t, "Frames", Foundry.Merge("dead ship frames" + kind, (Of(s => DeadHull.Bones(s, girth)), At(0)), (Of(s => DeadHull.Decks(s)), At(0, 13f)), (Of(s => DeadHull.Backs(s, 0)), At(0, 13f)), (Of(s => DeadHull.Backs(s, 1)), At(0, 13f)), (Of(s => DeadHull.Fittings(s)), At(0, 13f))), frame, Vector3.zero, Vector3.zero);
+                made[kind] = t;
+            }
+            return made;
+        }
+
+        /// <summary>Lying on a floor, however she came down.</summary>
+        void Aground(Transform[] hulks, int count, float near, float far, float floor, int seed)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float side = i % 2 == 0 ? 1f : -1f;
+                Transform t = Pick(hulks, i);
+                t.localRotation = Quaternion.Euler(-5f + 10f * Hash(i, seed), side * (20f + 50f * Hash(i, seed + 1)), 360f * Hash(i, seed + 2));
+                Stream(t, new Vector3(side * Mathf.Lerp(near, far, Hash(i, seed + 3)), floor + 2.3f, Back + (i + 0.5f) * Span / count));
+            }
+        }
+
         // ---------------------------------------------------------------- the Baffles
 
         async void Baffles()
@@ -128,6 +172,10 @@ namespace StarGyre
             };
             await Slices.Breath;
             for (int i = 0; i < 4; i++) Astride(Pick(mark, i), (i + 0.4f) * Span / 4f);
+            await Slices.Breath;
+            Transform[] hulks = Hulks();
+            await Slices.Breath;
+            Aground(hulks, 8, 13f, 19f, -21.2f, 6895);
             Specks(40, Shine(t => Color.Lerp(t.Fog, Color.white, 0.35f)), new Vector3(0.05f, 0.05f, 0.05f), Vector3.zero, 26f, 1f, 6810);
         }
 
@@ -251,6 +299,10 @@ namespace StarGyre
                 t.localScale = Vector3.one * 0.8f;
                 Stream(t, new Vector3(x, -22.2f, Back + (i + 0.3f) * Span / 14f));
             }
+            await Slices.Breath;
+            Transform[] hulks = Hulks();
+            await Slices.Breath;
+            Aground(hulks, 10, 15f, 21f, -24.4f, 6899);
             // Splinters of them, trodden into the floor.
             Transform[] scrap =
             {
@@ -389,6 +441,19 @@ namespace StarGyre
                 Transform t = Pick(bays, i);
                 t.localRotation = Quaternion.Euler(0f, 0f, 30f * (i * 5 % 12));
                 Aim(Stream(t, new Vector3(0f, 0f, Back + (i + 0.5f) * Pitch * 2f)));
+            }
+            await Slices.Breath;
+            // The ships that came this far, each where she ran into the wall: her back end is deep in the cells she stove in, her torn one stands out of them.
+            Transform[] hulks = Hulks();
+            const int ships = 13;
+            for (int i = 0; i < ships; i++)
+            {
+                await Slices.Breath;
+                float a = (i * 137.5f + 40f * Hash(i, 6903)) * Mathf.Deg2Rad;
+                Vector3 o = Around(a, 1f, 0f), into = Vector3.forward + o * (0.42f + 0.16f * Hash(i, 6904)) + Vector3.Cross(Vector3.forward, o) * (0.5f * (Hash(i, 6905) - 0.5f));
+                Transform t = Pick(hulks, i);
+                t.localRotation = Quaternion.LookRotation(into, o) * Quaternion.Euler(0f, 0f, 360f * Hash(i, 6906));
+                Aim(Stream(t, Around(a, 18.9f, Back + (i + 0.5f) * Span / ships)));
             }
             Specks(50, Shine(t => t.Accent * 0.9f), new Vector3(0.04f, 0.04f, 0.04f), Vector3.zero, 16f, 0.95f, 6895);
         }
