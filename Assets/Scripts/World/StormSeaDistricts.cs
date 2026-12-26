@@ -285,6 +285,13 @@ namespace StarGyre
             {
                 j %= sides;
                 float a = (j + 0.5f * Hash(j, i + 853)) * Tunnel.TwoPi / sides, w = wide * size[k] * (0.76f + 0.24f * Hash(peak ? j * 3 + k : j, i + 854));
+                if (peak)
+                {
+                    // Worn into ridges and gullies, and leaning the way the wind has cut it.
+                    w = wide * size[k] * ((j % 3 == 0 ? 1.08f : j % 3 == 1 ? 0.7f : 0.84f) + 0.3f * (Hash(j, i + 854) - 0.5f) + 0.22f * (Hash(j * 3 + k, i + 856) - 0.5f));
+                    float up = Mathf.Max(0f, at[k]), lean = wide * 0.45f * (Hash(i, 857) - 0.3f) * up * up;
+                    return new Vector3(x + lean + Mathf.Cos(a) * w, -25f + high * (at[k] + (k > 1 && k < 6 ? 0.13f * (Hash(j, i * 7 + k + 858) - 0.5f) : 0f)), Mathf.Sin(a) * w * 1.25f);
+                }
                 return new Vector3(x + Mathf.Cos(a) * w, -25f + high * at[k] + (k > 3 ? 1.4f * Hash(j, i + 855) : 0f), Mathf.Sin(a) * w);
             }
             var part = new[] { new Sculpt(), new Sculpt(), new Sculpt(), new Sculpt() };
@@ -294,7 +301,7 @@ namespace StarGyre
                     Vector3 mid = (P(k, j) + P(k + 1, j + 1)) * 0.5f;
                     part[k < 2 ? 0 : k == 2 ? 1 : k < 5 || peak ? 2 : 3].Face(P(k, j), P(k, j + 1), P(k + 1, j + 1), P(k + 1, j), new Vector3(mid.x - x, k > 4 ? wide * 0.6f : 0f, mid.z));
                 }
-            var top = new Vector3(x, -25f + high + 1f, 0f);
+            var top = new Vector3(x + (peak ? wide * 0.45f * (Hash(i, 857) - 0.3f) : 0f), -25f + high + 1f, 0f);
             for (int j = 0; j < sides; j++) part[3].Face(top, P(at.Length - 1, j), P(at.Length - 1, j + 1), top, Vector3.up);
             var mats = new[] { deepIce, midIce, paleIce, snow };
             for (int k = 0; k < 4; k++) MeshKit.Child(t, "Berg", part[k].Done("iceberg"), mats[k], Vector3.zero, Vector3.zero);
@@ -306,13 +313,15 @@ namespace StarGyre
         void Span_(int i)
         {
             Transform t = Node("Ice Span", Vector3.zero);
-            const int along = 18, sides = 8;
+            const int over = 18, down = 3, along = over + 2 * down, sides = 8;
             float foot = 29f + 3f * Hash(i, 860), rise = 33f + 3f * Hash(i, 861);
             Vector3 P(int k, int j)
             {
-                float a = Mathf.PI * (1f - k / (float)along), b = (j % sides) * Tunnel.TwoPi / sides, thick = (2.5f + 3.2f * Mathf.Abs(Mathf.Cos(a))) * (0.76f + 0.24f * Hash(k * 9 + j % sides, i + 862));
+                // Both feet go down past the snow and spread as they go.
+                int under = k < down ? down - k : k > over + down ? k - over - down : 0;
+                float a = Mathf.PI * (1f - Mathf.Clamp01((k - down) / (float)over)), b = (j % sides) * Tunnel.TwoPi / sides, thick = (2.5f + 3.2f * Mathf.Abs(Mathf.Cos(a)) + 1.1f * under) * (0.76f + 0.24f * Hash(k * 9 + j % sides, i + 862));
                 var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
-                return new Vector3(Mathf.Cos(a) * foot, -9f + Mathf.Sin(a) * rise, 0f) + way * (Mathf.Cos(b) * thick) + new Vector3(0f, 0f, Mathf.Sin(b) * thick * 1.7f);
+                return new Vector3(Mathf.Cos(a) * foot, -9f + Mathf.Sin(a) * rise - 8.4f * under, 0f) + way * (Mathf.Cos(b) * thick) + new Vector3(0f, 0f, Mathf.Sin(b) * thick * 1.7f);
             }
             Sculpt s = new Sculpt(), hang = new Sculpt();
             for (int k = 0; k < along; k++)
@@ -320,7 +329,7 @@ namespace StarGyre
                 Vector3 mid = Vector3.zero;
                 for (int j = 0; j < sides; j++) mid += (P(k, j) + P(k + 1, j)) / (2f * sides);
                 for (int j = 0; j < sides; j++) s.Face(P(k, j), P(k, j + 1), P(k + 1, j + 1), P(k + 1, j), (P(k, j) + P(k + 1, j + 1)) * 0.5f - mid);
-                if (k < 3 || k > along - 4) continue;
+                if (k < 3 + down || k > along - down - 4) continue;
                 for (int e = 0; e < 2; e++)
                 {
                     if (Hash(k * 2 + e, i + 864) > 0.4f) continue;
