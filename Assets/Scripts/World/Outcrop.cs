@@ -37,7 +37,7 @@ namespace StarGyre
             public Part[] Parts;
             public Growth.Model Model;
             public bool Flip, Cut;
-            public float CutAge, Draw, DrawTo, Phase;
+            public float CutAge, Draw, DrawTo, Phase, Wall;      // Wall: how far along it what it grows out of is
             public int Hops;
         }
 
@@ -72,6 +72,7 @@ namespace StarGyre
         readonly List<Due> dues = new List<Due>();
         readonly List<Vent> vents = new List<Vent>();
         IEnumerator<bool> work;
+        bool nowhere;            // nothing here to grow from: it was never there
         bool passed;
         float puffAt;
         static readonly Stopwatch watch = new Stopwatch();
@@ -93,8 +94,7 @@ namespace StarGyre
             o.Join(45f);
             o.Depth = From;
             o.Settle();
-            o.Lay(lie, sky, about, cover);
-            o.work = o.Raise();
+            o.work = o.Raise(lie, sky, about, cover);
             DigDust.Ready();
             g.AddHazard(o);
             return o;
@@ -115,6 +115,21 @@ namespace StarGyre
         // ---------------------------------------------------------------- where its limbs stand
 
         static float Down => -Mathf.PI * 0.5f;
+
+        // What it can feel of the place where it stands (RSG-T353): how far out from the ring's middle the first surface is, along a limb.
+        const float Farthest = 40f;
+        PropsGround ground;
+        float groundZ;
+        bool needs;                     // there are walls here, so nothing stands without one
+
+        /// <summary>How far along a limb crossing the ring at one angle and running another way its wall is; 0 if there is none.</summary>
+        float Wall(float at, float turn)
+        {
+            if (ground == null) return 0f;
+            Vector3 way = Forge.Polar(turn, 1f), from = Forge.Polar(at, Tunnel.RingRadius);
+            return ground.Look(new Vector3(from.x, from.y, groundZ), new Vector3(way.x, way.y, 0f), Farthest, out Vector3 hit, out _, out _, out _)
+                ? Tunnel.RingRadius + Vector2.Distance(hit, new Vector2(from.x, from.y)) : 0f;
+        }
 
         /// <summary>Is there anything out that way for a limb to grow from?</summary>
         static bool Rooted(OutcropSky sky, float a)
@@ -139,8 +154,9 @@ namespace StarGyre
 
         void Lay(Lie lie, OutcropSky sky, float about, float cover)
         {
-            if (sky == OutcropSky.Ground) about = Down + Mathf.Clamp(Tunnel.Delta(Down, about), -0.8f, 0.8f);
-            if (sky == OutcropSky.Walls && Mathf.Sin(about) > 0.5f) about = Mathf.Cos(about) > 0f ? 0.3f : Mathf.PI - 0.3f;
+            if (needs) { }              // it was turned to the nearest wall already
+            else if (sky == OutcropSky.Ground) about = Down + Mathf.Clamp(Tunnel.Delta(Down, about), -0.8f, 0.8f);
+            if (!needs && sky == OutcropSky.Walls && Mathf.Sin(about) > 0.5f) about = Mathf.Cos(about) > 0f ? 0.3f : Mathf.PI - 0.3f;
             float span = Mathf.Clamp(cover, 0.27f, 0.68f) * Tunnel.TwoPi;
             if (lie == Lie.Pincer && sky != OutcropSky.Ground)
             {
@@ -150,7 +166,7 @@ namespace StarGyre
             else if (lie == Lie.Gap) Bank(sky, about, span + 0.62f, Random.Range(0.36f, 0.64f));
             else Bank(sky, about, span, -1f);
             Remask();
-            if (Share() < 0.25f) { limbs.Clear(); Bank(sky, sky == OutcropSky.Round || sky == OutcropSky.Open ? about : Down, Mathf.Max(span, 2f), -1f); Remask(); }
+            if (Share() < 0.25f) { limbs.Clear(); Bank(sky, needs || sky == OutcropSky.Round || sky == OutcropSky.Open ? about : Down, Mathf.Max(span, 2f), -1f); Remask(); }
             // Too tight: the end limbs were never there.
             while (limbs.Count > 2 && (Widest(out _) < LeastWay || Share() > 0.7f)) { limbs.RemoveAt(limbs.Count - 1); Remask(); }
             Kept = limbs.Count;
@@ -167,14 +183,16 @@ namespace StarGyre
             while (a < end && limbs.Count < 18)
             {
                 Growth.Model m = Kind.Get(v++ % Kind.Shapes);
-                float half = m.Wide * 0.5f, at = a + half, turn = Runs(Kind, sky, at), slant = 1f / Mathf.Max(0.55f, Mathf.Cos(Tunnel.Delta(at, turn)));
+                float half = m.Wide * 0.5f, at = a + half, turn = Runs(Kind, sky, at) + (Kind.Upright ? 0f : needs ? Random.Range(-0.24f, 0.24f) : Random.Range(-0.5f, 0.5f)), slant = 1f / Mathf.Max(0.55f, Mathf.Cos(Tunnel.Delta(at, turn)));
                 if (at > gap - half) { a = gap + 0.62f + Spare * 2f; gap = float.MaxValue; continue; }
                 // With one of them gone there is room for a ship between its neighbours.
                 a += Mathf.Max(m.Wide + Random.Range(0.03f, 0.1f), (m.Wide + 0.52f) * 0.5f + Random.Range(0f, 0.03f)) * slant;
-                if (!Rooted(sky, at)) continue;
+                float wall = Wall(at, turn);
+                if (needs ? wall <= 0f : !Rooted(sky, at)) continue;
                 Vector3 on = Forge.Polar(at, Tunnel.RingRadius) - Forge.Polar(turn, Tunnel.RingRadius);
-                on.z = (limbs.Count % 2 == 0 ? 1f : -1f) * Random.Range(0.4f, 3.4f);
-                var l = new Limb { I = limbs.Count, Angle = Tunnel.Wrap(at), Turn = turn, At = on, Model = m, Flip = !Kind.Faced && Random.value < 0.5f, Phase = Random.value * 6.28f };
+                on += Forge.Polar(turn, Random.Range(0f, 1.5f));          // no two reach in as far
+                on.z = (limbs.Count % 2 == 0 ? 1f : -1f) * Random.Range(0.4f, 4.8f);
+                var l = new Limb { I = limbs.Count, Angle = Tunnel.Wrap(at), Turn = turn, Wall = wall, At = on, Model = m, Flip = !Kind.Faced && Random.value < 0.5f, Phase = Random.value * 6.28f };
                 l.Parts = new Part[m.Parts.Count];
                 for (int i = 0; i < l.Parts.Length; i++)
                 {
@@ -225,8 +243,50 @@ namespace StarGyre
         }
 
         /// <summary>A few parts a frame, while the haze still hides it.</summary>
-        IEnumerator<bool> Raise()
+        IEnumerator<bool> Raise(Lie lie, OutcropSky sky, float about, float cover)
         {
+            // The place is not there yet so far out: wait for it, then feel all round for the walls.
+            Props p0 = Railscape.I != null ? Railscape.I.Dressing : null;
+            while (Depth > 172f) yield return false;
+            while (Depth > 132f && p0 != null && p0.Lends)
+            {
+                groundZ = Depth;
+                if ((ground = p0.Lend(Depth, 6f)) != null) break;
+                yield return false;
+            }
+            if (ground != null)
+            {
+                const int Ways = 32;
+                var out_ = new float[Ways];
+                int found = 0;
+                for (int i = 0; i < Ways; i++)
+                {
+                    float a = i * Tunnel.TwoPi / Ways;
+                    if ((out_[i] = Wall(a, Runs(Kind, sky, a))) > 0f) found++;
+                    p0.Keep();
+                    if (i % 4 == 3) yield return true;
+                }
+                needs = found >= 4 || sky != OutcropSky.Open;
+                if (SelfTest.Active || Outcrops.Viewing) Debug.Log($"[StarGyre] outcrop: {Kind.Name}, {sky}, walls {found} ways of {Ways}, {string.Join(" ", System.Array.ConvertAll(out_, x => x.ToString("0")))}");
+                if (found == 0 && needs) { limbs.Clear(); parts.Clear(); nowhere = true; yield break; }
+                if (needs)
+                {
+                    // Turned to where it has most to stand on, the nearest such way to where it was wanted.
+                    float best = float.MinValue, to = about;
+                    for (int i = 0; i < Ways; i++)
+                    {
+                        float a = i * Tunnel.TwoPi / Ways, has = 0f;
+                        for (int k = -4; k <= 4; k++) if (out_[(i + k + Ways) % Ways] > 0f) has += 1f - 0.012f * out_[(i + k + Ways) % Ways];
+                        has -= 1.6f * Mathf.Abs(Tunnel.Delta(a, about));
+                        if (has > best) { best = has; to = a; }
+                    }
+                    about = to;
+                }
+            }
+            p0?.Keep();
+            Lay(lie, sky, about, cover);
+            ground = null;
+            yield return true;
             Material[] coats = Kind.Coats;
             foreach (Limb l in limbs)
             {
@@ -245,6 +305,14 @@ namespace StarGyre
                         p.R[i] = t.GetComponent<MeshRenderer>();
                         parts[t] = p;
                     }
+                    yield return true;
+                }
+                if (l.Wall > Growth.StemFrom + 3f)
+                {
+                    float length = l.Wall + 2.5f - Growth.StemFrom;
+                    Mesh stem = Kind.Stem(length, l.I, out Material coat, out float stretch);
+                    Transform t = MeshKit.Child(l.T, "Stem", stem, coat, new Vector3(Growth.StemFrom, 0f, 0f), new Vector3(l.I * 97f, 0f, 0f)).transform;
+                    t.localScale = new Vector3(stretch, 1f, 1f);
                     yield return true;
                 }
                 Kind.Risen(this, l);
@@ -273,7 +341,11 @@ namespace StarGyre
             {
                 watch.Restart();
                 while (watch.Elapsed.TotalMilliseconds < 1.2)
+                {
                     if (!work.MoveNext()) { work = null; break; }
+                    if (!work.Current) break;            // it waits for the next frame
+                }
+                if (nowhere) Remove();
                 return;
             }
             for (int i = dues.Count - 1; i >= 0; i--)

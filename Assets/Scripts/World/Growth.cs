@@ -105,6 +105,8 @@ namespace StarGyre
             clearings++;
             foreach (Mesh m in meshes) if (m != null) Object.Destroy(m);
             meshes.Clear();
+            foreach (Mesh m in stems.Values) if (m != null) Object.Destroy(m);
+            stems.Clear();
             stock.Clear();
         }
 
@@ -186,6 +188,40 @@ namespace StarGyre
                     if (r > Outcrop.BandIn && r < Outcrop.BandOut) half = Mathf.Max(half, Mathf.Abs(Mathf.Atan2(q.y, q.x)));
                 }
             return half * 2f;
+        }
+
+        // ---------------------------------------------------------------- what they stand on
+
+        // Out from where a limb's own foot is to the wall it comes out of, however far off that is: rock, or torn structure (RSG-T353).
+        static readonly Dictionary<int, Mesh> stems = new Dictionary<int, Mesh>();
+        static readonly float[] Lengths = { 8f, 15f, 27f };
+        internal const float StemFrom = 13f;
+        Material stemCoat;
+        bool stemBuilt;
+
+        /// <summary>A stem so long; stretch is what to set its own length to.</summary>
+        internal Mesh Stem(float length, int v, out Material coat, out float stretch)
+        {
+            if (stemCoat == null) stemCoat = Ground(out stemBuilt);
+            coat = stemCoat;
+            int k = length < 11f ? 0 : length < 20f ? 1 : 2, key = k * 8 + (v & 3) * 2 + (stemBuilt ? 1 : 0);
+            stretch = length / Lengths[k];
+            if (stems.TryGetValue(key, out Mesh m) && m != null) return m;
+            var s = new Sculpt();
+            float l = Lengths[k];
+            for (int i = 0; i < 3; i++)
+            {
+                // One right through and two beside it that stop short, so it widens toward the wall.
+                Vector3 foot = V(l * 1.04f, (i == 0 ? 0f : 1.3f + 0.05f * l) * (i == 1 ? 1f : -1f), 1.6f * S(v, i + 3)), head = V(i == 0 ? -1f : l * (0.2f + 0.3f * H(v, i)), 0.5f * S(v, i + 5), 0.6f * S(v, i + 7));
+                float wide = (i == 0 ? 1.9f : 1.6f) * Mathf.Lerp(1.5f, 0.75f, k * 0.5f);
+                if (Pieces.Count("cliff") == 0) s.Lump((foot + head) * 0.5f, new Vector3((foot - head).magnitude * 0.55f, 2.2f, 2.2f), Quaternion.identity, 0.24f, 10, 8);
+                else if (stemBuilt) s.Reach("girders", v * 3 + i, i == 0 ? 0 : 1, foot, head, wide, 120f * i);
+                else s.Reach("cliff", v * 3 + i, i == 0 ? 0 : 1, foot, head, wide, 120f * i);
+            }
+            m = s.Done("Stem");
+            Winding.Smooth(0.6f, m);
+            stems[key] = m;
+            return m;
         }
 
         // ---------------------------------------------------------------- what they are drawn with
@@ -291,9 +327,11 @@ namespace StarGyre
         // ---------------------------------------------------------------- how they go
 
         protected static void Ring(float volume, float pitch) => AudioHub.I.Play(Sfx.Ping, volume, pitch);
-        protected static void Crack(Outcrop.Part p, float pitch, float shake = 0.1f)
+        /// <summary>What it sounds like when it goes.</summary>
+        protected virtual Sfx Voice => Sfx.Rock;
+        protected void Crack(Outcrop.Part p, float pitch, float shake = 0.1f)
         {
-            AudioHub.I.Play(Sfx.Boom, p.Shape.Neck ? 0.42f : 0.2f, pitch);
+            AudioHub.I.Play(Voice, p.Shape.Neck ? 0.5f : 0.25f, pitch);
             if (p.Shape.Neck) Juice.I.Shake(shake);
         }
         protected static void Metal(Outcrop o, Vector3 at, int n)

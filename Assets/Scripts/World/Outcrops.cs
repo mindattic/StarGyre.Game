@@ -23,58 +23,58 @@ namespace StarGyre
         // Where a stage's set piece is already one of these ideas, it has the others.
         static readonly string[] Table =
         {
-            "OUTER RELAY|o|Wreckage Girder Cables",                 // 1
-            "BREACH CANYON|w|Rock Columns",
-            "SHARD DRIFT|o|Crystal Wreckage",
+            "OUTER RELAY|o|Wreckage Derelict Girder Cables",                 // 1
+            "BREACH CANYON|w|Rock Derelict Columns",
+            "SHARD DRIFT|o|Crystal Derelict Wreckage",
             "THE BROKEN SPANS|g|Masonry Girder Cables",
-            "TETHER FIELD|o|Cables Rock",
-            "DEAD AIR|o|Girder Cables Wreckage",
-            "WRECKERS' GAP|o|Wreckage Rock Pipes",
-            "SERPENT CUT|w|Rock Fulgurite",
+            "TETHER FIELD|o|Cables Derelict Rock",
+            "DEAD AIR|o|Girder Derelict Cables Wreckage",
+            "WRECKERS' GAP|o|Wreckage Derelict Rock Pipes",
+            "SERPENT CUT|w|Rock Derelict Fulgurite",
             "LAST BEACON|o|Rock Girder",
             "FURNACE GATE|o|Pipes Girder Wreckage",                 // 10
-            "NO MAN'S CANYON|w|Wreckage Girder Masonry",
-            "GLASS FRONT|o|Crystal Fulgurite",
-            "BROKEN ARCH|g|Masonry Girder",
-            "FLAK CORRIDOR|o|Wreckage Girder",
-            "THE PRISON HULKS|o|Wreckage Frozen Cables",
-            "SHATTERED MOON|o|Rock Crystal",
+            "NO MAN'S CANYON|w|Wreckage Derelict Girder Masonry",
+            "GLASS FRONT|o|Crystal Derelict Fulgurite",
+            "BROKEN ARCH|g|Masonry Derelict Girder",
+            "FLAK CORRIDOR|o|Wreckage Derelict Girder",
+            "THE PRISON HULKS|o|Wreckage Derelict Frozen Cables",
+            "SHATTERED MOON|o|Rock Derelict Crystal",
             "SUPPLY LINE|g|Girder Pipes",
             "CRYSTAL NARROWS|r|Salt Dripstone Rock",                // its spurs of crystal are the set piece
-            "CEASEFIRE|o|Wreckage Cables",
-            "THE ARMISTICE|o|Wreckage Girder Pipes",                // 20
-            "THE SPILL|g|Pipes Wreckage",
+            "CEASEFIRE|o|Wreckage Derelict Cables",
+            "THE ARMISTICE|o|Wreckage Derelict Girder Pipes",                // 20
+            "THE SPILL|g|Pipes Derelict Wreckage",
             "REEF RUN|g|Kelp Bone",                                 // coral fists
-            "SUNKEN CAUSEWAY|g|Masonry Kelp",
+            "SUNKEN CAUSEWAY|g|Masonry Derelict Kelp",
             "THE KELP SHAFT|r|Coral Bone Rock",                     // kelp curtains
             "WHALEFALL|g|Coral Kelp",                               // ribs
-            "THE NARROW SEA|w|Columns Rock",
-            "TIDEFALL|g|Coral Kelp Wreckage",
+            "THE NARROW SEA|w|Columns Derelict Rock",
+            "TIDEFALL|g|Coral Derelict Kelp Wreckage",
             "LONG GUT|r|Sinew Bone",
             "RIG FIELD|g|Pipes Girder Cables",
-            "SHIP GRAVEYARD|o|Girder Cables Frozen",                // 30: jams of wrecks
+            "SHIP GRAVEYARD|o|Girder Derelict Cables Frozen",                // 30: jams of wrecks
             "THE PALE SHALLOWS|o|Fungus Coral",
             "THE WATCHING STONES|o|Crystal Fungus",                 // standing stones
             "DREAMING NEBULA|o|Coral Crystal",
-            "THE SWARM|o|Sinew Fungus",
+            "THE SWARM|o|Sinew Derelict Fungus",
             "SPORE DARK|r|Fungus Dripstone Roots",
             "RESONANCE CUT|w|Crystal Columns",
             "LUMEN FALLS|r|Dripstone Fungus",
             "DEEP HOLLOW|r|Crystal Dripstone",
             "THE PIPES|r|Rock Dripstone",                           // basalt columns
             "THE LULL|o|Crystal Coral",                             // 40
-            "FROSTFALL|g|Ice Frozen Rock",
-            "THE CREVASSE|w|Frozen Rock",                           // ice bridges
-            "AVALANCHE|w|Ice Rock",
-            "RIVER OF STONE|w|Columns Rock",
-            "THE GLASS DESERT|g|Fulgurite Rock Bone",
+            "FROSTFALL|g|Ice Derelict Frozen Rock",
+            "THE CREVASSE|w|Frozen Derelict Rock",                           // ice bridges
+            "AVALANCHE|w|Ice Derelict Rock",
+            "RIVER OF STONE|w|Columns Derelict Rock",
+            "THE GLASS DESERT|g|Fulgurite Derelict Rock Bone",
             "CALDERA|g|Lava Columns",
             "THE OBSIDIAN SHAFT|r|Columns Lava Fulgurite",
             "VERDANCE|g|Fungus Bone Rock",                          // walls of thorn
             "THE CANOPY|r|Roots Fungus",
-            "STORM MAST|g|Girder Cables Columns",                   // 50
-            "RADIO SILENCE|w|Fulgurite Salt",                       // pillars that topple
-            "THE ARRAY|g|Girder Cables Racks",
+            "STORM MAST|g|Girder Derelict Cables Columns",                   // 50
+            "RADIO SILENCE|w|Fulgurite Derelict Salt",                       // pillars that topple
+            "THE ARRAY|g|Girder Derelict Cables Racks",
             "BLACK LAB|r|Racks Pipes Cables",
             "COLD STORAGE|r|Frozen Pipes Racks",
             "THE LONG ASCENT|r|Masonry Dripstone",
@@ -83,18 +83,18 @@ namespace StarGyre
             "STAINED VOID|o|Crystal Fulgurite",
             "CONFESSION|r|Racks Masonry Cables",
             "THE CHOIR|r|Masonry Racks",                            // 60
-            "CHECKPOINT|w|Girder Racks",
-            "IMPOUND|w|Wreckage Girder",
-            "HOLDING PATTERN|o|Wreckage Rock",
-            "MAST FOREST|g|Girder Cables",
+            "CHECKPOINT|w|Girder Derelict Racks",
+            "IMPOUND|w|Wreckage Derelict Girder",
+            "HOLDING PATTERN|o|Wreckage Derelict Rock",
+            "MAST FOREST|g|Girder Derelict Cables",
             "THE UNDERPASS|r|Pipes Masonry Cables",
-            "SCRAP CANYON|w|Girder Cables Pipes",                   // jams of wrecks
+            "SCRAP CANYON|w|Girder Derelict Cables Pipes",                   // jams of wrecks
             "THE SMELTER|r|Lava Pipes Girder",
-            "KILL ZONE|w|Masonry Wreckage",
-            "NO STOPPING|w|Wreckage Pipes",
+            "KILL ZONE|w|Masonry Derelict Wreckage",
+            "NO STOPPING|w|Wreckage Derelict Pipes",
             "IRON CITADEL|r|Racks Pipes Girder",                    // 70
             "THE COIL|r|Cables Clockwork",
-            "CABLE CANYON|w|Girder Pipes",                          // whipping cables
+            "CABLE CANYON|w|Girder Derelict Pipes",                          // whipping cables
             "THE GOVERNOR|r|Clockwork Girder",
             "THE SUMPS|r|Pipes Fungus",
             "THE BEARING RACE|r|Clockwork Pipes",
@@ -106,23 +106,23 @@ namespace StarGyre
             "ARRIVALS|g|Girder Cables Racks",
             "NEON MILE|g|Racks Cables",
             "THE UNDERCITY|r|Pipes Masonry Cables",
-            "THE FALLEN SECTOR|g|Masonry Girder",
-            "THE HIGH WIRES|g|Girder Racks",                        // the wires
-            "THE LONG LAP|o|Rock Wreckage",
-            "THE DROWNED QUARTER|g|Masonry Kelp Coral",
-            "STORMWALL|o|Wreckage Girder",
-            "THE EYE|g|Columns Wreckage",
-            "RELAY FALLING|o|Girder Cables Racks",                  // 90
+            "THE FALLEN SECTOR|g|Masonry Derelict Girder",
+            "THE HIGH WIRES|g|Girder Derelict Racks",                        // the wires
+            "THE LONG LAP|o|Rock Derelict Wreckage",
+            "THE DROWNED QUARTER|g|Masonry Derelict Kelp Coral",
+            "STORMWALL|o|Wreckage Derelict Girder",
+            "THE EYE|g|Columns Derelict Wreckage",
+            "RELAY FALLING|o|Girder Derelict Cables Racks",                  // 90
             "THE AMBER MILE|r|Crystal Roots",
-            "YESTERDAY'S CANYON|o|Rock Crystal",
+            "YESTERDAY'S CANYON|o|Rock Derelict Crystal",
             "PRISM HALLS|o|Crystal Fulgurite",
             "ELEVEN YEARS OF CALLS|r|Crystal Cables Racks",
-            "THE BRIDGE THAT WASN'T|g|Girder Masonry",
-            "FIRST TO FALL|g|Wreckage Rock",                        // gates of bone
+            "THE BRIDGE THAT WASN'T|g|Girder Derelict Masonry",
+            "FIRST TO FALL|g|Wreckage Derelict Rock",                        // gates of bone
             "THE THROAT|r|Sinew Dripstone",
-            "THE LAST RING|o|Wreckage Rock Frozen",
-            "THE RECALL|o|Girder Racks Cables",
-            "EVENT HORIZON|o|Wreckage Crystal Frozen",              // 100
+            "THE LAST RING|o|Wreckage Derelict Rock Frozen",
+            "THE RECALL|o|Girder Derelict Racks Cables",
+            "EVENT HORIZON|o|Wreckage Derelict Crystal Frozen",              // 100
         };
 
         static Growth Make(string name)
@@ -151,6 +151,7 @@ namespace StarGyre
                 case "Frozen": return new FrozenGrowth();
                 case "Clockwork": return new ClockGrowth();
                 case "Racks": return new RackGrowth();
+                case "Derelict": return new DerelictGrowth();
                 default: Debug.LogError("[StarGyre] no outcrop is called " + name); return null;
             }
         }
@@ -189,8 +190,9 @@ namespace StarGyre
         static float Cover(int stage) => Mathf.Lerp(0.33f, 0.58f, stage / 100f);
 
         /// <summary>
-        /// Put a stage's outcrops into its plain waves: one in each of the first three, two in the longest where a stage has fewer, and four in
-        /// all in the later half of the campaign. A wave that comes with a hazard of its own, gold, and all from the boss on are let be.
+        /// Put a stage's outcrops into its plain waves. They are the place itself reaching into the lane, so they keep coming for as long as a
+        /// wave is fought (RSG-T353): two in each to begin with, up to four later on. A wave that comes with a hazard of its own, gold, and all
+        /// from the boss on are let be.
         /// </summary>
         internal static void Between(LevelDef l, int stage)
         {
@@ -199,13 +201,10 @@ namespace StarGyre
             for (int i = 0; i < l.Steps.Count && !(l.Steps[i] is BossStep); i++)
                 if (l.Steps[i] is WaveStep w && w.Spec.Pattern.Trim('*').Length > 0 && !w.Spec.Bonus) waves.Add(i);
             if (waves.Count == 0) return;
-            if (waves.Count > 3) waves.RemoveRange(3, waves.Count - 3);
-            int extra = Mathf.Max(waves.Count < 3 ? 1 : 0, stage > 50 && waves.Count == 3 ? 1 : 0), longest = 0;
-            for (int k = 0; k < waves.Count; k++) if (Spec(l, waves[k]).TimeLimit >= Spec(l, waves[longest]).TimeLimit) longest = k;
             int n = 0;
             for (int k = 0; k < waves.Count; k++)
             {
-                int many = 1 + (k == longest ? extra : 0);
+                int many = Mathf.Clamp(Mathf.RoundToInt(Spec(l, waves[k]).TimeLimit / Mathf.Lerp(10f, 6.5f, stage / 60f)), 2, stage < 10 ? 2 : stage < 40 ? 3 : 4);
                 l.Steps[waves[k]] = new OvergrownStep((WaveStep)l.Steps[waves[k]], stage, n, many, 11f / waves.Count);
                 n += many;
             }

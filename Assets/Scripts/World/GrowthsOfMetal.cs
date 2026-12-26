@@ -8,6 +8,7 @@ namespace StarGyre
     /// <summary>Pipes torn out of the wall. Cut one and it blows: the end left on the wall whips about, and its steam pushes the ship aside.</summary>
     internal sealed class PipeGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Metal;
         public override string Name => "Pipes";
         protected override float Crease => 0.5f;
         protected override Material[] Dress(Theme t)
@@ -65,7 +66,7 @@ namespace StarGyre
             Crack(p, 1f, 0.12f);
             if (!l.Cut) return;
             o.Vents(l.Parts[1].T, V(-2.2f, 0f), Vector3.left);
-            AudioHub.I.Play(Sfx.WallPass, 0.35f, 1.7f);
+            AudioHub.I.Play(Sfx.Steam, 0.55f, 1f);
         }
         public override void Live(Outcrop o, Outcrop.Limb l, float dt, Game g)
         {
@@ -78,8 +79,9 @@ namespace StarGyre
     /// <summary>A length of lattice girder with the scaffold still on it. It lets go on one side first, swings on the bolts of the other, and tears off.</summary>
     internal sealed class GirderGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Metal;
         public override string Name => "Girder";
-        protected override float Crease => 2f;
+        protected override float Crease => 0.7f;
         protected override Material[] Dress(Theme t)
         {
             Color c = Lift(Place.Tint(Kin.Truss), 0.26f);
@@ -89,29 +91,16 @@ namespace StarGyre
 
         protected override void Shape(Cut c, int v)
         {
+            // Wrecked steelwork as it came down: no two lengths bent alike (RSG-T353).
             int root = c.Root();
             Bed(c, 2, v, true);
-            c.On(0).Truss(V(10.7f, 0f), V(20f, 0.8f * S(v)), 0f, 1.7f, 1.5f, 0.24f, 6);
-            for (int k = -1; k <= 1; k += 2) c.On(1).Beam(V(12.6f, 0.8f * k, 0.6f), V(18f, 2.6f * k, 2f), 0.28f);
-            for (int i = 0; i < 4; i++) c.On(1).Box(V(11f + 2.2f * i, (i % 2 == 0 ? 0.85f : -0.85f), -0.78f), new Vector3(0.8f, 0.6f, 0.1f), Forge.Turn(20f * S(v, i)));
+            for (int i = 0; i < 3; i++) c.On(i % 2).Reach("girders", v * 3 + i + 2, 1, V(20f, 1.6f * (i - 1), 0.8f * S(v, i)), V(9.9f + 1.5f * H(v, i + 3), 2.6f * (i - 1) + 0.6f * S(v, i + 6), 1.8f * S(v, i + 9)), 1.35f, 90f * i);
             int neck = c.Part("Bay", root, 5, true);
-            c.On(0).Truss(V(10.8f, 0f), V(6f, 0.15f * S(v, 9)), 0f, 1.6f, 1.4f, 0.22f, 4);
-            for (int i = 0; i < 4; i++)
-                for (int k = -1; k <= 1; k += 2)
-                {
-                    c.On(0).Beam(V(6.4f + 1.25f * i, -0.8f, 0.7f * k), V(6.4f + 1.25f * i, 0.8f, 0.7f * k), 0.13f);
-                    c.On(0).Beam(V(6.4f + 1.25f * i, 0.8f * k, -0.7f), V(6.4f + 1.25f * i, 0.8f * k, 0.7f), 0.13f);
-                }
-            c.On(1).Box(V(9f, 0f, 0.15f), new Vector3(2.6f, 1.45f, 0.09f), Quaternion.Euler(4f * S(v, 10), 0f, 0f));      // a stage of planking
-            for (int i = 0; i < 3; i++) c.On(1).Box(V(6.6f + 1.8f * i, (i % 2 == 0 ? -0.8f : 0.8f), -0.76f), new Vector3(0.7f, 0.55f, 0.1f), Forge.Turn(15f * S(v, i + 12)));
-            for (int i = 0; i < 2; i++)
+            c.On(0).Reach("girders", v * 2 + v / 5, 0, V(16.4f, 0.4f * S(v, 12), 0f), V(4.4f + 1.5f * H(v, 13), 1.1f * S(v, 14), 0.9f * S(v, 15)), 1.25f, 360f * H(v, 16));
+            for (int k = -1; k <= 1; k += 2)
             {
-                // Rails bent where it was torn off.
                 c.Part("Torn Rail", neck, 2);
-                float k = i == 0 ? 1f : -1f;
-                Vector3 a = V(6.1f, 0.78f * k, -0.7f * k), b = a + V(-1.1f, 0.1f * k, 0.2f * S(v, i + 16)), d = b + V(-1f, -0.5f * k, 0.7f * S(v, i + 18));
-                c.On(0).Beam(a, b, 0.22f).Beam(b, d, 0.19f).Beam(V(6.1f, 0.78f * k, 0.7f * k), b, 0.13f);
-                c.On(1).Box(d, new Vector3(0.6f, 0.4f, 0.08f), Forge.Turn(50f * S(v, i + 20)));
+                c.On(1).Reach("girders", v + 5 + k * 2, 1, V(12.8f, 0.6f * k, 0.3f * S(v, 18 + k)), V(6.4f + 1.6f * H(v, 20 + k), (1.3f + 0.7f * H(v, 23 + k)) * k, 1.6f * S(v, 26 + k)), 1.1f, 200f * H(v, 29 + k));
             }
         }
 
@@ -123,13 +112,14 @@ namespace StarGyre
             if (!p.Shape.Neck) { o.Shatter(p, 1f, 3); return; }
             int side = o.AwayFromWay(l);
             foreach (var q in all) o.Tumble(q, Vector3.zero, Vector3.forward, -side * 95f, V(10.8f, (l.Flip ? -side : side) * 0.8f), 0.8f);
-            AudioHub.I.Play(Sfx.Warning, 0.12f, 0.5f);
+            AudioHub.I.Play(Sfx.Ping, 0.5f, 0.5f);
         }
     }
 
     /// <summary>Loose cables, still live, hanging in a bundle. Each is cut by itself with one shot, and lashes back.</summary>
     internal sealed class CableGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Zap;
         public override string Name => "Cables";
         public override float Sway => 1.1f;
         public override float Beat => 1.6f;
@@ -167,7 +157,7 @@ namespace StarGyre
             c.On(3).Lump(tip + V(-0.08f, 0f), Vector3.one * 0.07f, Quaternion.identity, 0f, 5, 4);
         }
 
-        public override void Chips(Outcrop o, Vector3 at, int n) { Effects.I.Sparks(at, Arc, Mathf.Min(n, 5)); AudioHub.I.Play(Sfx.Hit, 0.2f, 1.5f); }
+        public override void Chips(Outcrop o, Vector3 at, int n) { Effects.I.Sparks(at, Arc, Mathf.Min(n, 5)); AudioHub.I.Play(Sfx.Zap, 0.25f, 1.2f); }
         public override void Live(Outcrop o, Outcrop.Limb l, float dt, Game g)
         {
             if (l.Cut || o.Away > 100f || o.Away < 2f || Random.value > dt * 2.2f) return;
@@ -178,7 +168,7 @@ namespace StarGyre
         {
             foreach (var q in all) o.Tumble(q, Out(l) * 5f + Round(l, l.Flip ? 1 : -1) * S(q.I) * 3f, new Vector3(0.2f, 0.4f, 1f).normalized, 260f * S(q.I, l.I), V(10.4f, 0f), 0.35f);
             Effects.I.Sparks(at, Arc, 7);
-            AudioHub.I.Play(Sfx.Boom, 0.2f, 1.9f);
+            AudioHub.I.Play(Sfx.Zap, 0.6f, 0.9f);
         }
     }
 
@@ -239,10 +229,12 @@ namespace StarGyre
     /// <summary>The torn side of a ship, frames and plating with cable grown through. What is left in it goes off, and takes a piece of the next with it.</summary>
     internal sealed class WreckGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Metal;
+        static readonly int[] Chunks = { 1, 3, 4, 7 };      // of the generated wreck: fuselage, ribbed shell, a ring of it, a panel
         public override string Name => "Wreckage";
         public override bool Faced => true;
         public override float Heat => 1f;
-        protected override float Crease => 2f;
+        protected override float Crease => 0.7f;
         protected override Material[] Dress(Theme t)
         {
             Color c = Lift(Place.Tint(Kin.Hull), 0.27f);
@@ -256,17 +248,15 @@ namespace StarGyre
             Bed(c, 0, v, true);
             Hull(c, v, 10.6f, 17f, 1.2f, 2.3f, 4, 0);
             int neck = c.Part("Frames", root, 5, true);
+            c.On(0).Piece("wreck_parts", Chunks[v % 4], 0, Matrix4x4.TRS(V(6.3f, -1.4f, -0.6f), Quaternion.Euler(25f * S(v, 80), 70f * S(v, 81), 40f + 50f * H(v, 82)), Vector3.one * 4.4f));
             Hull(c, v, 6f, 10.9f, 0.85f, 1.2f, 4, 20);
             Run(c.On(2), v, 11f, 5f, 0.13f, 0.1f, 6, 9, new Vector2(0.9f, 0.3f), 0.9f, 0f, 1f, 0.3f);
             Run(c.On(2), v + 1, 11f, 5.6f, 0.1f, 0.1f, 6, 9, new Vector2(-0.8f, 0.4f), 1.2f, 0f, 1f, 0.3f);
             for (int i = 0; i < 3; i++) c.On(3).Box(V(7f + 1.5f * i, 0.2f * S(v, i + 50), 0.1f), new Vector3(0.3f, 0.14f, 0.14f));
-            for (int i = 0; i < 2; i++)
+            for (int k = -1; k <= 1; k += 2)
             {
                 c.Part("Plate", neck, 2);
-                float k = i == 0 ? 1f : -1f;
-                Vector3 a = V(6.6f, 0.55f * k, -0.5f), b = V(4f + 1.2f * H(v, i + 54), 0.5f * k + 0.5f * S(v, i + 56), -0.9f * H(v, i + 58));
-                c.On(0).Wedge(a, b, 0.6f, 0.22f, 0.12f, 0.06f);
-                c.On(1).Beam(a + V(0.3f, 0f, 0.3f), Vector3.Lerp(a, b, 0.8f) + V(0f, 0f, 0.4f), 0.16f);
+                c.On(k < 0 ? 0 : 1).Piece("wreck_parts", Chunks[(v + 2 + k) % 4], 1, Matrix4x4.TRS(V(7.4f + H(v, 54 + k), 1.2f * k, -0.4f), Quaternion.Euler(60f * S(v, 56 + k), 90f * S(v, 58 + k), 90f + 40f * S(v, 60 + k)), Vector3.one * 2.6f));
             }
         }
 
@@ -305,6 +295,7 @@ namespace StarGyre
     /// <summary>Metal frozen through, in a shell of ice. The shell comes off in slabs; then the iron itself goes like glass.</summary>
     internal sealed class FrozenGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Ice;
         public override string Name => "Frozen Iron";
         protected override float Crease => 0.6f;
         static readonly Color Rime = new Color(0.78f, 0.88f, 0.98f);
@@ -319,24 +310,16 @@ namespace StarGyre
         {
             int root = c.Root();
             Bed(c, 2, v, true);
-            Iron(c, v, 10.4f, 16f);
-            for (int i = 0; i < 6; i++) c.On(1).Lump(V(11.8f + 0.9f * i, 1.1f * S(v, i), 0.9f * S(v, i + 6)), new Vector3(1.2f, 0.9f, 0.9f), Quaternion.Euler(0f, 0f, 30f * S(v, i + 12)), 0.18f, 8, 6);
+            c.On(0).Reach("girders", v + 1, 1, V(18f, 0f), V(9.9f, 0.3f * S(v, 1)), 1.2f, 90f * v);
+            for (int i = 0; i < 3; i++) c.On(1).Reach("dripstone", v + i * 3, 1, V(17f, 1.3f * (i - 1), 0.8f * S(v, i + 6)), V(10f + 1.2f * H(v, i + 9), 1.7f * (i - 1), 1.3f * S(v, i + 12)), 1f, 110f * i);
             c.Part("Iron", root, 2, true);
-            Iron(c, v, 5.4f, 10.7f);
+            c.On(0).Reach("girders", v * 2, 0, V(14.5f, 0f), V(4.8f + 1.2f * H(v, 20), 0.7f * S(v, 21), 0.6f * S(v, 22)), 1.05f, 360f * H(v, 23));
             c.Part("Shell", 1, 3, true);
-            for (int i = 0; i < 9; i++)
-            {
-                float x = 6.2f + 0.55f * i;
-                c.On(1).Lump(V(x, 0.45f * S(v, i + 20), 0.35f * S(v, i + 30)), new Vector3(0.75f, 0.78f + 0.2f * H(v, i + 40), 0.7f), Quaternion.Euler(30f * S(v, i + 50), 0f, 30f * S(v, i + 60)), 0.2f, 8, 6);
-            }
+            // Ice grown along it, thick where the water ran and out past it on one side.
+            c.On(1).Reach("cliff", v + 2, 1, V(13f, 0.2f), V(6f + H(v, 24), 0.3f * S(v, 25), 0.3f * S(v, 26)), 0.62f, 200f * H(v, 27));
             c.Part("Icicles", 2, 1);
-            for (int i = 0; i < 5; i++) { float y = (i - 2) * 0.36f, z = 0.4f * S(v, i + 70); c.On(1).Tube(new[] { V(6.5f, y, z), V(5.2f, y * 1.05f, z), V(3.4f + 1.3f * H(v, i + 75), y * 1.1f, z) }, new[] { 0.26f, 0.15f, 0f }, 7); }
-        }
-
-        static void Iron(Cut c, int v, float x0, float x1)
-        {
-            c.On(0).Rod(V(x0, -0.4f, 0f), V(x1, -0.4f, 0f), 0.24f, 9).Rod(V(x0 + 0.5f, 0.42f, 0.2f), V(x1, 0.42f, 0.2f), 0.17f, 9);
-            for (float x = x0 + 0.6f; x < x1; x += 1.35f) c.On(2).Box(V(x, 0f, 0.05f), new Vector3(0.16f, 1.3f, 0.62f), Quaternion.Euler(0f, 0f, 5f * S(v, (int)(x * 3f))));
+            float side = v % 2 == 0 ? 1f : -1f;
+            c.On(1).Reach("dripstone", v + 5, 1, V(11.6f, 0.5f * side, 0.2f), V(6.8f + 1.3f * H(v, 28), 1.9f * side, 0.9f * S(v, 29)), 0.7f, 90f * v);
         }
 
         public override void Chips(Outcrop o, Vector3 at, int n) { DigDust.Puff(at, Rime, 0.5f, n, o.Speed); Ring(0.1f, 1.4f); }
@@ -353,6 +336,7 @@ namespace StarGyre
     /// <summary>A train of three wheels in mesh, turning in its frame. Break the frame and they are loose, and spin off on their own (RSG-T344).</summary>
     internal sealed class ClockGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Metal;
         public override string Name => "Clockwork";
         protected override float Crease => 0.5f;
         protected override Material[] Dress(Theme t)
@@ -428,6 +412,7 @@ namespace StarGyre
     /// <summary>A bank of machines hanging out of its wall by the wiring. Break it, and the units spill out while the lamps behind them go dark.</summary>
     internal sealed class RackGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Metal;
         public override string Name => "Racks";
         public override bool Faced => true;
         protected override float Crease => 2f;

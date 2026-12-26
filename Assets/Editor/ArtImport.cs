@@ -7,6 +7,7 @@ namespace StarGyre.EditorTools
     public sealed class ArtImport : AssetPostprocessor
     {
         const string Surfaces = "Assets/Resources/Surfaces/", Fleet = "Assets/ThirdParty/Fleet/", Parts = "Assets/ThirdParty/Parts/";
+        static readonly string[] Cut = { "GalacticLeopard8", "StarSparrow16", "StriderOx12" };
 
         void OnPreprocessTexture()
         {
@@ -32,7 +33,8 @@ namespace StarGyre.EditorTools
             m.materialImportMode = ModelImporterMaterialImportMode.None;
             m.animationType = ModelImporterAnimationType.None;
             m.importAnimation = m.importCameras = m.importLights = m.importBlendShapes = false;
-            m.isReadable = part;         // Kitbash cuts and joins them as it builds
+            string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            m.isReadable = part || System.Array.IndexOf(Cut, file) >= 0;       // Kitbash cuts and joins the parts as it builds; DerelictGrowth breaks those hulls
             m.meshCompression = ModelImporterMeshCompression.Medium;
             m.importTangents = ModelImporterTangents.None;
         }

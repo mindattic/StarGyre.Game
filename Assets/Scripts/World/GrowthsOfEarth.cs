@@ -8,8 +8,9 @@ namespace StarGyre
     /// <summary>A spray of long crystals out of dark rock. It rings when it is hit, and one that shatters sets off the next.</summary>
     internal sealed class CrystalGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Glass;
         public override string Name => "Crystal";
-        protected override float Crease => 2f;
+        protected override float Crease => 0.8f;
         protected override Material[] Dress(Theme t)
         {
             Color c = Lift(Color.Lerp(t.Accent, new Color(0.45f, 0.42f, 0.7f), 0.35f), 0.62f) * 0.85f;
@@ -21,18 +22,14 @@ namespace StarGyre
         {
             int root = c.Root();
             Bed(c, 1, v);
-            for (int i = 0; i < 7; i++) Spear(c.On(2), V(14.6f, 1.6f * S(v, i), 1.2f * S(v, i + 9)), V(9.9f + 1.5f * H(v, i + 18), 2.5f * S(v, i + 27) * 0.7f, 2.2f * S(v, i + 36)), 0.42f + 0.3f * H(v, i + 45));
+            for (int i = 0; i < 4; i++) c.On(i % 2 * 2).Reach("crystal_cluster", v * 3 + i, 1, V(16.2f, 1.5f * S(v, i), 1.3f * S(v, i + 9)), V(10f + 1.4f * H(v, i + 18), 2.9f * S(v, i + 27), 2.4f * S(v, i + 36)), 0.9f, 90f * i);
             int neck = c.Part("Shaft", root, 4, true);
-            Vector3 tip = V(4f + 0.8f * H(v, 60), 0.5f * S(v, 61), 0.6f * S(v, 62));
-            Spear(c.On(0), V(13.4f, 0.2f * S(v, 63), 0f), tip, 0.72f + 0.14f * H(v, 64), 0.7f);
-            Spear(c.On(0), V(13.2f, 0.7f, 0.5f), V(6.6f + H(v, 65), 0.9f, 0.9f), 0.46f);
-            Spear(c.On(2), V(13.2f, -0.6f, -0.4f), V(7.2f + H(v, 66), -0.8f, -0.9f), 0.4f);
+            c.On(0).Reach("crystal_cluster", v * 2 + 5, 0, V(15.6f, 0.4f * S(v, 63), 0f), V(4.4f + 1.4f * H(v, 60), 0.7f * S(v, 61), 0.8f * S(v, 62)), 0.72f, 360f * H(v, 64));
             for (int k = -1; k <= 1; k += 2)
             {
                 c.Part("Blade", neck, 2);
-                float x = 9.6f + 0.8f * H(v, 70 + k);
-                Spear(c.On(k < 0 ? 0 : 2), V(x + 1.2f, 0.3f * k, 0.4f * k), V(x - 3.2f - 1.3f * H(v, 73 + k), k * (1.05f + 0.3f * H(v, 76 + k)), 1.3f * S(v, 79 + k)), 0.34f);
-                Spear(c.On(0), V(x + 0.9f, 0.4f * k, -0.3f * k), V(x - 1.7f, k * 1.35f, -1.1f * k), 0.24f);
+                float x = 6.2f + 1.5f * H(v, 73 + k);
+                c.On(k < 0 ? 0 : 2).Reach("crystal_cluster", v + 4 + k * 3, 1, V(13.4f, 0.5f * k, 0.5f * S(v, 70 + k)), V(x, k * (1.5f + 0.6f * H(v, 76 + k)), 1.5f * S(v, 79 + k)), 0.6f, 200f * H(v, 82 + k));
             }
         }
 
@@ -56,6 +53,7 @@ namespace StarGyre
     /// <summary>A hanging sheet of icicles. A crack runs on through it, and it drops as a curtain does, one length after another.</summary>
     internal sealed class IceGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Ice;
         public override string Name => "Ice";
         public override bool Upright => true;
         protected override float Crease => 0.6f;
@@ -70,19 +68,14 @@ namespace StarGyre
         {
             int root = c.Root();
             Bed(c, 1, v);
-            for (int i = 0; i < 5; i++) c.On(2).Lump(V(12.4f + 0.5f * i, 1.2f * S(v, i + 50), 0.8f * S(v, i + 55)), new Vector3(1.5f, 1.3f, 1.2f), Quaternion.Euler(0f, 0f, 40f * S(v, i + 60)), 0.14f, 8, 6);
+            for (int i = 0; i < 4; i++) c.On(2).Reach("dripstone", v * 2 + i, 1, V(17f, 1.4f * (i - 1.5f), 0.9f * S(v, i + 50)), V(9.9f + 1.7f * H(v, i + 55), 1.6f * (i - 1.5f), 1.2f * S(v, i + 60)), 1.05f, 80f * i);
             int neck = c.Part("Sheet", root, 4, true);
-            for (int i = 0; i < 4; i++)
-            {
-                float y = (i - 1.5f) * 0.55f, z = 0.35f * S(v, i), end = 6f + 0.9f * H(v, i + 5);
-                c.On(0).Tube(new[] { V(12.6f, y * 1.25f, z), V(10.2f, y * 1.1f, z * 1.2f), V(8.4f, y, z), V(end, y * 0.95f, z * 0.8f) }, new[] { 0.62f, 0.5f + 0.1f * H(v, i + 9), 0.42f, 0.27f }, 8);
-                if (i < 3) c.On(2).Lump(V(9.8f - 0.7f * H(v, i + 13), y + 0.28f, 0.2f * S(v, i + 16)), new Vector3(1.8f, 0.42f, 0.26f), Quaternion.identity, 0.12f, 8, 6);
-            }
-            for (int i = 0; i < 4; i++)
+            c.On(0).Reach("cliff", v + 1, 0, V(13.8f, 0f), V(6.4f + H(v, 5), 0.4f * S(v, 6), 0.3f * S(v, 7)), 0.72f, 360f * H(v, 8));
+            for (int i = 0; i < 3; i++)
             {
                 c.Part("Icicle", neck, 1);
-                float y = (i - 1.5f) * 0.55f, z = 0.35f * S(v, i), end = 6f + 0.9f * H(v, i + 5), low = 2.9f + 2.2f * H(v, i + 20);
-                c.On(0).Tube(new[] { V(end + 0.3f, y * 0.95f, z * 0.8f), V(Mathf.Lerp(end, low, 0.4f), y * 0.92f, z * 0.7f), V(low, y * 0.9f, z * 0.6f) }, new[] { 0.28f, 0.17f, 0f }, 7);
+                float y = (i - 1f) * 0.85f, z = 0.5f * S(v, i);
+                c.On(0).Reach("dripstone", v + i * 2, 1, V(12.2f, y * 0.8f, z), V(3.8f + 2.6f * H(v, i + 20), y, z), 0.62f, 120f * i);
             }
         }
 
@@ -170,26 +163,14 @@ namespace StarGyre
         {
             int root = c.Root();
             Bed(c, 1, v);
-            for (int i = 0; i < 6; i++) Drip(c.On(0), 14.4f, 10f + 1.8f * H(v, i + 50), 1.9f * S(v, i + 57), 1.7f * S(v, i + 64), 0.6f, v * 7 + i);
+            for (int i = 0; i < 5; i++) c.On(0).Reach("dripstone", v * 3 + i, 1, V(16.6f, 1.9f * S(v, i + 57), 1.7f * S(v, i + 64)), V(10f + 1.8f * H(v, i + 50), 2.1f * S(v, i + 57), 1.8f * S(v, i + 64)), 1f, 70f * i);
             for (int i = 0; i < 3; i++)
             {
-                float y = (i - 1) * 0.82f + 0.12f * S(v, i), r = i == v % 3 ? 0.62f : 0.42f;
-                c.Part("Point", root, r > 0.5f ? 4 : 2, true);
-                Drip(c.On(0), 13.4f, (r > 0.5f ? 3f : 4.6f) + 1.5f * H(v, i + 5), y, 0.8f * S(v, i + 9), r, v * 5 + i + 90);
+                bool big = i == v % 3;
+                float y = (i - 1) * 1.05f + 0.15f * S(v, i), z = 1.1f * S(v, i + 9);
+                c.Part("Point", root, big ? 4 : 2, true);
+                c.On(0).Reach("dripstone", big ? v + 3 : 7 + (v + i) % 3, big ? 0 : 1, V(big ? 16f : 14.6f, y, z), V((big ? 3.8f : 5.4f) + 1.6f * H(v, i + 5), y + 0.2f * S(v, i + 12), z), big ? 0.75f : 0.9f, 120f * H(v, i + 15));
             }
-        }
-
-        static void Drip(Sculpt s, float x0, float x1, float y, float z, float r, int seed)
-        {
-            const int n = 9;
-            var at = new Vector3[n]; var w = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                float u = i / (n - 1f);
-                at[i] = V(Mathf.Lerp(x0, x1, u), y + 0.06f * S(seed, i), z + 0.06f * S(seed, i + 20));
-                w[i] = i == n - 1 ? 0f : r * (1.35f - 1.15f * Mathf.Sqrt(u)) * (1f + 0.16f * S(seed, i + 40));
-            }
-            s.Tube(at, w, 9);
         }
 
         public override void Broke(Outcrop o, Outcrop.Limb l, Outcrop.Part p, List<Outcrop.Part> all, Vector3 at)
@@ -204,6 +185,7 @@ namespace StarGyre
     /// <summary>A crust of cooled lava over a vein that is not. The crust comes off in plates; the vein glows through, and must be cut as well.</summary>
     internal sealed class LavaGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Fire;
         public override string Name => "Lava Crust";
         public override float Heat => 1f;
         static readonly Color Fire = new Color(1f, 0.42f, 0.1f);
@@ -259,6 +241,7 @@ namespace StarGyre
     /// <summary>What lightning left in the sand: branching tubes of glass. The most brittle of them all; one crack runs through every limb.</summary>
     internal sealed class GlassGrowth : Growth
     {
+        protected override Sfx Voice => Sfx.Glass;
         public override string Name => "Fulgurite";
         protected override float Crease => 0.5f;
         protected override Material[] Dress(Theme t)
@@ -327,25 +310,18 @@ namespace StarGyre
 
         protected override void Shape(Cut c, int v)
         {
+            // Spires of the place's own rock, each a different one, leaning out of the same foot (RSG-T353).
             int root = c.Root();
             Bed(c, 2, v);
-            Spur(c.On(0), v, 10.6f, 17f, 1.35f, 2.6f, 5, 0);
+            c.On(0).Reach("cliff", v, 0, V(22f, 0.5f * S(v, 1), 0.6f), V(9.8f, 0.9f * S(v, 2), 0.8f), 1.5f, 360f * H(v, 3));
+            for (int i = 0; i < 2; i++) c.On(1).Reach("cliff", v * 2 + i + 3, 1, V(20f, 2f * (i * 2 - 1), 1.2f), V(10.2f + 1.6f * H(v, i + 5), (2f + H(v, i + 7)) * (i * 2 - 1), 1.6f * S(v, i + 9)), 1.3f, 90f * i);
             int neck = c.Part("Spur", root, 5, true);
-            Spur(c.On(0), v, 6f, 11f, 0.75f, 1.2f, 5, 10);
-            for (int i = 0; i < 3; i++) c.On(1).Lump(Line(v, 7.4f + 1.3f * i) + V(0f, 0.75f * S(v, i + 20), -0.8f), Vector3.one * (0.42f + 0.25f * H(v, i + 24)), Quaternion.Euler(70f * S(v, i), 90f * S(v, i + 4), 0f), 0.24f, 6, 5);
-            c.Part("Boulder", neck, 3);
-            c.On(1).Lump(Line(v, 5.5f), new Vector3(0.95f, 0.8f, 0.85f), Quaternion.Euler(40f * S(v, 30), 50f, 20f), 0.22f, 7, 6);
-            c.Part("Point", neck, 2);
-            Spur(c.On(0), v, 3.4f, 6.4f, 0.12f, 0.6f, 4, 40);
-        }
-
-        // Split slabs lying one on another, not a rod.
-        static void Spur(Sculpt s, int v, float x0, float x1, float r0, float r1, int n, int seed)
-        {
-            for (int i = 0; i < n; i++)
+            c.On(0).Reach("cliff", v + 5, 0, V(15.5f, 0.3f * S(v, 11), 0f), V(4.4f + 1.5f * H(v, 12), 0.9f * S(v, 13), 0.9f * S(v, 14)), 0.85f, 360f * H(v, 15));
+            for (int k = -1; k <= 1; k += 2)
             {
-                float u = (i + 0.5f) / n, r = Mathf.Lerp(r0, r1, u), len = (x1 - x0) / n;
-                s.Lump(Line(v, Mathf.Lerp(x0, x1, u)) + V(0f, 0.25f * r * S(v, i + seed), 0.3f * r * S(v, i + seed + 7)), new Vector3(len * 0.95f, r, r * 1.15f), Quaternion.Euler(80f * S(v, i + seed + 14), 12f * S(v, i + seed + 21), 16f * S(v, i + seed + 28)), 0.2f, 7, 6);
+                if (H(v, 20 + k) < 0.25f) continue;
+                c.Part("Point", neck, 3);
+                c.On(1).Reach("cliff", v * 3 + k + 1, 1, V(12.6f, 0.4f * k, -0.3f), V(6.4f + 1.6f * H(v, 24 + k), (1.2f + 0.6f * H(v, 27 + k)) * k, 1.3f * S(v, 30 + k)), 0.8f, 180f * H(v, 33 + k));
             }
         }
 

@@ -8,6 +8,7 @@ namespace StarGyre
     /// <summary>Forked arms of coral that lean with the swell. Each arm snaps off by itself; the stem takes them all.</summary>
     internal sealed class CoralGrowth : Growth
     {
+        static readonly int[] Arms = { 0, 2, 3, 6, 7 };     // of the generated coral: two antlers, a fan, two of tubes
         public override string Name => "Coral";
         public override float Sway => 0.8f;
         public override float Weight => 0.3f;
@@ -28,22 +29,14 @@ namespace StarGyre
             Run(c.On(0), v, 15.5f, 10.5f, 1.25f, 0.85f, 9, 5, rough: 0.1f, wind: 0.4f);
             int neck = c.Part("Stem", root, 4, true);
             Run(c.On(0), v, 10.9f, 7.9f, 0.85f, 0.62f, 9, 5, rough: 0.12f, wind: 0.4f);
-            for (int i = 0; i < 6; i++) c.On(1).Lump(Line(v, 8.2f + 0.45f * i, 0.4f) + V(0f, 0.6f * S(v, i + 30), -0.45f), Vector3.one * (0.24f + 0.14f * H(v, i + 36)), Quaternion.identity, 0.2f, 7, 5);
-            Vector3 fork = Line(v, 8.1f, 0.4f);
-            int arms = 3 + v % 2;
-            for (int i = 0; i < arms; i++)
+            for (int i = 0; i < 6; i++) c.On(1).Lump(Line(v, 8.2f + 0.45f * i, 0.4f) + V(0f, 0.6f * S(v, i + 30), -0.45f), Vector3.one * (0.24f + 0.14f * H(v, i + 36)), Quaternion.identity, 0.19f, 7, 5);
+            c.On(0).Reach("coral", Arms[v % 5], 0, V(10.8f, 0f), V(4.6f + 1.2f * H(v, 40), 0.7f * S(v, 41), 0.8f * S(v, 42)), 0.8f, 360f * H(v, 43));
+            for (int k = -1; k <= 1; k += 2)
             {
                 c.Part("Arm", neck, 2);
-                float k = i - (arms - 1) * 0.5f;
-                Vector3 mid = fork + V(-1.6f - 0.4f * H(v, i + 40), k * 0.52f, 0.8f * S(v, i + 44)), tip = mid + V(-1.4f - 1.2f * H(v, i + 48), k * 0.22f + 0.25f * S(v, i + 52), 0.5f * S(v, i + 56));
-                c.On(0).Limb(new[] { fork + V(0.35f, k * 0.15f), Vector3.Lerp(fork, mid, 0.55f) + V(0f, k * 0.12f), mid, tip }, new[] { 0.44f, 0.36f, 0.3f, 0.2f }, 8, 4);
-                c.On(3).Lump(tip, new Vector3(0.32f, 0.27f, 0.27f), Quaternion.identity, 0.1f, 8, 6);
-                for (int j = 0; j < 2; j++)
-                {
-                    Vector3 twig = Vector3.Lerp(mid, tip, 0.25f + 0.4f * j);
-                    c.On(3).Limb(new[] { twig, twig + V(-0.4f, 0.3f * (j == 0 ? 1f : -1f), 0.4f * S(v, i + j + 60)), twig + V(-0.95f, 0.42f * (j == 0 ? 1f : -1f), 0.6f * S(v, i + j + 60)) }, new[] { 0.2f, 0.15f, 0.09f }, 6, 3);
-                }
-                for (int j = 0; j < 4; j++) c.On(2).Lump(Vector3.Lerp(mid, tip, j / 4f) + V(0f, 0.1f * S(v, i + j), -0.3f), Vector3.one * 0.07f, Quaternion.identity, 0f, 5, 4);
+                Vector3 from = V(11.6f, 0.7f * k, 0.4f * S(v, 45 + k)), tip = V(6.3f + 1.4f * H(v, 48 + k), (1.6f + 0.6f * H(v, 51 + k)) * k, 1.4f * S(v, 54 + k));
+                c.On(3).Reach("coral", Arms[(v + 3 + k) % 5], 1, from, tip, 0.8f, 200f * H(v, 57 + k));
+                for (int j = 0; j < 4; j++) c.On(2).Lump(Vector3.Lerp(from, tip, 0.4f + 0.15f * j) + V(0f, 0.2f * S(v, j + k + 60), -0.4f), Vector3.one * 0.07f, Quaternion.identity, 0f, 5, 4);
             }
         }
 
@@ -61,6 +54,7 @@ namespace StarGyre
     /// <summary>Roots plaited together, with thorns. They feel their way in as you come; cut one and the rest of it draws back into the wall.</summary>
     internal sealed class RootGrowth : Growth
     {
+        static readonly int[] Boughs = { 6, 8, 9, 2 };
         public override string Name => "Roots";
         public override float Sway => 0.5f;
         protected override Material[] Dress(Theme t)
@@ -81,7 +75,8 @@ namespace StarGyre
                 float a = i * 2.1f;
                 Run(c.On(i % 2), v, 11.2f, 6f, 0.44f, 0.3f, 8, 10, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.42f, 0.95f, 0.1f);
             }
-            for (int i = 0; i < 8; i++) Thorns(c.On(2), v, 6.4f + 0.55f * i, i, 0.95f);
+            for (int i = 0; i < 2; i++) c.On(i).Reach("roots", Boughs[(v + i * 2) % 4], i, V(14.5f, 0.6f * (i * 2 - 1), 0.4f * S(v, i + 60)), V(4.6f + 2f * H(v, i + 62), 0.5f * S(v, i + 64) + 1.2f * i, 1.2f * S(v, i + 66)), 0.9f, 360f * H(v, i + 68));
+            for (int i = 0; i < 5; i++) Thorns(c.On(2), v, 6.4f + 0.9f * i, i, 0.95f);
             for (int i = 0; i < 2; i++)
             {
                 c.Part("Tendril", neck, 2);
@@ -121,29 +116,19 @@ namespace StarGyre
             return new[] { Skins.Of(Surface.Stone, c, 5f, 0.07f), Skins.Of(Surface.Stone, c * 0.55f, 3f, 0.04f), Ground() };
         }
 
-        static Vector3 Bow(int v, float x) { float u = (x - 8f) / 8f, k = v % 2 == 0 ? 1f : -1f; return V(x, k * (1.5f * u * u + 0.25f * u), (v < 2 ? 1.6f : -1.2f) * u); }
+        static readonly int[] Spine = { 0, 3, 7, 5 };
 
         protected override void Shape(Cut c, int v)
         {
             int root = c.Root();
             Bed(c, 2, v);
-            // The joint it hangs from: a knuckled body with wings.
-            for (int i = 0; i < 3; i++) c.On(0).Lump(Bow(v, 14f + 1.7f * i) + V(0f, 0f, 0.3f * S(v, i)), new Vector3(0.95f, 1.7f - 0.2f * i, 1.7f), Quaternion.Euler(0f, 0f, 12f * S(v, i + 3)), 0.07f, 10, 7);
-            for (int k = -1; k <= 1; k += 2) c.On(0).Limb(new[] { Bow(v, 14.6f), Bow(v, 14f) + V(0f, 1.6f * k, 0.8f), Bow(v, 13f) + V(0f, 2.7f * k, 1.5f) }, new[] { 0.7f, 0.42f, 0.2f }, 8, 4, 0.6f);
-            Rib(c.On(0), v, 14.4f, 10.5f, 1.15f, 0.78f);
+            // The backbone it hangs from, and ribs of what died here.
+            for (int i = 0; i < 3; i++) c.On(0).Piece("bones", Spine[(v + i) % 4], 1, Matrix4x4.TRS(V(13.4f + 2.2f * i, 0.4f * S(v, i), 1.2f - 0.3f * i), Quaternion.Euler(20f * S(v, i + 3), 60f * S(v, i + 5), 90f + 15f * S(v, i + 7)), Vector3.one * (4.6f + 0.6f * i)));
+            c.On(0).Reach("bones", v % 2 == 0 ? 9 : 6, 1, V(16f, 1.4f, 0.8f), V(9.9f, 2.4f, 1.4f), 1.2f, 90f * v);
             int neck = c.Part("Rib", root, 6, true);
-            Rib(c.On(0), v, 10.8f, 6.2f, 0.78f, 0.6f);
-            for (int i = 0; i < 5; i++) c.On(1).Limb(new[] { Bow(v, 7f + 0.8f * i) + V(0.4f, 0.3f * S(v, i + 9), -0.52f), Bow(v, 6.6f + 0.8f * i) + V(-0.2f, 0.3f * S(v, i + 9) + 0.1f, -0.54f) }, new[] { 0.09f, 0.05f }, 5, 2);
+            c.On(0).Reach("bones", v % 2 == 0 ? 6 : 9, 0, V(14.6f, 0f), V(4.2f + 1.2f * H(v, 20), 0.6f * S(v, 21), 0.6f * S(v, 22)), 1.15f, 360f * H(v, 23));
             c.Part("Tip", neck, 3);
-            Rib(c.On(0), v, 6.5f, 2.9f, 0.62f, 0.05f);
-        }
-
-        static void Rib(Sculpt s, int v, float x0, float x1, float r0, float r1)
-        {
-            const int n = 8;
-            var at = new Vector3[n + 1]; var r = new float[n + 1];
-            for (int i = 0; i <= n; i++) { float u = i / (float)n; at[i] = Bow(v, Mathf.Lerp(x0, x1, u)); r[i] = Mathf.Lerp(r0, r1, u) * (1f + 0.05f * S(v, i + 60)); }
-            s.Tube(at, r, 10, 0.72f);
+            c.On(1).Reach("bones", v < 2 ? 8 : 9, 1, V(12.4f, -0.6f, 0.5f), V(6.8f + H(v, 25), -1.7f, 1f * S(v, 26)), 1.1f, 360f * H(v, 27));
         }
 
         public override void Hurt(Outcrop o, Outcrop.Part p, Vector3 at) { if (p.Hp == 2) { AudioHub.I.Play(Sfx.Boom, 0.16f, 1.8f); DigDust.Puff(at, Chip, 0.8f, 6, o.Speed); } }
@@ -253,6 +238,7 @@ namespace StarGyre
     /// <summary>Shelves of fungus, one above another on a stem. A burst cap throws up spores, and the spores set the next one off.</summary>
     internal sealed class ShelfGrowth : Growth
     {
+        static readonly int[] Hoods = { 2, 5, 3, 7 }, Small = { 6, 0, 9, 8, 4 };
         public override string Name => "Fungus";
         public override bool Faced => true;
         public override float Sway => 0.35f;
@@ -273,12 +259,13 @@ namespace StarGyre
             for (int i = 0; i < 4; i++) Cap(c, V(12f + 1.1f * i, 1.5f * S(v, i), 1.2f * S(v, i + 5)), 1f + 0.4f * H(v, i + 10), v * 5 + i);
             int neck = c.Part("Stem", root, 3, true);
             Run(c.On(1), v, 10.9f, 5.8f, 0.6f, 0.36f, 9, 7, rough: 0.1f, wind: 0.5f);
-            Cap(c, Line(v, 5.7f, 0.5f), 0.85f, v + 60);
+            c.On(0).Reach("fungus", Hoods[v % 4], 0, V(13.6f, 0f), V(4.6f + 1.2f * H(v, 40), 0.8f * S(v, 41), 0.6f * S(v, 42)), 0.75f, 360f * H(v, 43));
             for (int i = 0; i < 3; i++)
             {
                 c.Part("Cap", neck, 2);
                 float k = i % 2 == 0 ? 1f : -1f;
-                Cap(c, Line(v, 9.6f - 1.35f * i, 0.5f) + V(0f, 0.48f * k, -0.25f), 0.86f + 0.2f * H(v, i + 20), v * 3 + i + 30);
+                float x = 11.8f - 0.7f * i;
+                c.On(i % 2).Reach("fungus", Small[(v + i) % 5], 1, V(x, 0.4f * k, 0.3f), V(x - 4.2f - H(v, i + 20), (1.2f + 0.6f * H(v, i + 24)) * k, 1.3f * S(v, i + 28)), 0.8f, 120f * i);
             }
         }
 

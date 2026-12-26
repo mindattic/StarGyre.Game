@@ -292,7 +292,7 @@ namespace StarGyre
             {
                 // Through: daylight, and what was left blows out of the far side.
                 DigDust.Puff(face + new Vector3(0f, 0f, Half), dust, 3f, 16, Rush);
-                AudioHub.I.Play(Sfx.Boom, 0.35f, 0.7f);
+                AudioHub.I.Play(Sfx.Rock, 0.5f, 0.9f);
             }
         }
 
@@ -541,6 +541,47 @@ namespace StarGyre
                 e.startLifetime = Random.Range(0.45f, 0.9f);
                 me.grit.Emit(e, 1);
             }
+        }
+
+        static readonly Color Soot = new Color(0.07f, 0.065f, 0.065f);
+        /// <summary>One breath of something that smoulders (RSG-T353): a lick of flame and black smoke going up, riding with what it comes from.</summary>
+        public static void Flame(Vector3 at, float size, float pace)
+        {
+            if (me == null) return;
+            if (me.flame == null) me.Kindle();
+            Vector3 d = Random.insideUnitSphere;
+            var e = new ParticleSystem.EmitParams
+            {
+                position = at + d * size * 0.45f, velocity = new Vector3(d.x * 0.5f, 1.4f + 1.6f * Random.value, -pace), startColor = new Color(1f, 0.42f, 0.12f) * Random.Range(0.6f, 1.1f),
+                startSize = size * Random.Range(0.6f, 1.2f), startLifetime = Random.Range(0.25f, 0.55f), rotation = Random.value * 360f,
+            };
+            me.flame.Emit(e, 1);
+            if (Random.value > 0.55f) return;
+            e.position = at + d * size * 0.3f + Vector3.up * size * 0.5f;
+            e.velocity = new Vector3(d.x * 0.8f, 2.6f + 1.8f * Random.value, -pace + 0.8f);
+            e.startColor = Soot * Random.Range(0.8f, 1.5f);
+            e.startSize = size * Random.Range(1.4f, 2.6f);
+            e.startLifetime = Random.Range(1.1f, 2f);
+            me.soot.Emit(e, 1);
+        }
+
+        /// <summary>A spark blown off it.</summary>
+        public static void Ember(Vector3 at, float pace)
+        {
+            if (me == null) return;
+            if (me.flame == null) me.Kindle();
+            Vector3 d = Random.insideUnitSphere;
+            me.ember.Emit(new ParticleSystem.EmitParams { position = at, velocity = new Vector3(d.x * 1.6f, 2.5f + 2.5f * Random.value, -pace + d.z), startColor = new Color(1f, 0.55f, 0.18f), startSize = Random.Range(0.06f, 0.15f), startLifetime = Random.Range(0.5f, 1.3f) }, 1);
+        }
+
+        ParticleSystem flame, soot, ember;
+        void Kindle()
+        {
+            flame = Make("Smoulder Flame", 400, Look.Particle(1.6f), 0.7f, true);
+            ParticleSystem.TextureSheetAnimationModule whole = flame.textureSheetAnimation;
+            whole.enabled = false;
+            soot = Make("Smoulder Smoke", 400, Look.Smoke(), 0.6f, true);
+            ember = Make("Smoulder Embers", 300, Look.Particle(2.4f), 1f, false);
         }
 
         /// <summary>Grains running down from here.</summary>
