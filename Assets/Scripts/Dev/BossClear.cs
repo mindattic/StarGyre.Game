@@ -16,7 +16,7 @@ namespace StarGyre
     public sealed class BossClear : MonoBehaviour
     {
         const float Step = 1f / 30f;
-        const int LookEvery = 6;
+        const int LookEvery = 12;
 
         sealed class Clash { public int Looks; public float Deep; public Vector3 At; public float When; }
 
@@ -79,7 +79,7 @@ namespace StarGyre
                 yield return Watch(boss, watch * 0.6f);
             }
             string name = boss != null ? boss.Title : "?";
-            Debug.Log($"[StarGyre] overlap {stage} {name}: {(clashes.Count == 0 ? "clear" : clashes.Count + " pairs")}, {dirty} of {looks} looks");
+            Debug.Log($"[StarGyre] overlap {stage} {name} ({Time.realtimeSinceStartup:0} s in): {(clashes.Count == 0 ? "clear" : clashes.Count + " pairs")}, {dirty} of {looks} looks");
             foreach (var kv in clashes.OrderByDescending(k => k.Value.Looks * k.Value.Deep).Take(12))
                 Debug.Log($"[StarGyre] overlap {stage}: {kv.Key}, {kv.Value.Looks} looks, {kv.Value.Deep:0.0} m, at {kv.Value.At.x:0.0} {kv.Value.At.y:0.0} {kv.Value.At.z:0.0}, {kv.Value.When:0.0} s");
         }

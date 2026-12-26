@@ -355,6 +355,7 @@ namespace StarGyre
                     if (bb.min.z > ba.max.z || bb.max.z < ba.min.z) continue;
                     if (!b.Bent && !ba.Intersects(bb)) continue;
                     KeepUp(b.S);
+                    if (!Near(ba, b, rail)) continue;
                     bool any = false;
                     Bounds cut = default;
                     Edges(a, b, rail, ref any, ref cut);
@@ -362,6 +363,20 @@ namespace StarGyre
                     if (any) tell(a.T, b.T, cut.size.magnitude, cut.center);
                 }
             }
+        }
+
+        /// <summary>Whether any patch of a body comes near a box: a wall as long as the lane is nowhere near most things in it.</summary>
+        static bool Near(Bounds box, Body b, Railscape rail)
+        {
+            if (b.S.Box || b.S.Moving) return true;
+            foreach (Bounds k in b.S.Chunks)
+            {
+                Vector3 w = b.T.TransformPoint(k.center);
+                if (b.Bent) w += rail.Bend(w.z);
+                float big = b.T.TransformVector(k.extents).magnitude * 1.8f + 0.1f;
+                if (box.SqrDistance(w) <= big * big) return true;
+            }
+            return false;
         }
 
         static void Edges(Body from, Body onto, Railscape rail, ref bool any, ref Bounds cut)
