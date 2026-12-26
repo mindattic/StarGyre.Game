@@ -149,7 +149,7 @@ namespace StarGyre
                 for (int n = 0; n < 6; n++) { float b = n * 1.047f + 0.52f; Bit(g, "Clamp", MeshKit.Box(P(0.5f, 0.34f, 1.2f)), dark, Around.At(b, 1.56f, -0.2f), P(0f, 0f, b * Mathf.Rad2Deg)); }
                 Bit(g, "Feed", Foundry.Rod("deluge feed", 8, 0.42f, 0.36f, P(0f, -1.3f, 0f), P(0f, -1.75f, -0.5f), P(0f, -2.3f, -0.45f), P(0f, -2.7f, 0f)), burnt);
                 // Scorched where it has run: slag hanging off the lower lip.
-                for (int n = 0; n < 5; n++) Bit(g, "Slag", MeshKit.Ico(0.2f + 0.05f * (n % 3), 1, 0.3f, n), burnt, Around.At(-Mathf.PI * 0.5f + (n - 2) * 0.35f, 1.36f, -0.95f));
+                for (int n = 0; n < 5; n++) Bit(g, "Slag", Stones.Mesh(0.2f + 0.05f * (n % 3), 1, 0.3f, n), burnt, Around.At(-Mathf.PI * 0.5f + (n - 2) * 0.35f, 1.36f, -0.95f));
                 // Its number, told in lamps on the outer rim.
                 var tally = new Sculpt();
                 for (int n = 0; n <= k; n++) { float b = Mathf.PI * 0.5f + (n - k * 0.5f) * 0.24f; tally.Box(Around.At(b, 1.62f, -0.72f), P(0.2f, 0.17f, 0.3f), Quaternion.Euler(0f, 0f, b * Mathf.Rad2Deg - 90f)); }
@@ -292,7 +292,7 @@ namespace StarGyre
             while (!stamp.Landed && stamp.Busy) yield return null;
             Vector3 at = feet[stamper].position;
             Juice.I.Shake(0.7f);
-            AudioHub.I.Play(Sfx.BigBoom, 0.9f, 0.5f);
+            AudioHub.I.Play(Sfx.Splash, 1f, 0.7f);
             Effects.I.Debris(at, new Color(0.5f, 0.28f, 0.2f), 20, 3f);
             for (int k = 0; k < 5; k++) Effects.I.Sparks(at + (Vector3)Random.insideUnitCircle * 3f, Lava, 8);
             keel.Kick(P(0f, -2.4f, 0f), P(0f, stamper == 0 ? 16f : -16f, 0f));
@@ -412,7 +412,7 @@ namespace StarGyre
                 // The knee folds: its foot slides out from under her, and she drops on that corner.
                 float s = k % 2 == 0 ? -1f : 1f;
                 Vector3 from = planted[k];
-                AudioHub.I.Play(Sfx.Boom, 0.9f, 0.6f - 0.06f * n);
+                AudioHub.I.Play(Sfx.Splash, 0.9f, 0.6f - 0.06f * n);
                 Vfx.I.Fireball(legs[k].T.TransformPoint(P(0f, 0f, Upper)), 1.7f, Lava);
                 Juice.I.Shake(0.4f);
                 float drop0 = drop;
@@ -438,7 +438,7 @@ namespace StarGyre
                 Vector3 at = ship.TransformPoint(P(0f, 0.6f, -6f + 2f * n));
                 Vfx.I.Fireball(at, 1.6f + 0.3f * (n % 3), Lava);
                 Effects.I.Sparks(at, Lava, 14);
-                AudioHub.I.Play(Sfx.Boom, 0.7f, 0.9f - 0.05f * n);
+                AudioHub.I.Play(Sfx.Splash, 0.7f, 0.9f - 0.05f * n);
                 yield return Wait(0.13f);
             }
             foreach (Skeleton.Limb l in legs) l.Limp = true;
@@ -454,7 +454,7 @@ namespace StarGyre
                     Vector3 at = P(ship.position.x + Random.Range(-9f, 9f), River + 3f, Z + Random.Range(-3f, 8f));
                     Vfx.I.Fireball(at, 1.4f + 1.4f * e, Lava);
                     Effects.I.Sparks(at, Lava, 12);
-                    if (Random.value < 0.4f) AudioHub.I.Play(Sfx.Boom, 0.6f, 0.5f);
+                    if (Random.value < 0.4f) AudioHub.I.Play(Sfx.Splash, 0.6f, 0.5f);
                 }
                 yield return null;
             }
@@ -494,7 +494,7 @@ namespace StarGyre
                 for (int i = 0; i < 15; i++) { float u = i / 14f, a = k * 2.094f + u * 5.5f, r = 0.34f + 0.08f * Mathf.Sin(u * 17f + k); path[i] = P(Mathf.Cos(a) * r, Mathf.Sin(a) * r, u); wide[i] = 0.6f + 0.07f * Mathf.Sin(u * 23f + k * 2f); }
                 Bit(f.skins[k], "Melt", Roped(k, path, wide), k == 2 ? crust : melt);
             }
-            for (int k = 0; k < f.lumps.Length; k++) { f.lumps[k] = Pivot(f.transform, "Lump", Vector3.zero); Bit(f.lumps[k], "Crust", MeshKit.Ico(0.62f, 1, 0.3f, k), k % 3 == 0 ? melt : crust); }
+            for (int k = 0; k < f.lumps.Length; k++) { f.lumps[k] = Pivot(f.transform, "Lump", Vector3.zero); Bit(f.lumps[k], "Crust", Stones.Mesh(0.62f, 1, 0.3f, k), k % 3 == 0 ? melt : crust); }
             f.heat = MeshKit.Child(f.transform, "Heat", Look.HaloCard, Look.Halo(Hot, 0.4f), Vector3.zero, Vector3.zero, 9f).transform;
             f.Draw(0f);
             g.AddHazard(f);
@@ -554,6 +554,6 @@ namespace StarGyre
             if (runs && (spat += dt) > 0.07f) { spat = 0f; Effects.I.Sparks(lane + (Vector3)Random.insideUnitCircle * 1.6f, Hot, 3); }
         }
 
-        protected override void OnStrike() { AudioHub.I.Play(Sfx.Boom, 0.7f, 0.6f); Juice.I.Shake(0.2f); }
+        protected override void OnStrike() { AudioHub.I.Play(Sfx.Splash, 0.7f, 0.6f); Juice.I.Shake(0.2f); }
     }
 }

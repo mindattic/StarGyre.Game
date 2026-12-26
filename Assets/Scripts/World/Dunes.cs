@@ -390,7 +390,7 @@ namespace StarGyre
                         bolt = bolts[Random.Range(0, bolts.Length)];
                         bolt.gameObject.SetActive(true);
                         bolt.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Sign(s.It.Pos.x) * Random.Range(0f, 9f));
-                        if (AudioHub.I != null) AudioHub.I.Play(Sfx.BigBoom, 0.1f, 0.7f);
+                        if (AudioHub.I != null) AudioHub.I.Play(Sfx.Thunder, 0.3f, 1f);
                         break;
                     }
             }

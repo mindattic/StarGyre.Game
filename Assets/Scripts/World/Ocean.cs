@@ -199,7 +199,7 @@ namespace StarGyre
             spires = new Thing[12];
             for (int i = 0; i < spires.Length; i++)
             {
-                var t = new Thing { T = MeshKit.Make("Spire", MeshKit.Ico(1f, 1, 0.3f, i % 6), Skins.Of(Surface.Rock, new Color(0.2f, 0.19f, 0.25f), 11f, 0.04f), skimGroup).transform };
+                var t = new Thing { T = MeshKit.Make("Spire", Stones.Mesh(1f, 1, 0.3f, i % 6), Skins.Of(Surface.Rock, new Color(0.2f, 0.19f, 0.25f), 11f, 0.04f), skimGroup).transform };
                 spires[i] = t;
                 DressSpire(t, Random.Range(10f, SpawnMax));
             }
@@ -514,7 +514,7 @@ namespace StarGyre
                 bubbleSize[i] = Random.Range(0.12f, 0.45f);
             }
             if (Juice.I != null) { Juice.I.Flash(Color.white, 0.75f); Juice.I.Shake(0.45f); }
-            if (AudioHub.I != null) { AudioHub.I.Play(Sfx.BigBoom, 0.6f, 0.55f); AudioHub.I.Play(Sfx.Boom, 0.5f, 0.4f); }
+            if (AudioHub.I != null) { AudioHub.I.Play(Sfx.BigBoom, 0.45f, 0.55f); AudioHub.I.Play(Sfx.Splash, 1f, 0.8f); }
             // Spray belongs to the air.
             skimGroup.gameObject.SetActive(false);
         }
@@ -533,7 +533,7 @@ namespace StarGyre
                 Effects.I.Burst(new Vector3(Mathf.Cos(a) * 11f, Mathf.Sin(a) * 6f - 4f, Random.Range(3f, 16f)), new Color(0.85f, 0.97f, 1f), 2.5f, 12, false);
             }
             if (Juice.I != null) { Juice.I.Flash(new Color(0.85f, 0.95f, 1f), 0.4f); Juice.I.Shake(0.22f); }
-            if (AudioHub.I != null) AudioHub.I.Play(Sfx.Boom, 0.45f, 0.6f);
+            if (AudioHub.I != null) AudioHub.I.Play(Sfx.Splash, 0.9f, 1f);
         }
 
         void TickPlanet()

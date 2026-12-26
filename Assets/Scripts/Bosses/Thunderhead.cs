@@ -388,7 +388,7 @@ namespace StarGyre
             neck.Crack(P(-260f, Random.Range(-70f, 70f), 0f));
             if (AnyPartAlive) return;
             CoreOpen = true;
-            AudioHub.I.Play(Sfx.BigBoom, 0.8f, 1.5f);
+            AudioHub.I.Play(Sfx.Thunder, 1f, 1.2f);
             Juice.I.Flash(Spark, 0.3f);
             foreach (Skeleton.Hinge b in breast) b.Kick(500f);
         }
@@ -495,7 +495,7 @@ namespace StarGyre
                 Bones.Jolt(0.25f);
                 yield return Wait(0.1f);
             }
-            AudioHub.I.Play(Sfx.BigBoom, 1f, 1.3f);
+            AudioHub.I.Play(Sfx.Thunder, 1f, 1.3f);
             Juice.I.Flash(White, 0.5f);
             Juice.I.Shake(0.9f);
             Core.T.gameObject.SetActive(false);

@@ -122,7 +122,7 @@ namespace StarGyre
         void Shatter(Game game)
         {
             Effects.I.Burst(transform.position, color, R * 1.4f, 10 + tier * 4);
-            AudioHub.I.Play(Sfx.Boom, 0.35f, 1.3f + (2 - tier) * 0.15f);
+            AudioHub.I.Play(Sfx.Glass, 0.5f, 1f + (2 - tier) * 0.15f);
             if (tier > 0)
             {
                 int n = tier == 2 ? 3 : 2;
@@ -152,7 +152,7 @@ namespace StarGyre
             else
             {
                 Effects.I.Sparks(Vector3.Lerp(p0, p1, 0.5f), Color.Lerp(color, Color.white, 0.5f), 3);
-                AudioHub.I.Play(Sfx.Hit, 0.3f, 1.4f);
+                AudioHub.I.Play(Sfx.Ping, 0.35f, 1.5f);
             }
             return true;
         }

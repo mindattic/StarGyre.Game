@@ -80,10 +80,10 @@ namespace StarGyre
             // A molten core showing through a cracked, lumpy crust: the crust is a jittered ball a little smaller
             // than the glowing one in places, so the glow shows through its gaps.
             coreR = MeshKit.Child(model, "Core", MeshKit.Ico(radius * 0.92f, 1, 0f), Look.Glow(Molten, 2.6f), Vector3.zero, Vector3.zero).GetComponent<MeshRenderer>();
-            crustR = MeshKit.Child(model, "Crust", MeshKit.Ico(radius, 1, 0.38f, Random.Range(0, 6)), Look.Lit(Crust, 0.15f), Vector3.zero, Random.rotation.eulerAngles).GetComponent<MeshRenderer>();
+            crustR = MeshKit.Child(model, "Crust", Stones.Mesh(radius, 1, 0.38f, Random.Range(0, 6)), Look.Lit(Crust, 0.15f), Vector3.zero, Random.rotation.eulerAngles).GetComponent<MeshRenderer>();
             Blaze.Shot(transform, "Fire", Molten, radius * 0.6f, 5f, 1.6f);
             if (big)
-                MeshKit.Child(model, "Plate", MeshKit.Ico(radius * 0.55f, 0, 0.3f, 2), Look.Lit(Crust), new Vector3(radius * 0.6f, 0.2f, 0f), Vector3.zero);
+                MeshKit.Child(model, "Plate", Stones.Mesh(radius * 0.55f, 0, 0.3f, 2), Look.Lit(Crust), new Vector3(radius * 0.6f, 0.2f, 0f), Vector3.zero);
 
             marker = MeshKit.Make("Mark", MeshKit.Octa(0.34f, 0.34f, 0.08f), Look.Glow(Look.Danger, 2.5f), transform.parent).transform;
             marker.position = Tunnel.Ring(angle) + new Vector3(0f, 0f, -0.2f);
@@ -156,7 +156,7 @@ namespace StarGyre
             if (ship.Alive && !ship.Invulnerable && Mathf.Abs(Tunnel.Delta(angle, ship.Angle)) < SplashHalf) game.PlayerHit();
             Effects.I.Burst(at, Molten, 1.5f, 14, false);
             Effects.I.Sparks(at, WhiteHot, 6);
-            AudioHub.I.Play(Sfx.Boom, 0.5f, 0.85f);
+            AudioHub.I.Play(Sfx.Fire, 0.7f, 0.9f);
             Juice.I.Shake(0.12f);
 
             // The pool: tongues of fire licking in from the ring along its slice.
@@ -203,7 +203,7 @@ namespace StarGyre
                 return true;
             }
             Effects.I.Burst(transform.position, Molten, radius * 1.8f, 16, false);
-            AudioHub.I.Play(Sfx.Boom, 0.45f, 1.2f);
+            AudioHub.I.Play(Sfx.Fire, 0.6f, 1.2f);
             game.AddScore(radius > 0.8f ? 500 : 250, transform.position);
             Remove();
             return true;

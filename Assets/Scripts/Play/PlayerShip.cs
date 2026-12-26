@@ -238,6 +238,7 @@ namespace StarGyre
             // burning harder the faster it goes, and flat out through a roll.
             float throttle = Rolling ? 1f : 0.45f * Mathf.Clamp01(Mathf.Abs(velocity) / Mathf.Max(0.1f, t.orbitSpeed));
             body.Tick(dt, Power, throttle);
+            AudioHub.I.Place.Burn(throttle);
             glow.Tick(dt, RollReady01, Rolling, RollReadyFlash01, RollDenied01);
             if (model.gameObject.activeSelf) Vfx.I.Exhaust(body.Nozzle(0), body.Nozzle(1), -model.up, throttle);
         }

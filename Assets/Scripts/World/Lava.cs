@@ -121,7 +121,7 @@ namespace StarGyre
             Material hot = Look.Glow(Molten, 2.6f), white = Look.Glow(WhiteHot, 2.4f);
             for (int i = 0; i < BlobCount; i++)
             {
-                GameObject go = MeshKit.Make("Ejecta", MeshKit.Ico(1f, 0, 0.3f, i % 6), i % 3 == 0 ? white : hot, transform);
+                GameObject go = MeshKit.Make("Ejecta", Stones.Mesh(1f, 0, 0.3f, i % 6), i % 3 == 0 ? white : hot, transform);
                 go.SetActive(false);
                 blobs[i] = new Blob { T = go.transform };
             }
@@ -383,7 +383,7 @@ namespace StarGyre
             glow = Mathf.Min(1f, glow + (v.Pos.z < 70f ? 0.8f : 0.4f));
             if (v.Pos.z < 80f)
             {
-                AudioHub.I.Play(Sfx.Boom, 0.35f, Random.Range(0.45f, 0.6f));
+                AudioHub.I.Play(Sfx.Fire, 0.35f, Random.Range(0.45f, 0.6f));
                 if (Juice.I != null) Juice.I.Shake(0.08f);
             }
         }

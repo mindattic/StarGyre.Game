@@ -104,7 +104,7 @@ namespace StarGyre
             for (int k = 0; k < 4; k++)
             {
                 Bit(trunk, "Belly Armour", Slab(wide[k], long_[k], 0.18f), k % 3 == 0 ? pale : plate, P(0.05f * (k % 2 * 2 - 1), -0.7f + 0.04f * k, z[k]), P(4f, 0f, 180f));
-                Bit(trunk, "Rime", MeshKit.Ico(0.3f, 1, 0.3f, k), ice, P(wide[k] * (k % 2 - 0.5f), -0.72f, z[k] - long_[k] * 0.5f), P(k * 40f, 0f, k * 70f)).localScale = P(1.5f, 0.4f, 0.8f);
+                Bit(trunk, "Rime", Stones.Mesh(0.3f, 1, 0.3f, k), ice, P(wide[k] * (k % 2 - 0.5f), -0.72f, z[k] - long_[k] * 0.5f), P(k * 40f, 0f, k * 70f)).localScale = P(1.5f, 0.4f, 0.8f);
             }
         }
 
@@ -257,11 +257,11 @@ namespace StarGyre
                     Material coat_ = h < 0.18f ? grey : h < 0.5f ? pale : plate;
                     Bit(on, "Slab", m, coat_, At(mid, v, 0.14f), P(-3f, s * rake * 0.85f, 0f));
                     Bit(on, "Under Slab", m, coat_, At(mid, v, -0.14f), P(3f, s * rake * 0.85f, 180f));
-                    if (h > 0.62f) Bit(on, "Lee Ice", MeshKit.Ico(0.2f, 1, 0.34f, k), ice, At(mid, Mathf.Min(0.97f, v + 0.5f / ranks.Length), -0.2f), P(0f, s * rake, 0f)).localScale = P(wide * across * 1.5f, 0.7f, 1.1f);
+                    if (h > 0.62f) Bit(on, "Lee Ice", Stones.Mesh(0.2f, 1, 0.34f, k), ice, At(mid, Mathf.Min(0.97f, v + 0.5f / ranks.Length), -0.2f), P(0f, s * rake, 0f)).localScale = P(wide * across * 1.5f, 0.7f, 1.1f);
                 }
             }
             // Rime: a broken, lumpy edge grown forward into the wind.
-            for (int k = 0; k < 7; k++) { float h = Forms.Hash(k, key[0] + 9); Bit(on, "Rime", MeshKit.Ico(0.17f + 0.13f * h, 1, 0.36f, k % 5), ice, At((k + 0.5f) / 7f, -0.02f, 0.04f * (k % 3 - 1)), P(k * 50f, s * rake, 0f)).localScale = P(1.7f, 0.8f, 1.1f); }
+            for (int k = 0; k < 7; k++) { float h = Forms.Hash(k, key[0] + 9); Bit(on, "Rime", Stones.Mesh(0.17f + 0.13f * h, 1, 0.36f, k % 5), ice, At((k + 0.5f) / 7f, -0.02f, 0.04f * (k % 3 - 1)), P(k * 50f, s * rake, 0f)).localScale = P(1.7f, 0.8f, 1.1f); }
         }
 
         /// <summary>Under its stern two landing grapples: a ram for a thigh, a box arm, three steel fingers.</summary>
@@ -326,7 +326,7 @@ namespace StarGyre
         IEnumerator Brake(float seconds)
         {
             air = Air.Brake;
-            AudioHub.I.Play(Sfx.Boom, 0.6f, 0.5f);
+            AudioHub.I.Play(Sfx.Ice, 0.8f, 0.8f);
             Effects.I.Sparkle(CentrePos, Floe.Powder, 30, 6f);
             keel.Kick(P(0f, 0f, 3f), P(-26f, 0f, 0f));
             Juice.I.Shake(0.2f);

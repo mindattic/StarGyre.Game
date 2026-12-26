@@ -297,7 +297,7 @@ namespace StarGyre
             Vector3 away = P(Mathf.Cos(faceTo), Mathf.Sin(faceTo), 0f);
             keel.Kick(-away * 5f, P(away.y * 16f, -away.x * 16f, 0f));
             foreach (Boom b in booms) if (b.Aimed) b.Arm.Kick(P(-Mathf.Cos(b.Quarter), -Mathf.Sin(b.Quarter), 0.6f) * 16f);
-            AudioHub.I.Play(Sfx.BigBoom, 0.8f, 1.2f);
+            AudioHub.I.Play(Sfx.Thunder, 1f, 1.1f);
             Juice.I.Shake(0.5f);
             Juice.I.Flash(new Color(1f, 0.95f, 0.8f), 0.18f);
             yield return Wait(0.55f);
@@ -460,7 +460,7 @@ namespace StarGyre
             foreach (List<Standing> l in left) foreach (Standing s in l) if (s != null && !s.Dead) s.Remove();
             foreach (MeshRenderer m in Core.T.GetComponentsInChildren<MeshRenderer>()) m.enabled = false;
             Vfx.I.Fireball(turret.position, 3f, Volt);
-            AudioHub.I.Play(Sfx.BigBoom, 0.9f, 0.9f);
+            AudioHub.I.Play(Sfx.Thunder, 1f, 0.9f);
             float crack = 0f;
             for (float t = 0f; t < 2.7f; t += Time.deltaTime)
             {
@@ -474,7 +474,7 @@ namespace StarGyre
                     Vector3 at = ship.TransformPoint(P(Random.Range(-2f, 2f), Random.Range(-7f, 7f), -2f));
                     Vfx.I.Fireball(at, 1.3f, Volt);
                     Effects.I.Sparks(at, Pale, 6);
-                    AudioHub.I.Play(Sfx.Boom, 0.7f, Random.Range(0.8f, 1.5f));
+                    AudioHub.I.Play(Sfx.Zap, 0.7f, Random.Range(0.8f, 1.5f));
                     Juice.I.Shake(0.3f);
                     Juice.I.Flash(new Color(0.95f, 0.97f, 1f), 0.12f);
                 }
@@ -567,7 +567,7 @@ namespace StarGyre
 
         protected override void OnStrike()
         {
-            if (quiet > 0f) { AudioHub.I.Play(Sfx.Boom, 0.8f, 1.4f); Juice.I.Shake(0.3f); }
+            if (quiet > 0f) { AudioHub.I.Play(Sfx.Zap, 0.8f, 1.4f); Juice.I.Shake(0.3f); }
             for (int i = 0; i < 6; i++) Effects.I.Sparks(Tunnel.Ring(angle + Mathf.Lerp(-Half, Half, (i + 0.5f) / 6f)), new Color(0.85f, 0.94f, 1f), 5);
         }
     }
@@ -647,6 +647,6 @@ namespace StarGyre
             }
         }
 
-        protected override void OnStrike() { if (kind == 1) AudioHub.I.Play(Sfx.Hit, 0.7f, 1.6f); }
+        protected override void OnStrike() { if (kind == 1) AudioHub.I.Play(Sfx.Zap, 0.7f, 1.6f); }
     }
 }

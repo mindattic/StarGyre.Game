@@ -135,7 +135,7 @@ namespace StarGyre
 
         void Drop()
         {
-            if (cable != null && cable.Live) { Effects.I.Sparks(cable.At[8], Current, 10); AudioHub.I.Play(Sfx.Hit, 0.5f, 0.5f); }
+            if (cable != null && cable.Live) { Effects.I.Sparks(cable.At[8], Current, 10); AudioHub.I.Play(Sfx.Zap, 0.7f, 1f); }
             cable?.Off();
             arc?.Off();
         }

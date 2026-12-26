@@ -3,10 +3,13 @@ using UnityEngine;
 
 namespace StarGyre
 {
-    public enum Sfx { Shot, Hit, Boom, BigBoom, Roll, Ping, PowerUp, Warning, PlayerDie, ExtraLife, WallPass, Flick, Select, Coin, MenuMove, Back, Pause, GameOver, Victory }
+    public enum Sfx { Shot, Hit, Boom, BigBoom, Roll, Ping, PowerUp, Warning, PlayerDie, ExtraLife, WallPass, Flick, Select, Coin, MenuMove, Back, Pause, GameOver, Victory,
+        // What things are made of, breaking or let loose (RSG-T356); without the recordings each sounds as the nearest of the others.
+        Ice, Glass, Rock, Metal, Zap, Steam, Fire, Splash, Thunder }
 
     /// <summary>
-    /// All sound is generated at start-up (RSG-T30): short effects from oscillators and noise, and one
+    /// Recorded sounds (<see cref="Recordings"/>) and music (<see cref="Songbook"/>) where there are any. The rest is
+    /// generated at start-up (RSG-T30): short effects from oscillators and noise, and one
     /// original synth loop per level from a tiny step sequencer (bass, arpeggio, drums) over its own chords.
     /// </summary>
     public sealed class AudioHub : MonoBehaviour
@@ -24,7 +27,7 @@ namespace StarGyre
         void Awake()
         {
             I = this;
-            voices = new AudioSource[12];
+            voices = new AudioSource[28];
             for (int i = 0; i < voices.Length; i++)
             {
                 voices[i] = gameObject.AddComponent<AudioSource>();
@@ -33,9 +36,14 @@ namespace StarGyre
             musicSource = gameObject.AddComponent<AudioSource>();
             musicSource.loop = true;
             score = gameObject.AddComponent<Songbook>();
+            Place = gameObject.AddComponent<Air>();
             SetVolumes();
             BuildEffects();
+            Recordings.Load();
         }
+
+        /// <summary>The sound of the place itself.</summary>
+        internal Air Place { get; private set; }
 
         public void Play(Sfx s, float volume = 1f, float pitch = 1f)
         {
@@ -43,6 +51,8 @@ namespace StarGyre
             float now = Time.unscaledTime;
             if (lastPlayed.TryGetValue(s, out float t) && now - t < 0.03f) return;   // no stacking within a frame or two
             lastPlayed[s] = now;
+            if (Recordings.Of(s, pitch, out AudioClip take, out float at)) { c = take; pitch = at; }
+            for (int i = 0; i < voices.Length && voices[next].isPlaying; i++) next = (next + 1) % voices.Length;       // recordings ring on: cut one off only when all are busy
             AudioSource v = voices[next];
             next = (next + 1) % voices.Length;
             v.clip = c;
@@ -225,6 +235,11 @@ namespace StarGyre
                 b[i] = Square(ph) * 0.13f * env;
             }
             clips[Sfx.Warning] = Clip("warning", b);
+
+            clips[Sfx.Rock] = clips[Sfx.Metal] = clips[Sfx.Ice] = clips[Sfx.Glass] = clips[Sfx.Fire] = clips[Sfx.Boom];
+            clips[Sfx.Thunder] = clips[Sfx.BigBoom];
+            clips[Sfx.Splash] = clips[Sfx.Steam] = clips[Sfx.WallPass];
+            clips[Sfx.Zap] = clips[Sfx.Hit];
         }
 
         static float[] Explosion(float seconds, float thump, System.Random rng, float vol)

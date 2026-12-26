@@ -385,7 +385,7 @@ namespace StarGyre
             for (int k = 0; k < 7; k++)
             {
                 float b = k * Tunnel.TwoPi / 7f + i;
-                Bit(crater, "Slag", MeshKit.Ico(0.24f, 0, 0.3f, k), k % 2 == 0 ? slab : basalt, Forge.Polar(b, 0.82f, 0.52f + 0.1f * Odd(k, i))).localScale = P(1f, 1f, 1.5f);
+                Bit(crater, "Slag", Stones.Mesh(0.24f, 0, 0.3f, k), k % 2 == 0 ? slab : basalt, Forge.Polar(b, 0.82f, 0.52f + 0.1f * Odd(k, i))).localScale = P(1f, 1f, 1.5f);
             }
             Kitbash.Join(crater);
             v.Swell = Bit(crater, "Swell", MeshKit.Ico(0.62f, 1, 0.1f, 1), Look.Glow(WhiteHot, 3f), P(0f, 0f, 0.5f));
@@ -563,7 +563,7 @@ namespace StarGyre
         {
             Effects.I.Burst(from, Molten, 1.3f, 9, false);
             Effects.I.Burst(from, Ash, 1.1f, 5, false);
-            AudioHub.I.Play(Sfx.Boom, 0.5f, 0.6f);
+            AudioHub.I.Play(Sfx.Fire, 0.5f, 0.6f);
             Juice.I.Shake(0.14f);
             angle = Tunnel.Wrap(angle);
             Fallout.Blot blot = Fallout.Of(from, angle, flight, big);
@@ -642,7 +642,7 @@ namespace StarGyre
         IEnumerator Slam(Fore f, float angle)
         {
             f.Slam.Go();
-            AudioHub.I.Play(Sfx.Roll, 0.5f, 0.4f);
+            AudioHub.I.Play(Sfx.Fire, 0.5f, 0.4f);
             // A pillar at you and one either side, less any that would shut you in with the pools.
             var at = new List<float>();
             for (int i = 0; i < 3; i++)
@@ -780,7 +780,7 @@ namespace StarGyre
                 Vector3 mouth = v.position + v.forward * 1.5f;
                 for (int k = 0; k < 3; k++) Effects.I.Burst(mouth + v.forward * (0.9f * k * left), k == 0 ? WhiteHot : Molten, 0.5f + 1.5f * left, 7, false);
                 vents[i * 2 % Vents].Root.Kick(-120f * left);
-                AudioHub.I.Play(Sfx.Boom, 0.3f + 0.5f * left, 0.45f + 0.3f * left);
+                AudioHub.I.Play(Sfx.Fire, 0.3f + 0.5f * left, 0.45f + 0.3f * left);
                 Juice.I.Shake(0.1f + 0.25f * left);
                 fireTo = 1.8f * left;
                 yield return Wait(0.15f);
@@ -791,7 +791,7 @@ namespace StarGyre
             yield return Wait(0.35f);
             fores[1].Arm.Limp = true;
             keel.Lean = P(6f, 0f, -13f);
-            AudioHub.I.Play(Sfx.Boom, 0.8f, 0.4f);
+            AudioHub.I.Play(Sfx.Fire, 0.8f, 0.4f);
             yield return Wait(0.4f);
             const float Sinks = 2.6f;
             for (float t = 0f; t < Sinks; t += Time.deltaTime)

@@ -198,11 +198,11 @@ namespace StarGyre
         public static Transform Boulder(Transform on, int kind)
         {
             Transform t = Smith.Node(on, "Boulder");
-            MeshKit.Child(t, "Ice", MeshKit.Ico(0.94f, 1, 0.26f, kind), Skins.Of(Surface.Ice, new Color(0.26f, 0.4f, 0.55f), 2.4f, 0.14f), Vector3.zero, Vector3.zero);
+            MeshKit.Child(t, "Ice", Stones.Mesh(0.94f, 1, 0.26f, kind), Skins.Of(Surface.Ice, new Color(0.26f, 0.4f, 0.55f), 2.4f, 0.14f), Vector3.zero, Vector3.zero);
             for (int k = 0; k < 6; k++)
             {
                 Vector3 way = Quaternion.Euler(k * 67f + kind * 31f, k * 113f, 0f) * Vector3.forward;
-                MeshKit.Child(t, k % 2 == 0 ? "Block" : "Snow", MeshKit.Ico(0.42f, 1, 0.34f, k + kind), k % 2 == 0 ? Dark : Snow, way * 0.6f, new Vector3(k * 40f, k * 70f, 0f));
+                MeshKit.Child(t, k % 2 == 0 ? "Block" : "Snow", Stones.Mesh(0.42f, 1, 0.34f, k + kind), k % 2 == 0 ? Dark : Snow, way * 0.6f, new Vector3(k * 40f, k * 70f, 0f));
             }
             Kitbash.Join(t);
             return t;
@@ -279,7 +279,7 @@ namespace StarGyre
             }
             MeshKit.Child(t, "Icicles", hung.Done("bridge icicles"), Floe.Dark, Vector3.zero, Vector3.zero);
             if (key[0] != 'R') return;
-            for (int k = 0; k < 5; k++) MeshKit.Child(t, "Shoulder", MeshKit.Ico(1.7f, 1, 0.3f, k), k % 2 == 0 ? Floe.Blue : Floe.Snow, new Vector3(1.4f + k * 1.3f, -1.4f + 0.9f * (k % 3), 0.8f * (k % 2)), new Vector3(k * 50f, k * 80f, 0f));
+            for (int k = 0; k < 5; k++) MeshKit.Child(t, "Shoulder", Stones.Mesh(1.7f, 1, 0.3f, k), k % 2 == 0 ? Floe.Blue : Floe.Snow, new Vector3(1.4f + k * 1.3f, -1.4f + 0.9f * (k % 3), 0.8f * (k % 2)), new Vector3(k * 50f, k * 80f, 0f));
         });
 
         protected override void Build(Row r)
@@ -325,7 +325,7 @@ namespace StarGyre
             if (r.Way == 1 && t <= Fall)
             {
                 r.Way = 2;
-                AudioHub.I.Play(Sfx.Boom, 0.7f, 0.6f);
+                AudioHub.I.Play(Sfx.Ice, 0.7f, 0.6f);
                 foreach (Slab s in slabs)
                 {
                     if (!s.Falls) continue;
@@ -443,7 +443,7 @@ namespace StarGyre
             for (int i = 0; i < 4; i++) { float a = -Mathf.PI * 0.5f + (i - 1.5f) * 0.62f; toes.Lump(foot + P(Mathf.Cos(a) * 4f, -0.8f, Mathf.Sin(a) * 4.2f), P(1.5f, 1.7f, 1.9f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg - 90f, 0f), 0.06f, 9, 5); }
             Forms.Put(on, "Toes", toes, horn);
             // Slabs of the wall still holding it, on the outside, and snow heaped on the foot.
-            for (int i = 0; i < 5; i++) MeshKit.Child(on, "Slab", MeshKit.Ico(4.4f, 1, 0.34f, i + n), i % 2 == 0 ? Floe.Blue : Floe.Dark, P(s * (22.6f + i % 2), 24f - i * 10.5f, at + stride * (0.7f - 0.2f * i) + 3f * Mathf.Sin(i * 2f)), P(i * 47f, i * 71f, 0f));
+            for (int i = 0; i < 5; i++) MeshKit.Child(on, "Slab", Stones.Mesh(4.4f, 1, 0.34f, i + n), i % 2 == 0 ? Floe.Blue : Floe.Dark, P(s * (22.6f + i % 2), 24f - i * 10.5f, at + stride * (0.7f - 0.2f * i) + 3f * Mathf.Sin(i * 2f)), P(i * 47f, i * 71f, 0f));
             MeshKit.Child(on, "Drift", MeshKit.Ico(4.8f, 1, 0.16f, n), Floe.Snow, foot + P(s * 2.4f, -2.6f, 1f), Vector3.zero);
         }
 
@@ -555,7 +555,7 @@ namespace StarGyre
                 o.Gone = true;
                 Effects.I.Debris(at, Floe.Powder, 14, 2.2f);
                 Effects.I.Sparkle(at, Floe.Powder, 22, 4f);
-                AudioHub.I.Play(Sfx.Boom, 0.6f, 1.1f);
+                AudioHub.I.Play(Sfx.Ice, 0.6f, 1.1f);
                 game.AddScore(150, at);
                 Destroy(o.T.gameObject);
                 return true;
@@ -738,7 +738,7 @@ namespace StarGyre
                 for (int k = 0; k < 26; k++)
                 {
                     float h = Forms.Hash(k, v + 81), y = Mathf.Lerp(-17f, 20f, Forms.Hash(k, v + 85)), a = k * 2.4f, r = Tornado.Wide(y) * (0.8f + 0.25f * h);
-                    MeshKit.Child(t, "Splinter", k % 3 == 0 ? MeshKit.Ico(0.2f, 1, 0.3f, k % 5) : MeshKit.Octa(0.07f, 0.32f, 0.1f), k % 3 == 0 ? SandSkin(0.5f) : GlassSkin(k % 2 == 0), new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), new Vector3(h * 180f, a * 50f, 40f));
+                    MeshKit.Child(t, "Splinter", k % 3 == 0 ? Stones.Mesh(0.2f, 1, 0.3f, k % 5) : MeshKit.Octa(0.07f, 0.32f, 0.1f), k % 3 == 0 ? SandSkin(0.5f) : GlassSkin(k % 2 == 0), new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), new Vector3(h * 180f, a * 50f, 40f));
                 }
                 return;
             }
@@ -782,7 +782,7 @@ namespace StarGyre
                 {
                     s.T.localPosition = new Vector3(0f, Height(s, t), 0f);
                     if (t > 0.2f && t < Rising && Random.value < dt * 26f) Effects.I.Sparkle(s.T.TransformPoint(new Vector3(Random.Range(-13f, 13f), -0.6f, -1.6f)), new Color(0.75f, 0.95f, 1f), 2, 1.2f);
-                    if (r.Way == 0 && t < Rising) { r.Way = 1; AudioHub.I.Play(Sfx.Boom, 0.45f, 0.5f); }
+                    if (r.Way == 0 && t < Rising) { r.Way = 1; AudioHub.I.Play(Sfx.Ice, 0.45f, 0.5f); }
                     continue;
                 }
                 s.T.localPosition = new Vector3(s.At - s.Way * Mathf.Clamp(t, -1f, 4.4f), 0f, 0f);
@@ -903,8 +903,8 @@ namespace StarGyre
             int v = key[1] - '0';
             if (key[0] == 'B')
             {
-                MeshKit.Child(t, "Rock", MeshKit.Ico(0.95f, 1, 0.24f, v), Rock(1), Vector3.zero, Vector3.zero);
-                for (int k = 0; k < 6; k++) { Vector3 way = Quaternion.Euler(k * 71f + v * 20f, k * 109f, 0f) * Vector3.forward; MeshKit.Child(t, "Lump", MeshKit.Ico(0.44f, 1, 0.3f, k), k % 3 == 0 ? Ember : Rock(k % 2 * 2), way * 0.6f, new Vector3(k * 40f, k * 60f, 0f)); }
+                MeshKit.Child(t, "Rock", Stones.Mesh(0.95f, 1, 0.24f, v), Rock(1), Vector3.zero, Vector3.zero);
+                for (int k = 0; k < 6; k++) { Vector3 way = Quaternion.Euler(k * 71f + v * 20f, k * 109f, 0f) * Vector3.forward; MeshKit.Child(t, "Lump", Stones.Mesh(0.44f, 1, 0.3f, k), k % 3 == 0 ? Ember : Rock(k % 2 * 2), way * 0.6f, new Vector3(k * 40f, k * 60f, 0f)); }
                 return;
             }
             // The span is worn thin in the middle and grows as it goes back into the walls, in beds of red and brown.
@@ -919,8 +919,8 @@ namespace StarGyre
                 }
                 MeshKit.Child(t, "Bed", Foundry.Hull($"river arch{v}{bed}", ribs), Rock(bed), Vector3.zero, new Vector3(0f, 90f, 0f));
             }
-            for (int k = 0; k < 9; k++) { float x = -9f + 2.2f * k, h = Forms.Hash(k, v + 121); MeshKit.Child(t, "Loose", MeshKit.Ico(0.42f + 0.2f * h, 1, 0.3f, k % 5), Rock(k % 3), new Vector3(x, 0.86f, 0.9f * (h - 0.5f)), new Vector3(k * 40f, k * 70f, 0f)); }
-            for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 5; k++) MeshKit.Child(t, "Buttress", MeshKit.Ico(2.4f + 0.4f * k, 1, 0.26f, k + v), Rock((k + v) % 3), new Vector3(e * (15.5f + 1.7f * k), -4f - 3.4f * k, 0.6f * (k % 2)), new Vector3(k * 30f, k * 50f, 0f));
+            for (int k = 0; k < 9; k++) { float x = -9f + 2.2f * k, h = Forms.Hash(k, v + 121); MeshKit.Child(t, "Loose", Stones.Mesh(0.42f + 0.2f * h, 1, 0.3f, k % 5), Rock(k % 3), new Vector3(x, 0.86f, 0.9f * (h - 0.5f)), new Vector3(k * 40f, k * 70f, 0f)); }
+            for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 5; k++) MeshKit.Child(t, "Buttress", Stones.Mesh(2.4f + 0.4f * k, 1, 0.26f, k + v), Rock((k + v) % 3), new Vector3(e * (15.5f + 1.7f * k), -4f - 3.4f * k, 0.6f * (k % 2)), new Vector3(k * 30f, k * 50f, 0f));
         });
 
         protected override void Build(Row r)
@@ -1061,7 +1061,7 @@ namespace StarGyre
                     a.lines.Add(l);
                     // Two at the fixed end, hauling.
                     Transform ledge = Smith.Node(a.transform, "Ledge", new Vector3(l.Side * 17.4f, high - 2f, l.Z));
-                    MeshKit.Child(ledge, "Rock", MeshKit.Ico(2.6f, 1, 0.24f, k), rock[k % 2], new Vector3(l.Side * 1.2f, -2.2f, 0f), Vector3.zero);
+                    MeshKit.Child(ledge, "Rock", Stones.Mesh(2.6f, 1, 0.24f, k), rock[k % 2], new Vector3(l.Side * 1.2f, -2.2f, 0f), Vector3.zero);
                     for (int f = 0; f < 2; f++) a.haulers.Add(Figure(ledge, new Vector3(l.Side * (0.1f + 1.3f * f), 0.1f, 0.3f * f), l.Side * 90f, k + f));
                 }
             }

@@ -181,7 +181,7 @@ namespace StarGyre
                 for (int n = 0; n < 4; n++) Bit(j, "Tooth", Foundry.Rod("breaker jaw tooth" + n, 4, 0.2f, 0.02f, P(0f, 0f, 0f), P(0f, -0.3f, 0.12f), P(0f, -0.55f, 0.36f)), dark, P(s * 0.55f, -0.4f, 0.35f + n * 0.58f));
                 for (int n = 0; n < 3; n++) Bit(t, "Tooth", Foundry.Rod("breaker blade tooth" + n, 4, 0.17f, 0.02f, P(0f, 0f, 0f), P(0f, -0.26f, 0.12f), P(0f, -0.46f, 0.34f)), dark, P(s * (0.45f - 0.1f * n), -0.24f - 0.08f * n, 0.2f + n * 0.52f));
             }
-            Forms.Put(j, "Rime", new Sculpt().Lump(P(0.1f, 0.78f, 0.7f), P(0.75f, 0.24f, 0.9f), Quaternion.identity, 0.2f, 8, 4), snow);
+            Forms.Put(j, "Rime", new Sculpt().Lump(P(0.1f, 0.78f, 0.7f), P(0.75f, 0.24f, 0.9f), Quaternion.identity, 0.19f, 8, 4), snow);
             Kitbash.Join(t); Kitbash.Join(j, t);
             jaws[k] = Bones.Bend(j, Vector3.right, -92f, 16f, 1.7f, 0.65f);
             tips[k] = Bones.Bend(t, Vector3.right, -20f, 46f, 2.1f, 0.6f);
@@ -207,7 +207,7 @@ namespace StarGyre
                 fingers[i * 3 + k] = Bones.Bend(f, Vector3.right, -62f, 22f, 2.6f, 0.6f);
             }
             held[i] = Pivot(hand, "Held Ice", P(0f, 0f, 1.25f));
-            Bit(held[i], "Ice", MeshKit.Ico(0.8f, 1, 0.28f, i + 2), ice);
+            Bit(held[i], "Ice", Stones.Mesh(0.8f, 1, 0.28f, i + 2), ice);
             Kitbash.Join(hand, fingers[i * 3].T, fingers[i * 3 + 1].T, fingers[i * 3 + 2].T, held[i]); Kitbash.Join(lower, hand); Kitbash.Join(upper, lower);
             arms[i] = Bones.Arm(upper, lower, hand, 1.7f, 0.7f);
             arms[i].Elbow = P(s, 0.9f, -0.2f);
@@ -220,9 +220,9 @@ namespace StarGyre
             for (int k = 0; k < 15; k++)
             {
                 float h = Forms.Hash(k, 41), g = Forms.Hash(k, 42), s = k % 2 * 2 - 1;
-                lying.Lump(P(s * (1.6f + 1.1f * g), 1f + 0.12f * h, -5.8f + 7.6f * k / 14f), P(0.5f + 0.5f * h, 0.2f + 0.12f * g, 0.7f + 0.5f * g), Quaternion.Euler(0f, 60f * h, s * -7f), 0.2f, 8, 4);
+                lying.Lump(P(s * (1.6f + 1.1f * g), 1f + 0.12f * h, -5.8f + 7.6f * k / 14f), P(0.5f + 0.5f * h, 0.2f + 0.12f * g, 0.7f + 0.5f * g), Quaternion.Euler(0f, 60f * h, s * -7f), 0.19f, 8, 4);
             }
-            lying.Lump(P(0.2f, 2.7f, -3.9f), P(1f, 0.24f, 1f), Quaternion.identity, 0.2f, 9, 4).Lump(P(-0.6f, 1.35f, 1.5f), P(1.1f, 0.3f, 0.8f), Quaternion.Euler(8f, 0f, 0f), 0.2f, 9, 4);
+            lying.Lump(P(0.2f, 2.7f, -3.9f), P(1f, 0.24f, 1f), Quaternion.identity, 0.19f, 9, 4).Lump(P(-0.6f, 1.35f, 1.5f), P(1.1f, 0.3f, 0.8f), Quaternion.Euler(8f, 0f, 0f), 0.19f, 9, 4);
             for (int k = 0; k < 26; k++)
             {
                 float h = Forms.Hash(k, 51), s = k % 2 * 2 - 1, z = -5.6f + 7.8f * (k / 2) / 12f, len = 0.35f + 0.9f * h * h;
@@ -232,7 +232,7 @@ namespace StarGyre
             }
             Forms.Put(ship, "Rime", lying, snow);
             Forms.Put(ship, "Icicles", hung, ice);
-            for (int k = 0; k < 6; k++) Bit(ship, "Glaze", MeshKit.Ico(0.55f, 1, 0.32f, k), ice, P((k % 2 * 2 - 1) * 2.35f, 0.95f, -4.6f + 1.15f * k), P(k * 40f, k * 70f, 0f));
+            for (int k = 0; k < 6; k++) Bit(ship, "Glaze", Stones.Mesh(0.55f, 1, 0.32f, k), ice, P((k % 2 * 2 - 1) * 2.35f, 0.95f, -4.6f + 1.15f * k), P(k * 40f, k * 70f, 0f));
         }
 
         // ---------------------------------------------------------------- the fight
@@ -278,7 +278,7 @@ namespace StarGyre
         IEnumerator Ram(float angle)
         {
             heading = Bow; gape = 1f; turning = 430f; ramming = 1f; braced = true;
-            AudioHub.I.Play(Sfx.BigBoom, 0.7f, 0.6f);
+            AudioHub.I.Play(Sfx.Ice, 0.7f, 0.6f);
             StartCoroutine(SplitIce(angle));
             yield return Charge(angle, RamOut, 1.45f, 1.05f);
             heading = Idle; gape = 0.2f; turning = 60f; ramming = 0f; braced = false;
@@ -330,7 +330,7 @@ namespace StarGyre
             Bones.Shed(plates[4].T, P(1.5f, 4f, -3f));
             lampOut = 0.4f;
             keel.Kick(P(0f, -1.4f, 1.5f), P(0f, 0f, 24f));
-            AudioHub.I.Play(Sfx.Boom, 0.9f, 0.5f);
+            AudioHub.I.Play(Sfx.Ice, 0.9f, 0.5f);
         }
 
         /// <summary>Coming through, she is what her turning jaws sweep; the hull behind them is inside that.</summary>
@@ -471,7 +471,7 @@ namespace StarGyre
                 Bit(b, "Ice", Foundry.Hull($"ridge blade{i % 5}{i / 5}", Rib(0f, 0.2f, 0.12f, 0.03f), Rib(0.45f, 0.17f, 0.11f, 0.03f), Rib(0.8f, 0.1f, 0.07f, 0.02f), Rib(1f, 0.02f, 0.015f, 0.004f)), i % 3 == 1 ? deep : clear, Vector3.zero, P(0f, -90f, 0f)).localScale = new Vector3(1f, 1f, tall * (Outer - Inner));
                 r.blades.Add(b);
             }
-            for (int i = 0; i < 6; i++) Bit(r.model, "Rubble", MeshKit.Ico(0.13f, 1, 0.34f, i), i % 2 == 0 ? clear : Floe.Snow, P(1.72f - 0.05f * (i % 3), (i % 2 * 2 - 1) * 0.07f, (i - 2.5f) * 0.14f), P(i * 50f, i * 80f, 0f));
+            for (int i = 0; i < 6; i++) Bit(r.model, "Rubble", Stones.Mesh(0.13f, 1, 0.34f, i), i % 2 == 0 ? clear : Floe.Snow, P(1.72f - 0.05f * (i % 3), (i % 2 * 2 - 1) * 0.07f, (i - 2.5f) * 0.14f), P(i * 50f, i * 80f, 0f));
             r.Draw(0f);
             g.AddHazard(r);
             return r;
@@ -500,7 +500,7 @@ namespace StarGyre
 
         protected override void OnStrike()
         {
-            AudioHub.I.Play(Sfx.Boom, 0.8f, 1.2f);
+            AudioHub.I.Play(Sfx.Ice, 0.8f, 1.2f);
             Vector3 at = Tunnel.Ring(angle);
             Effects.I.Debris(at, Floe.Powder, 12, 2f);
             Effects.I.Sparkle(at, Floe.Powder, 18, 3.2f);
