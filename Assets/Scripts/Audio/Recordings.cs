@@ -29,6 +29,7 @@ namespace StarGyre
                     }
                 if (sets[0] != null || sets[1] != null || sets[2] != null) all[s] = sets;
             }
+            Debug.Log("[StarGyre] recorded sounds: " + all.Count + " of " + System.Enum.GetValues(typeof(Sfx)).Length);
         }
 
         /// <summary>A recording for this call, never the same one twice running if there is another, and the pitch to play it at.</summary>
