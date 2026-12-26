@@ -69,7 +69,8 @@ namespace StarGyre
                     Vector3 p = Curve(k, f), next = i < n - 1 ? Curve(Mathf.Min((i + 1) / Fine, Count - 2), (i + 1 - Mathf.Min((i + 1) / Fine, Count - 2) * Fine) / (float)Fine) : p;
                     Vector3 toEye = eye - p, side = Vector3.Cross(next - before, toEye);
                     before = p;
-                    float m = side.magnitude, wide = Mathf.Max(Mathf.Lerp(Widths[k], Widths[k + 1], f), toEye.magnitude * pixel * 2.2f);
+                    float m = side.magnitude, wide = Mathf.Lerp(Widths[k], Widths[k + 1], f);
+                    if (wide > 0f) wide = Mathf.Max(wide, toEye.magnitude * pixel * 2.2f);
                     side = m > 1e-5f ? side * (wide * 0.5f / m) : Vector3.zero;
                     if (towardEye != 0f) p += toEye.normalized * towardEye;
                     verts[i * 2] = p - side;
@@ -96,8 +97,8 @@ namespace StarGyre
 
         // One thin ribbon off each wing tip (RSG-T87), in its wing light's colour. The ship turns as it crosses, so
         // they wind round each other into a corkscrew: the shape of the roll, close behind the wings.
-        const int RollPoints = 56, RollTail = 13;
-        const float RollFade = 0.45f, RollWidth = 0.13f;
+        const int RollPoints = 56;
+        const float RollFade = 0.2f, RollWidth = 0.13f, RollTail = 3.4f;      // the tail in units along its way, whatever the frame rate
         Ribbon tipL, tipR;
         bool rollOn;
         float rollLast, landT = -1f;
@@ -414,7 +415,12 @@ namespace StarGyre
             }
             int n = tipL.Count;
             // To a point at the tail (RSG-T99), which is never far behind: the whole way across would be scribbled over the ring.
-            for (int i = 0; i < n; i++) tipL.Widths[i] = tipR.Widths[i] = RollWidth * Mathf.Clamp01((i - (n - 1f - RollTail)) / RollTail) * fade;
+            float back = 0f, tail = RollTail * fade;
+            for (int i = n - 1; i >= 0; i--)
+            {
+                if (i < n - 1) back += (tipL.Points[i + 1] - tipL.Points[i]).magnitude;
+                tipL.Widths[i] = tipR.Widths[i] = RollWidth * Mathf.Clamp01(1f - back / Mathf.Max(0.01f, tail)) * fade;
+            }
             tipL.Rebuild(eye, 0.25f + 0.6f * fade);
             tipR.Rebuild(eye, 0.25f + 0.6f * fade);
         }

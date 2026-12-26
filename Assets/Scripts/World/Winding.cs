@@ -16,8 +16,27 @@ namespace StarGyre
 
         protected sealed class Length
         {
-            public Mesh Mesh;
-            public Vector3[] Rest, Now;
+            // While it is still being cut finer by another thread, whoever asks for its points waits for them (RSG-T295).
+            Mesh mesh;
+            Vector3[] rest, now;
+            public Mesh Mesh { get { Finish(); return mesh; } set => mesh = value; }
+            public Vector3[] Rest { get { Finish(); return rest; } set => rest = value; }
+            public Vector3[] Now { get { Finish(); return now; } set => now = value; }
+            internal System.Threading.Tasks.Task<Refine.Cut> Finer;
+            internal bool Ready => Finer == null || Finer.IsCompleted;
+            internal void Finish()
+            {
+                if (Finer == null) return;
+                Refine.Cut k = Finer.GetAwaiter().GetResult();
+                Finer = null;
+                if (!k.Changed) return;
+                k.Put(mesh);
+                mesh.bounds = Everywhere;
+                rest = k.Points;
+                now = new Vector3[rest.Length];
+            }
+            internal static readonly Bounds Everywhere = new Bounds(new Vector3(0f, 0f, 80f), Vector3.one * 700f);
+
             public float Period, Drift, Off;
             internal District Home;
             internal bool Cut, Hid;      // laid by a crossing's edge, and put away by it (RSG-T295)
@@ -191,21 +210,60 @@ namespace StarGyre
             }
         }
 
+        /// <summary>The same for one surface's points and normals, on any thread.</summary>
+        internal static Vector3[] Rounded(Vector3[] v, Vector3[] normal, float crease)
+        {
+            var last = new Dictionary<long, int>(v.Length / 3 + 1);
+            var before = new int[v.Length];
+            var place = new long[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                long k = ((long)Mathf.RoundToInt(v[i].x * 40f) & 0x1fffff) << 42 | ((long)Mathf.RoundToInt(v[i].y * 40f) & 0x1fffff) << 21 | (long)Mathf.RoundToInt(v[i].z * 40f) & 0x1fffff;
+                place[i] = k;
+                before[i] = last.TryGetValue(k, out int j) ? j : -1;
+                last[k] = i;
+            }
+            var n = new Vector3[v.Length];
+            for (int i = 0; i < n.Length; i++)
+            {
+                Vector3 sum = Vector3.zero, own = normal[i];
+                for (int j = last[place[i]]; j >= 0; j = before[j]) if (Vector3.Dot(normal[j], own) > crease) sum += normal[j];
+                n[i] = sum != Vector3.zero ? sum.normalized : own;
+            }
+            return n;
+        }
+
+        private protected override bool Baking => bakes.Count > 0;
+        /// <summary>One piece that has come back from the other thread is put in its place.</summary>
+        private protected override void Bake()
+        {
+            if (!bakes.Peek().Ready) { Slices.Share(0f); return; }      // nothing more this frame: the other thread has it
+            Length l = bakes.Dequeue();
+            l.Finish();
+            if (l.Home != null && l.Lo == null) Faces(l, l.Mesh.triangles);
+        }
+        readonly Queue<Length> bakes = new Queue<Length>();
+
         // ---------------------------------------------------------------- long pieces
 
         /// <summary>Lay a mesh along the rail. It must reach from Back to Front plus one period, and repeat every period.</summary>
         protected Length Lay(string name, Mesh mesh, Material mat, float period, float drift = 0f)
         {
-            if (Refine.Wants(mat) && !Water.Covers(this, name)) Refine.Shape(mesh, mat, period);
+            Refine.Cut finer = Refine.Wants(mat) && !Water.Covers(this, name) ? Refine.Take(mesh, mat, period) : null;
             mesh.MarkDynamic();
-            var l = new Length { Mesh = mesh, Rest = mesh.vertices, Period = period, Drift = drift };
-            l.Now = new Vector3[l.Rest.Length];
-            mesh.bounds = new Bounds(new Vector3(0f, 0f, 80f), Vector3.one * 700f);
+            Vector3[] rest = mesh.vertices;
+            var l = new Length { Mesh = mesh, Rest = rest, Now = new Vector3[rest.Length], Period = period, Drift = drift };
+            mesh.bounds = Length.Everywhere;
+            if (finer != null)
+            {
+                l.Finer = System.Threading.Tasks.Task.Run(() => { Refine.Shape(finer); return finer; });
+                if (Slices.Cutting) { bakes.Enqueue(l); Slices.Owe(l.Finer); } else l.Finish();
+            }
             l.On = MeshKit.Make(name, mesh, mat, transform);
             l.Home = Making;
-            if (l.Home != null) Faces(l, mesh.triangles);
+            if (l.Home != null && l.Finer == null) Faces(l, mesh.triangles);
             Skins.Ride(l.On);
-            l.Wet = Water.Cover(this, name, l.On, l.Rest, l.Home);
+            l.Wet = Water.Cover(this, name, l.On, rest, l.Home);
             lengths.Add(l);
             return l;
         }

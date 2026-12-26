@@ -29,17 +29,50 @@ namespace StarGyre
 
         static float Rough(Material m) { string p = m.GetTexture("_Pattern").name.ToLowerInvariant(); return p.StartsWith("sand") || p.StartsWith("molten") ? 0.35f : 1f; }
 
-        /// <summary>Cuts and roughens a mesh that repeats along z every period.</summary>
-        internal static void Shape(Mesh mesh, Material mat, float period)
+        /// <summary>
+        /// A mesh's points, taken out of it to be worked on by another thread: it costs up to a second for a long wall on a slow machine,
+        /// which no crossing has to spare (RSG-T295).
+        /// </summary>
+        internal sealed class Cut
         {
-            if (mesh.subMeshCount != 1 || mesh.GetTopology(0) != MeshTopology.Triangles) return;
-            var v = new List<Vector3>(); mesh.GetVertices(v);
-            var uv = new List<Vector4>(); mesh.GetUVs(0, uv);
-            var c = new List<Color>(); mesh.GetColors(c);
-            var t = new List<int>(); mesh.GetTriangles(t, 0);
-            if (v.Count == 0 || t.Count / 3 > Most / 2) return;
+            internal List<Vector3> V = new List<Vector3>();
+            internal List<Vector4> Uv = new List<Vector4>();
+            internal List<Color> C = new List<Color>();
+            internal List<int> T = new List<int>();
+            internal Vector3[] Points, Normals;
+            internal string Name;
+            internal float Rough, Period;
+            internal bool Changed;
+
+            /// <summary>Back on the main thread.</summary>
+            internal void Put(Mesh mesh)
+            {
+                mesh.Clear();
+                mesh.name = Name;
+                mesh.indexFormat = Points.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+                mesh.SetVertices(Points);
+                if (Uv.Count > 0) mesh.SetUVs(0, Uv);
+                if (C.Count > 0) mesh.SetColors(C);
+                mesh.SetTriangles(T, 0, false);
+                mesh.SetNormals(Normals);
+            }
+        }
+
+        /// <summary>What Shape needs of a mesh that repeats along z every period; null if it is not one to be cut.</summary>
+        internal static Cut Take(Mesh mesh, Material mat, float period)
+        {
+            if (mesh.subMeshCount != 1 || mesh.GetTopology(0) != MeshTopology.Triangles) return null;
+            var k = new Cut { Name = mesh.name, Rough = Rough(mat), Period = period };
+            mesh.GetVertices(k.V); mesh.GetUVs(0, k.Uv); mesh.GetColors(k.C); mesh.GetTriangles(k.T, 0);
+            return k.V.Count == 0 || k.T.Count / 3 > Most / 2 ? null : k;
+        }
+
+        /// <summary>Cuts and roughens it. Touches nothing of Unity's, so any thread will do.</summary>
+        internal static void Shape(Cut k)
+        {
+            List<Vector3> v = k.V; List<Vector4> uv = k.Uv; List<Color> c = k.C; List<int> t = k.T;
             int before = t.Count / 3;
-            float rough = Rough(mat);
+            float rough = k.Rough, period = k.Period;
             for (int pass = 0; pass < Passes; pass++)
             {
                 var middles = new Dictionary<long, int>();
@@ -85,18 +118,19 @@ namespace StarGyre
                     return middles[key] = v.Count - 1;
                 }
             }
-            if (SelfTest.Active) Debug.Log($"[StarGyre] finer: {mesh.name} {before} to {t.Count / 3} faces");
-            if (t.Count / 3 == before) return;
-            string name = mesh.name;
-            mesh.Clear();
-            mesh.name = name;
-            mesh.indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            mesh.SetVertices(v);
-            if (uv.Count > 0) mesh.SetUVs(0, uv);
-            if (c.Count > 0) mesh.SetColors(c);
-            mesh.SetTriangles(t, 0);
-            mesh.RecalculateNormals();
-            Winding.Smooth(0.55f, mesh);
+            if (SelfTest.Active) Debug.Log($"[StarGyre] finer: {k.Name} {before} to {t.Count / 3} faces");
+            k.T = t;
+            k.Changed = t.Count / 3 != before;
+            if (!k.Changed) return;
+            Vector3[] p = k.Points = v.ToArray(), n = new Vector3[p.Length];
+            for (int i = 0; i < t.Count; i += 3)
+            {
+                int a = t[i], b = t[i + 1], d = t[i + 2];
+                Vector3 face = Vector3.Cross(p[b] - p[a], p[d] - p[a]);     // a big face counts for more
+                n[a] += face; n[b] += face; n[d] += face;
+            }
+            for (int i = 0; i < n.Length; i++) n[i] = n[i].normalized;
+            k.Normals = Winding.Rounded(p, n, 0.55f);
         }
 
         /// <summary>Which way and how far the middle of an edge goes: mostly out from the rail or in toward it, never into the ship's way.</summary>

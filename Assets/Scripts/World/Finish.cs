@@ -116,7 +116,14 @@ namespace StarGyre
             }
         }
 
-        static Texture2D[] Make(Kind kind)
+        static readonly System.Threading.Tasks.Task<(Color32[] tones, Color32[] bumps)>[] ahead = new System.Threading.Tasks.Task<(Color32[] tones, Color32[] bumps)>[System.Enum.GetValues(typeof(Kind)).Length];
+        /// <summary>Have them all painted by another thread before a place asks for one: a tenth of a second each (RSG-T295).</summary>
+        internal static void Ahead()
+        {
+            for (int i = 0; i < ahead.Length; i++) { Kind kind = (Kind)i; ahead[i] ??= System.Threading.Tasks.Task.Run(() => Painted(kind)); }
+        }
+
+        static (Color32[] tones, Color32[] bumps) Painted(Kind kind)
         {
             var high = new float[Size * Size];
             var tones = new Color32[Size * Size];
@@ -136,6 +143,13 @@ namespace StarGyre
                     Vector3 n = new Vector3(-dx * Size * 0.5f, -dy * Size * 0.5f, 1f).normalized;
                     bumps[y * Size + x] = new Color32(Code(n.x), Code(n.y), Code(n.z), 255);
                 }
+            return (tones, bumps);
+        }
+
+        static Texture2D[] Make(Kind kind)
+        {
+            Ahead();
+            (Color32[] tones, Color32[] bumps) = ahead[(int)kind].GetAwaiter().GetResult();
             Texture2D Image(string what, Color32[] px)
             {
                 var t = new Texture2D(Size, Size, TextureFormat.RGBA32, true, true) { name = kind + what, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8 };

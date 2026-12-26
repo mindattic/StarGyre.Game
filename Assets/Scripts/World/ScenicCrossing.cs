@@ -22,7 +22,10 @@ namespace StarGyre
         struct Job { public District Of; public Action Do; public string Name; }
         readonly Queue<Job> jobs = new Queue<Job>();
         bool half;
-        internal bool Unbuilt => half || jobs.Count > 0;
+        internal bool Unbuilt => half || jobs.Count > 0 || Baking;
+        /// <summary>Pieces another thread is still at, and what puts one that is ready in its place.</summary>
+        private protected virtual bool Baking => false;
+        private protected virtual void Bake() { }
         /// <summary>What it is at, for the log.</summary>
         internal string At { get; private set; } = "";
 
@@ -47,7 +50,7 @@ namespace StarGyre
             Action go = null;
             if (!half)
             {
-                if (jobs.Count == 0) return;
+                if (jobs.Count == 0) { if (Baking) { At = "finer rock"; Bake(); } return; }
                 Job j = jobs.Dequeue();
                 making = j.Of;
                 At = j.Name;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 
 namespace StarGyre
 {
@@ -16,6 +17,11 @@ namespace StarGyre
         static bool cutting;
         static long until;
         static Action rest;
+        static Task owed;
+
+        /// <summary>Another thread is at work on something of the place being built: the builder's next breath lasts until it is done.</summary>
+        internal static void Owe(Task t) { if (cutting) owed = Owed ? Task.WhenAll(owed, t) : t; }
+        static bool Owed => owed != null && !owed.IsCompleted;
 
         internal static bool Cutting => cutting;
         internal static bool Spent => Stopwatch.GetTimestamp() >= until;
@@ -27,6 +33,7 @@ namespace StarGyre
         /// <summary>Start a job, or with none go on with the one that stopped. True when it is finished.</summary>
         internal static bool Run(Scenic whose, Action job)
         {
+            if (job == null && rest != null && Owed) { Share(0f); return false; }
             Action go = job ?? rest;
             rest = null;
             if (go == null) return true;
@@ -43,7 +50,7 @@ namespace StarGyre
         internal readonly struct Breather : INotifyCompletion
         {
             public Breather GetAwaiter() => this;
-            public bool IsCompleted => !cutting || rest != null || !Spent;
+            public bool IsCompleted => !cutting || rest != null || (!Spent && !Owed);
             public void GetResult() { }
             public void OnCompleted(Action on) => rest = on;
         }
