@@ -248,7 +248,7 @@ namespace StarGyre
             for (int k = -1; k <= 1; k += 2)
             {
                 // Brow, cheek arch standing clear of the skull, jaw hinge, ridge down the muzzle.
-                ridges.Tube(new[] { V(k * 0.9f, 1.75f, -1.75f), V(k * 1.7f, 2.05f, -1.15f), V(k * 2.6f, 1.95f, -0.2f), V(k * 3.1f, 1.55f, 0.9f), V(k * 3.3f, 1.5f, 2f) }, new[] { 0f, 0.36f, 0.42f, 0.32f, 0f }, 8);
+                ridges.Tube(new[] { V(k * 0.5f, 0.95f, -2.9f), V(k * 1f, 1.3f, -1.9f), V(k * 1.9f, 1.72f, -1f), V(k * 2.9f, 2.15f, 0.1f), V(k * 3.7f, 2.75f, 1.6f), V(k * 4.3f, 3.6f, 3.4f) }, new[] { 0f, 0.2f, 0.3f, 0.32f, 0.22f, 0f }, 8);
                 ridges.Tube(new[] { V(k * 1.6f, -0.1f, -1.7f), V(k * 2.6f, -0.1f, -0.7f), V(k * 3.2f, 0f, 0.6f), V(k * 3f, 0.1f, 1.9f), V(k * 2.2f, 0.2f, 2.8f) }, new[] { 0.28f, 0.34f, 0.36f, 0.42f, 0.3f }, 8, 1.2f);
                 ridges.Tube(new[] { V(k * 2.6f, 1.7f, 0.75f), V(k * 2.95f, 0.8f, 0.85f), V(k * 3.1f, 0.05f, 0.6f) }, new[] { 0.3f, 0.2f, 0.28f }, 7);
                 ridges.Lump(V(k * 2.6f, -0.35f, 2.1f), V(0.45f, 0.5f, 0.5f), Quaternion.identity, 0.06f, 9, 6);
@@ -257,14 +257,23 @@ namespace StarGyre
                 for (int i = 0; i < 11; i++)
                 {
                     float t = i / 10f, z = Mathf.Lerp(-5.35f, -0.9f, t), x = Mathf.Lerp(0.55f, 1.65f, Mathf.Pow(t, 0.7f));
-                    Fang(teeth, V(k * x, -0.62f + 0.2f * t, z), i == 1 ? 1.7f : i == 4 ? 1.35f : 0.75f + 0.25f * Forms.Hash(i, k + 4), -1f, k * 0.35f, i == 1 || i == 4 ? 0.2f : 0.13f);
+                    Fang(teeth, V(k * x, -0.62f + 0.2f * t, z), i == 1 ? 2.7f : i == 4 ? 2f : 0.75f + 0.25f * Forms.Hash(i, k + 4), -1f, k * 0.35f, i == 1 || i == 4 ? 0.2f : 0.13f);
                 }
-                dark.Lump(V(k * 1.72f, 1f, -0.3f), V(0.62f, 0.62f, 0.55f), Quaternion.identity, 0f, 12, 8);
-                dark.Lump(V(k * 0.42f, 0.42f, -4.2f), V(0.17f, 0.14f, 0.36f), Quaternion.identity, 0f, 8, 5);
+                // Three sockets to a side, long and slanted, and only a slit of light in the bottom of each. Nothing in them looks at you.
+                Quaternion slant = Quaternion.Euler(0f, 0f, k * 24f);
+                dark.Lump(V(k * 1.74f, 0.98f, -0.4f), V(0.78f, 0.4f, 0.55f), slant, 0f, 12, 8);
+                light.Lump(V(k * 1.98f, 1f, -0.84f), V(0.6f, 0.11f, 0.2f), slant, 0f, 12, 6);
+                dark.Lump(V(k * 2.3f, 0.42f, -0.35f), V(0.4f, 0.22f, 0.4f), slant, 0f, 9, 6);
+                pits.Lump(V(k * 2.42f, 0.43f, -0.68f), V(0.3f, 0.07f, 0.12f), slant, 0f, 9, 5);
+                dark.Lump(V(k * 1.12f, 0.55f, -2.5f), V(0.2f, 0.16f, 0.62f), Quaternion.Euler(0f, k * -14f, 0f), 0f, 9, 6);
                 dark.Lump(V(k * 1.85f, 0.9f, 1.75f), V(0.42f, 0.5f, 0.6f), Quaternion.identity, 0f, 9, 6);
-                light.Lump(V(k * 1.98f, 1.02f, -0.72f), V(0.36f, 0.34f, 0.26f), Quaternion.identity, 0f, 12, 8);
                 light.Lump(V(k * 2.16f, 0.9f, 1.75f), V(0.2f, 0.36f, 0.46f), Quaternion.identity, 0f, 9, 6);
-                pits.Lump(V(k * 2.06f, 1.04f, -0.92f), V(0.17f, 0.17f, 0.12f), Quaternion.identity, 0f, 9, 6);
+            }
+            // A crest of blades from the tip of the muzzle to the crown, each laid back over the next.
+            for (int i = 0; i < 9; i++)
+            {
+                float t = i / 8f, z = Mathf.Lerp(-5f, 1.6f, t), foot = Mathf.Lerp(0.05f, 1.75f, Mathf.SmoothStep(0f, 1f, t)), tall = Mathf.Lerp(0.75f, 2.3f, t);
+                ridges.Tube(new[] { V(0f, foot, z), V(0f, foot + tall * 0.6f, z + 0.35f + 0.5f * t), V(0f, foot + tall, z + 0.9f + 1.2f * t) }, new[] { Mathf.Lerp(0.2f, 0.36f, t), Mathf.Lerp(0.13f, 0.22f, t), 0f }, 6);
             }
             ridges.Lump(V(0f, 0.7f, 3.5f), V(0.75f, 0.7f, 0.5f), Quaternion.identity, 0.05f, 10, 6);
             Forms.Put(skull, "Ridges", ridges, bone);
@@ -285,7 +294,7 @@ namespace StarGyre
                 for (int i = 0; i < 10; i++)
                 {
                     float t = i / 9f, z = Mathf.Lerp(-7.1f, -2.9f, t), x = Mathf.Lerp(0.42f, 1.95f, Mathf.Pow(t, 0.85f));
-                    Fang(low, V(k * x, -0.5f, z), i == 1 ? 1.45f : 0.7f + 0.2f * Forms.Hash(i, k + 9), 1f, k * 0.3f, i == 1 ? 0.18f : 0.12f);
+                    Fang(low, V(k * x, -0.5f, z), i == 1 ? 2.1f : 0.7f + 0.2f * Forms.Hash(i, k + 9), 1f, k * 0.3f, i == 1 ? 0.18f : 0.12f);
                 }
             }
             for (int i = 0; i < 3; i++) mandible.Tube(new[] { V(0f, -0.95f, -6.9f + i * 0.6f), V(0f, -1.6f, -6.6f + i * 0.7f) }, new[] { 0.2f, 0f }, 5);
