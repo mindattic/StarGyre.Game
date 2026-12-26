@@ -292,7 +292,7 @@ namespace StarGyre
             return false;
         }
 
-        static bool Cast(Shape s, Vector3 o, Vector3 d, float boxed, ref float best, out Vector3 face)
+        static bool Cast(Shape s, Vector3 o, Vector3 d, float boxed, ref float best, out Vector3 face, List<int> only = null)
         {
             face = Vector3.zero;
             bool any = false;
@@ -304,8 +304,10 @@ namespace StarGyre
                 if (Slab(b, o, d, out float k, out Vector3 n) && k < best) { best = k; face = n; any = true; }
                 return any;
             }
-            for (int c = 0; c < s.Chunks.Length; c++)
+            int many = only != null ? only.Count : s.Chunks.Length;
+            for (int e = 0; e < many; e++)
             {
+                int c = only != null ? only[e] : e;
                 if (!Slab(s.Chunks[c], o, d, out _, out _)) continue;
                 int from = c * PerChunk * 3, to = Mathf.Min(from + PerChunk * 3, s.T.Length);
                 for (int i = from; i < to; i += 3)
@@ -390,11 +392,33 @@ namespace StarGyre
             return false;
         }
 
+        static readonly List<int> beside = new List<int>();
+
         static void Edges(Body from, Body onto, Railscape rail, ref bool any, ref Bounds cut)
         {
             if (from.S.Box) return;
             Bounds box = onto.S.Mesh.bounds;
             Transform f = from.T, o = onto.T;
+            // Only the patches of the other that lie beside this one: a wall has thousands.
+            List<int> only = null;
+            if (!onto.S.Box)
+            {
+                only = beside;
+                only.Clear();
+                Bounds here = from.R.bounds;
+                if (from.Bent) { Vector3 p = rail.Bend(here.min.z), q = rail.Bend(here.max.z); here.min += Vector3.Min(p, q); here.max += Vector3.Max(p, q); }
+                for (int c = 0; c < onto.S.Chunks.Length; c++)
+                {
+                    Bounds k = onto.S.Chunks[c];
+                    Vector3 w = o.TransformPoint(k.center);
+                    if (onto.Bent) w += rail.Bend(w.z);
+                    float big = o.TransformVector(k.extents).magnitude * 1.8f + 0.1f;
+                    if (here.SqrDistance(w) > big * big) continue;
+                    if (only.Count == 0) box = k; else box.Encapsulate(k);
+                    only.Add(c);
+                }
+                if (only.Count == 0) return;
+            }
             int faces = from.S.T.Length / 3, skip = Mathf.Max(1, faces / 6000);
             for (int c = 0; c < from.S.Chunks.Length; c++)
             {
@@ -405,7 +429,7 @@ namespace StarGyre
                 Vector3 s = o.lossyScale;
                 Bounds wide = box;
                 wide.Expand(2f * big / Mathf.Max(1e-4f, Mathf.Min(Mathf.Abs(s.x), Mathf.Min(Mathf.Abs(s.y), Mathf.Abs(s.z)))));
-                if (!onto.S.Moving && !wide.Contains(mid)) continue;
+                if (!wide.Contains(mid)) continue;
                 int start = c * PerChunk * 3, to = Mathf.Min(start + PerChunk * 3, from.S.T.Length);
                 for (int i = start; i < to; i += 3 * skip)
                 {
@@ -415,7 +439,7 @@ namespace StarGyre
                     {
                         Vector3 a = j == 0 ? p0 : p1, b = j == 0 ? p1 : p2;
                         float t = 1f;
-                        if (!Cast(onto.S, a, b - a, 0.62f, ref t, out _)) continue;
+                        if (!Cast(onto.S, a, b - a, 0.62f, ref t, out _, only)) continue;
                         Vector3 w = o.TransformPoint(Vector3.Lerp(a, b, t));
                         if (onto.Bent) w += rail.Bend(w.z);
                         if (!any) { cut = new Bounds(w, Vector3.zero); any = true; } else cut.Encapsulate(w);
