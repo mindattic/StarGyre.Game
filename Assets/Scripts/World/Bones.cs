@@ -352,7 +352,7 @@ namespace StarGyre
             var fat = new List<float>();
             for (int i = 0; i <= 20; i++)
             {
-                float a = Mathf.Lerp(0f, Mathf.PI, i / 20f), deep = Mathf.Sin(a);
+                float a = Mathf.Lerp(0f, Mathf.PI, i / 20f), deep = Mathf.Max(0f, Mathf.Sin(a));
                 arc.Add(new Vector3(Mathf.Cos(a) * Mathf.Lerp(27f, 21f, deep), -34f * Mathf.Pow(deep, 0.7f), -27f * deep));
                 fat.Add(2.4f + deep * 1.5f);
                 if (i < 3 || i > 17) continue;

@@ -430,7 +430,7 @@ namespace StarGyre
                     const int bends = 13;
                     var p = new Vector3[bends];
                     var r = new float[bends];
-                    for (int j = 0; j < bends; j++) { float u = j / (bends - 1f), up = Mathf.Sin(u * Mathf.PI); p[j] = new Vector3(s * (x - 16f + 40f * u), -28f + (h + 28f) * Mathf.Pow(up, 0.8f), -22f + k + 14f * u); r[j] = 1.7f + 0.9f * up; }
+                    for (int j = 0; j < bends; j++) { float u = j / (bends - 1f), up = Mathf.Max(0f, Mathf.Sin(u * Mathf.PI)); p[j] = new Vector3(s * (x - 16f + 40f * u), -28f + (h + 28f) * Mathf.Pow(up, 0.8f), -22f + k + 14f * u); r[j] = 1.7f + 0.9f * up; }
                     f.Limb(p, r, 10, 0.1f);
                 }
                 f.On(end, "Bole", tones);

@@ -198,7 +198,7 @@ namespace StarGyre
                 for (int k = 0; k < 5; k++)          // roots wound along it
                 {
                     var p = new Vector3[15]; var r = new float[15];
-                    for (int j = 0; j < 15; j++) { float u = j / 14f, x = (u - 0.5f) * 2.5f, a = 2f + k * 0.55f + 0.5f * Mathf.Sin(x * 3f + k); p[j] = new Vector3(x, Mathf.Cos(a) * 0.1f, -0.09f - 0.07f * Mathf.Sin(a)); r[j] = 0.032f * Mathf.Sqrt(Mathf.Sin(u * Mathf.PI)); }
+                    for (int j = 0; j < 15; j++) { float u = j / 14f, x = (u - 0.5f) * 2.5f, a = 2f + k * 0.55f + 0.5f * Mathf.Sin(x * 3f + k); p[j] = new Vector3(x, Mathf.Cos(a) * 0.1f, -0.09f - 0.07f * Mathf.Sin(a)); r[j] = 0.032f * Mathf.Sqrt(Mathf.Max(0f, Mathf.Sin(u * Mathf.PI))); }
                     root.Tube(p, r, 5);
                 }
                 Forms.Put(t, "Roots", root, Look.Lit(new Color(0.46f, 0.4f, 0.42f), 0.04f));
