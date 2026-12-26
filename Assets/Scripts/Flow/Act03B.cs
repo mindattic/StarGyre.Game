@@ -704,7 +704,7 @@ namespace StarGyre
                         });
                         Act01A.Weld(rib, $"cage-rot-{e}-{k}-{seed}", old, s =>
                         {
-                            for (int i = 0; i < 3; i++) { float x = 6f + 3.2f * i + Forms.Hash(k, i); s.Lump(new Vector3(side * x, y * (x > 10f ? 1.04f : 1f) + 0.3f, -0.72f), new Vector3(0.7f, 0.5f, 0.42f), Quaternion.Euler(0f, 0f, 40f * i), 0.2f, 7, 4); }
+                            for (int i = 0; i < 3; i++) { float x = 6f + 3.2f * i + Forms.Hash(k, i); s.Lump(new Vector3(side * x, y * (x > 10f ? 1.04f : 1f) + 0.3f, -0.72f), new Vector3(0.7f, 0.5f, 0.42f), Quaternion.Euler(0f, 0f, 40f * i), 0.19f, 7, 4); }
                         });
                     }
                 return;
@@ -745,7 +745,7 @@ namespace StarGyre
                 for (int i = 0; i < 16; i++)
                 {
                     float a = Mathf.PI + Gap * 0.86f * (2f * ((i * 0.618f) % 1f) - 1f), q = 5.7f + 6.2f * i / 15f;
-                    s.Lump(Yard.At(a, q, -0.5f * Forms.Hash(i, seed)), new Vector3(1.55f, 1.3f, 1.5f) * (0.85f + 0.4f * Forms.Hash(i, seed + 2)), Forge.Turn(i * 57f), 0.2f, 8, 5);
+                    s.Lump(Yard.At(a, q, -0.5f * Forms.Hash(i, seed)), new Vector3(1.55f, 1.3f, 1.5f) * (0.85f + 0.4f * Forms.Hash(i, seed + 2)), Forge.Turn(i * 57f), 0.19f, 8, 5);
                 }
             });
             Act01A.Weld(growth, "cage-spores-" + seed, Look.Glow(new Color(1f, 0.42f, 0.2f), 1.4f), s => { for (int i = 0; i < 12; i++) { float a = Mathf.PI + Gap * 0.8f * (2f * ((i * 0.618f + 0.3f) % 1f) - 1f); s.Lump(Yard.At(a, 5.6f + 0.5f * i, -2f - 0.4f * Forms.Hash(i, 2)), Vector3.one * 0.2f, Quaternion.identity, 0f, 6, 4); } });
@@ -948,12 +948,12 @@ namespace StarGyre
                         Vector3[] Ring(float y, float inset, float grow) => new[] { new Vector3(way * (near + inset + 0.9f), y, z - deep * 0.6f * grow), new Vector3(way * (near + inset), y + lean * 0.3f, z), new Vector3(way * (near + inset + 0.7f), y, z + deep * 0.62f * grow), new Vector3(way * 15f, y, z + deep * 0.7f), new Vector3(way * 15f, y, z - deep * 0.7f) };
                         Forms.Loft(m, new[] { Ring(-Level - 5f, -0.6f, 1.35f), Ring(-8f, 0.9f + lean, 1.05f), Ring(1f, 2.1f, 0.95f), Ring(8.5f, 0.8f - lean, 1.05f), Ring(Level + 5f, -0.8f, 1.35f) });
                     }
-                    if (kind == 2 || kind == 4) m.Lump(new Vector3(way * 2f, (kind - 3f) * 9.5f, 0f), new Vector3(3.6f, 2.4f, 4.4f), Quaternion.Euler(0f, 0f, way * 20f), 0.28f, 8, 5);
+                    if (kind == 2 || kind == 4) m.Lump(new Vector3(way * 2f, (kind - 3f) * 9.5f, 0f), new Vector3(3.6f, 2.4f, 4.4f), Quaternion.Euler(0f, 0f, way * 20f), 0.19f, 8, 5);
                 });
                 // Foam where the rock stands in the water, below and above.
                 Act01A.Weld(t, $"gorge-foam-{kind}-{side}", Look.Lit(new Color(0.32f, 0.47f, 0.48f), 0.28f), m =>
                 {
-                    for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 4; k++) m.Lump(new Vector3(way * (0.4f + 1.6f * Forms.Hash(k, kind + e)), e * (Level - 0.5f), (k - 1.5f) * 2.7f), new Vector3(2.2f, 0.38f, 2.1f), Quaternion.Euler(0f, 40f * k, 0f), 0.35f, 9, 4);
+                    for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 4; k++) m.Lump(new Vector3(way * (0.4f + 1.6f * Forms.Hash(k, kind + e)), e * (Level - 0.5f), (k - 1.5f) * 2.7f), new Vector3(2.2f, 0.38f, 2.1f), Quaternion.Euler(0f, 40f * k, 0f), 0.19f, 9, 4);
                 });
                 s.crags.Add(new Crag { T = t, Side = side, Z = -16f + (i / 2 + (side > 0f ? 0f : 0.5f)) * Pitch, Off = 2.6f * Forms.Hash(i, 5) });
             }
@@ -1057,7 +1057,7 @@ namespace StarGyre
                         for (int k = 0; k < 8; k++) { float u = Mathf.Min(0.96f, from + reach * k / 7f), a = start + u * 6.2f; p[k] = new Vector3(Mathf.Cos(a) * Wide(u) * 1.05f, u * (SeaGorge.Level + 0.6f), Mathf.Sin(a) * Wide(u) * 1.05f); q[k] = (0.045f + 0.07f * Mathf.Abs(u)) * Mathf.Sin(k / 7f * Mathf.PI); }
                         s.Tube(p, q, 5);
                     }
-                    for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 9; k++) { float a = k * Tunnel.TwoPi / 9f; s.Lump(new Vector3(Mathf.Cos(a) * 6.4f, e * (SeaGorge.Level - 0.4f), Mathf.Sin(a) * 6.4f), new Vector3(2.3f, 0.42f, 1.7f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f), 0.35f, 9, 4); }
+                    for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 9; k++) { float a = k * Tunnel.TwoPi / 9f; s.Lump(new Vector3(Mathf.Cos(a) * 6.4f, e * (SeaGorge.Level - 0.4f), Mathf.Sin(a) * 6.4f), new Vector3(2.3f, 0.42f, 1.7f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f), 0.19f, 9, 4); }
                 });
                 // Spray hanging round its two feet.
                 Material mist = Look.Cloud(new Color(0.2f, 0.34f, 0.36f, 0.5f), true);
@@ -1091,7 +1091,7 @@ namespace StarGyre
                 for (int i = 0; i < 24; i++)
                 {
                     float a = Mathf.PI + Gap * 0.84f * (2f * ((i * 0.618f) % 1f) - 1f), q = 6f + 15f * i / 23f;
-                    s.Lump(Yard.At(a, q, -0.3f * Forms.Hash(i, seed)), new Vector3(1.7f, 1.45f, 1.6f) * (0.8f + 0.4f * Forms.Hash(i, seed + 2) + 0.03f * i), Quaternion.Euler(30f * i, 0f, 57f * i), 0.3f, 7, 4);
+                    s.Lump(Yard.At(a, q, -0.3f * Forms.Hash(i, seed)), new Vector3(1.7f, 1.45f, 1.6f) * (0.8f + 0.4f * Forms.Hash(i, seed + 2) + 0.03f * i), Quaternion.Euler(30f * i, 0f, 57f * i), 0.19f, 7, 4);
                 }
             });
         }

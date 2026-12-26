@@ -224,7 +224,7 @@ namespace StarGyre
         {
             float k = (0.22f + 0.3f * Forms.Hash(i, 6)) * size;
             Quaternion q = Quaternion.LookRotation(n, Vector3.forward);
-            g.Lump(p, V(k * 1.5f, k * 1.2f, k * 0.7f), q, 0.25f, 8, 5);
+            g.Lump(p, V(k * 1.5f, k * 1.2f, k * 0.7f), q, 0.19f, 8, 5);
             for (int c = 0; c < 6; c++)
             {
                 float b = c * 1.05f + i, r = k * (0.7f + 0.5f * Forms.Hash(i, c));

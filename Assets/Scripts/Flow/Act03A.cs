@@ -758,7 +758,7 @@ namespace StarGyre
                 var stalk = new Sculpt();
                 for (int i = 0; i < 5; i++) { float a = (i / 4f - 0.5f) * 1.5f; stalk.Lump(Brine.At(a, Root + 1.5f + 0.6f * H(i + 3)), new Vector3(2f, 2.3f, 2.2f), Quaternion.Euler(40f * H(i), 30f * i, 0f), 0.16f, 8, 6); }
                 stalk.Tube(new[] { new Vector3(Root + 1f, 0f, 0f), new Vector3(Root + 6f, 1f * (H(8) - 0.5f), 1.5f), new Vector3(Root + 15f, 5f * (H(9) - 0.5f), 4f) }, new[] { 3.4f, 2.4f, 4.6f }, 9);
-                for (int i = 0; i < 4; i++) stalk.Lump(new Vector3(Root + 4f + 3f * i, 2.6f * (H(i + 12) - 0.5f), 1f + i), Vector3.one * (1.6f + H(i + 16)), Quaternion.identity, 0.2f, 7, 5);
+                for (int i = 0; i < 4; i++) stalk.Lump(new Vector3(Root + 4f + 3f * i, 2.6f * (H(i + 12) - 0.5f), 1f + i), Vector3.one * (1.6f + H(i + 16)), Quaternion.identity, 0.19f, 7, 5);
                 Forms.Put(t, "Stalk", stalk, dark);
                 Sculpt eyes = new Sculpt();
                 for (int i = 0; i < 9; i++) { float a = (i / 8f - 0.5f) * 1.45f; eyes.Lump(Brine.At(a, Root - 0.35f + 0.5f * H(i + 20), -1.5f - 0.5f * H(i + 30)), Vector3.one * 0.24f, Quaternion.identity, 0f, 6, 4); }

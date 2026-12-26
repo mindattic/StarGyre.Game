@@ -83,7 +83,7 @@ namespace StarGyre
             {
                 await Slices.Breath;
                 float s = i % 2 * 2f - 1f, big = 2.4f + 3f * Hash(i, 705);
-                heap.Lump(new Vector3(s * (24f + big + 9f * Hash(i, 706)), -22f + 6f * Hash(i, 707), -20f - 8f * Hash(i, 708)), new Vector3(big * 1.2f, big * 0.85f, big), Quaternion.Euler(40f * Hash(i, 709), 90f * Hash(i, 710), 20f), 0.16f, 10, 7);
+                heap.Lump(new Vector3(s * (24f + big + 9f * Hash(i, 706)), -22f + 6f * Hash(i, 707), -20f - 8f * Hash(i, 708)), new Vector3(big * 1.2f, big * 0.85f, big), Quaternion.Euler(40f * Hash(i, 709), 90f * Hash(i, 710), 20f), 0.2f, 10, 7);
             }
             Rounded(g, "Hanging Rock", hang, rock[Brown]);
             Rounded(g, "Hot Tips", tip, rock[Lit]);
@@ -511,14 +511,14 @@ namespace StarGyre
             }
             mouth.Lump(new Vector3(0f, Vent, 0f), new Vector3(2f, 0.6f, 2f), Quaternion.identity, 0.1f, 10, 4);
             Rounded(t, "Vent", cone, rock[Hot]);
-            Part(t, "Mouth", mouth.Done("vent-mouth"), ventHeat ??= Shine(q => Color.Lerp(Fire, q.Accent, 0.6f) * 1.5f), Vector3.zero, Vector3.zero, Vector3.one);
+            Part(t, "Mouth", mouth.Done("vent-mouth"), ventHeat ??= Skins.Of(Surface.Molten, new Color(0.5f, 0.16f, 0.05f), 0.9f, 0.9f, new Color(2.4f, 0.9f, 0.2f)), Vector3.zero, Vector3.zero, Vector3.one);
             Stream(t, new Vector3(x, 0f, z));
             Item glow = Stream("Fire Light", Look.HaloCard, fireLight ??= Look.Halo(Color.white, 1f), new Vector3(x, Vent + 7f, z), Vector3.zero, new Vector3(26f, 34f, 1f));
             fires.Add((glow, glow.T.GetComponent<MeshRenderer>(), 0.26f));
             for (int k = 0; k < 20; k++)
             {
                 float a = Hash(i * 20 + k, 981) * Tunnel.TwoPi, w = 0.3f + 0.7f * Hash(k, i + 982);
-                Item it = Stream("Gobbet", MeshKit.Ico(1f, 1, 0.3f, k % 5), ventHeat, new Vector3(x, Vent, z), new Vector3(k * 50f, k * 80f, 0f), Vector3.one * w, new Vector3(90f, 130f, 0f));
+                Item it = Stream("Gobbet", StarGyre.Stones.Mesh(1f, 1, 0.3f, k % 5), ventHeat, new Vector3(x, Vent, z), new Vector3(k * 50f, k * 80f, 0f), Vector3.one * w, new Vector3(90f, 130f, 0f));
                 gouts.Add((it, x, Hash(k * 3, i + 983), new Vector2(Mathf.Cos(a) * (0.6f + 2.2f * Hash(k, 984)), 0.72f + 0.38f * Hash(k * 7, i + 985))));
             }
         }

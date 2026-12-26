@@ -737,7 +737,7 @@ namespace StarGyre
                 for (int n = 0; n < 4; n++)
                 {
                     float h = Forms.Hash(seed + k, n);
-                    s.Lump(at[k] + P((h - 0.5f) * 0.9f, (Forms.Hash(n, k) - 0.5f) * 0.5f, (Forms.Hash(k, n + 5) - 0.5f) * 0.6f), new Vector3(0.24f + 0.3f * h, 0.13f + 0.1f * h, 0.24f), Quaternion.Euler(0f, 0f, h * 90f), 0.22f, 7, 4);
+                    s.Lump(at[k] + P((h - 0.5f) * 0.9f, (Forms.Hash(n, k) - 0.5f) * 0.5f, (Forms.Hash(k, n + 5) - 0.5f) * 0.6f), new Vector3(0.24f + 0.3f * h, 0.13f + 0.1f * h, 0.24f), Quaternion.Euler(0f, 0f, h * 90f), 0.19f, 7, 4);
                 }
             Forms.Put(on, "Moss", s, moss);
         }
@@ -1074,7 +1074,7 @@ namespace StarGyre
             {
                 Transform t = new GameObject("Boulder").transform;
                 t.SetParent(s.transform, false);
-                MeshKit.Child(t, "Rock", MeshKit.Ico(Size, 1, 0.16f, i % 6), Skins.Grown(Surface.Rock, i % 2 == 0 ? new Color(0.5f, 0.45f, 0.52f) : new Color(0.38f, 0.34f, 0.42f), 0.36f, 0.08f), Vector3.zero, Vector3.zero);
+                MeshKit.Child(t, "Rock", Stones.Mesh(Size, 1, 0.16f, i % 6), Skins.Grown(Surface.Rock, i % 2 == 0 ? new Color(0.5f, 0.45f, 0.52f) : new Color(0.38f, 0.34f, 0.42f), 0.36f, 0.08f), Vector3.zero, Vector3.zero);
                 for (int k = 0; k < 3; k++) MeshKit.Child(t, "Moss", MeshKit.Ico(Size * 0.34f, 1, 0.3f, k), Look.Lit(new Color(0.58f, 0.68f, 0.54f), 0.04f), Around.At(k * 2.1f, Size * 0.86f, -0.05f), Vector3.zero);
                 s.rocks.Add(t);
                 Transform rim = new GameObject("Rim").transform;          // heat round its edge, broken where the rock is broken

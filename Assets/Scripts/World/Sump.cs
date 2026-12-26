@@ -141,7 +141,7 @@ namespace StarGyre
                 for (int i = 0; i < 7; i++)
                 {
                     float a = i * 2.4f, off = 1.5f * Mathf.Sqrt(i), r = 0.8f + 1.3f * Hash(i, k + 10);
-                    c[scum].Lump(new Vector3(Mathf.Cos(a) * off * 1.2f, Pool + 0.02f, Mathf.Sin(a) * off * 2f), new Vector3(r, 0.1f, r * 1.6f), Quaternion.Euler(0f, 30f * i, 0f), 0.2f, 9, 4);
+                    c[scum].Lump(new Vector3(Mathf.Cos(a) * off * 1.2f, Pool + 0.02f, Mathf.Sin(a) * off * 2f), new Vector3(r, 0.1f, r * 1.6f), Quaternion.Euler(0f, 30f * i, 0f), 0.19f, 9, 4);
                 }
                 kinds[k] = c.Done("scum");
             }
@@ -648,7 +648,7 @@ namespace StarGyre
             Pipe(c, iron, 0.8f, new Vector3(-deep - 0.4f, Pool + 2f, -half - 1f), new Vector3(-deep - 0.4f, Pool + 2f, half + 1f));
             c[tide].Box(new Vector3(0f, Pool + 1f, 0f), new Vector3(deep * 2f + 1.4f, 2f, half * 2f + 1.4f));
             // Rime of dried coolant where it has leaked down over the fins.
-            for (int i = 0; i < 5; i++) c[tide].Lump(new Vector3(-deep - 0.2f, Pool + 5f + 21f * Hash(i, kind + 133), half * (1.6f * Hash(i, kind + 136) - 0.8f)), new Vector3(0.34f, 2.4f + 2f * Hash(i, kind + 139), 0.8f), Quaternion.identity, 0.2f, 7, 6);
+            for (int i = 0; i < 5; i++) c[tide].Lump(new Vector3(-deep - 0.2f, Pool + 5f + 21f * Hash(i, kind + 133), half * (1.6f * Hash(i, kind + 136) - 0.8f)), new Vector3(0.34f, 2.4f + 2f * Hash(i, kind + 139), 0.8f), Quaternion.identity, 0.19f, 7, 6);
             c[lamp].Box(new Vector3(-deep - 0.4f, Pool + 15f, -half), new Vector3(0.2f, 3.4f, 0.2f));
             return Standing(c.Done("heat exchanger", tide));
         }

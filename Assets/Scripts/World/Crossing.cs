@@ -184,6 +184,8 @@ namespace StarGyre
         IEnumerator Making(Theme t, int stage, bool shows)
         {
             doing = "images";
+            Stones.For(stage);
+            StarGyre.Finish.Ahead();
             AudioHub.I.Ready(Songbook.ForStage(stage), t.Music);
             foreach (Surface s in Enum.GetValues(typeof(Surface))) while (!Skins.Ahead(s)) { Slices.Share(0f); yield return null; }
 

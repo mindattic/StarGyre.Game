@@ -371,7 +371,7 @@ namespace StarGyre
                 float x = (i % 2 * 2f - 1f) * 23.6f;
                 Transform t = Node("Tree", Vector3.zero);
                 Put(t, "Tub", stone, k => k.Tube(new[] { new Vector3(x, Street, 0f), new Vector3(x, Street + 1.6f, 0f), new Vector3(x, Street + 1.8f, 0f) }, new[] { 1f, 1.3f, 1.5f }, 8).Tube(new[] { new Vector3(x, Street + 1.6f, 0f), new Vector3(x + 0.3f, Street + 6f, 0f) }, new[] { 0.3f, 0.16f }, 6));
-                Put(t, "Leaves", leaf, k => { for (int j = 0; j < 5; j++) k.Lump(new Vector3(x + 1.3f * Mathf.Sin(j * 2.4f), Street + 5.5f + j * 0.6f, 1.3f * Mathf.Cos(j * 2.4f)), new Vector3(1.5f, 1.1f, 1.5f), Quaternion.identity, 0.3f, 7, 4); });
+                Put(t, "Leaves", leaf, k => { for (int j = 0; j < 5; j++) k.Lump(new Vector3(x + 1.3f * Mathf.Sin(j * 2.4f), Street + 5.5f + j * 0.6f, 1.3f * Mathf.Cos(j * 2.4f)), new Vector3(1.5f, 1.1f, 1.5f), Quaternion.identity, 0.19f, 7, 4); });
                 Aim(Stream(t, new Vector3(0f, 0f, Back + (i / 2 + 0.15f) * Span / 7f)));
             }
         }

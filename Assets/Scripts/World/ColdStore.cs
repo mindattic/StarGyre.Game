@@ -160,7 +160,7 @@ namespace StarGyre
                 if (t == Tiers) break;
                 // Rime drifted along the edge, thick here and bare there.
                 for (int i = 0; i < 6; i++)
-                    if (Hash(i + kind * 9, t) > 0.3f) b.Rime.Lump(new Vector3(Lip + 0.45f, y + 0.05f, -half + (i + 0.5f) * Long / 6f), new Vector3(0.55f, 0.28f + 0.3f * Hash(i, t + kind), 2.1f), Quaternion.identity, 0.2f, 7, 4);
+                    if (Hash(i + kind * 9, t) > 0.3f) b.Rime.Lump(new Vector3(Lip + 0.45f, y + 0.05f, -half + (i + 0.5f) * Long / 6f), new Vector3(0.55f, 0.28f + 0.3f * Hash(i, t + kind), 2.1f), Quaternion.identity, 0.19f, 7, 4);
                 for (int c = 0; c < Cells; c++) Cell(b, new Vector3(Middle, y, -half + (c + 0.5f) * Long / Cells), kind * 5 + t * Cells + c);
                 // A brace across one end of the bay.
                 if ((t + kind) % 2 == 0) b.Frame.Beam(new Vector3(Back2 - 0.5f, y, -half), new Vector3(Back2 - 0.5f, y + Tier - 0.4f, 0f), 0.22f);
@@ -215,9 +215,9 @@ namespace StarGyre
             b.Steel.Beam(Leaf(1f, r, y0), Leaf(1f, r, y1), 0.2f).Beam(Leaf(0f, r, y0), Leaf(0f, r, y1), 0.24f);
             b.Dark.Beam(Leaf(0.4f, r + 0.3f, 3.1f), Leaf(0.6f, r + 0.3f, 3.7f), 0.12f).Beam(Leaf(0.4f, r + 0.3f, 3.7f), Leaf(0.6f, r + 0.3f, 3.1f), 0.12f);       // the hand wheel
             // Frost: over the hinges, down the leaf, along the sill.
-            foreach (float y in new[] { y0 + 0.7f, y1 - 0.7f }) b.Rime.Lump(at + hinge + Vector3.up * y, new Vector3(0.36f, 0.6f, 0.36f), Quaternion.identity, 0.25f, 6, 4);
-            b.Rime.Lump(Leaf(0.55f, r + 0.02f, y0 + 0.2f), new Vector3(0.5f, 0.5f, 0.5f), Quaternion.identity, 0.3f, 6, 4);
-            b.Rime.Lump(On(Mathf.PI, r + 0.1f, foot), new Vector3(0.35f, 0.16f, 0.9f), Quaternion.identity, 0.25f, 6, 4);
+            foreach (float y in new[] { y0 + 0.7f, y1 - 0.7f }) b.Rime.Lump(at + hinge + Vector3.up * y, new Vector3(0.36f, 0.6f, 0.36f), Quaternion.identity, 0.19f, 6, 4);
+            b.Rime.Lump(Leaf(0.55f, r + 0.02f, y0 + 0.2f), new Vector3(0.5f, 0.5f, 0.5f), Quaternion.identity, 0.19f, 6, 4);
+            b.Rime.Lump(On(Mathf.PI, r + 0.1f, foot), new Vector3(0.35f, 0.16f, 0.9f), Quaternion.identity, 0.19f, 6, 4);
 
             // Inside: the frame that held it. A few still have their light on, and a few have filled with ice.
             float inside = Hash(n, 4);
@@ -226,8 +226,8 @@ namespace StarGyre
             if (inside < 0.16f) for (int s = -1; s <= 1; s += 2) b.Spark.Box(at + new Vector3(0.9f, foot + tall * 0.5f, s * 0.55f), new Vector3(0.1f, tall * 0.8f, 0.14f));
             else if (inside < 0.36f)
             {
-                b.Rime.Lump(Up(foot + 1.3f), new Vector3(1.1f, 1.9f, 1.05f), Quaternion.Euler(0f, n * 50f, 6f), 0.22f, 7, 6);
-                b.Rime.Lump(Up(foot + 0.3f) + Vector3.left * 0.9f, new Vector3(0.8f, 0.5f, 0.9f), Quaternion.identity, 0.25f, 7, 4);
+                b.Rime.Lump(Up(foot + 1.3f), new Vector3(1.1f, 1.9f, 1.05f), Quaternion.Euler(0f, n * 50f, 6f), 0.19f, 7, 6);
+                b.Rime.Lump(Up(foot + 0.3f) + Vector3.left * 0.9f, new Vector3(0.8f, 0.5f, 0.9f), Quaternion.identity, 0.19f, 7, 4);
             }
 
             // Its number, on the plinth.
@@ -281,7 +281,7 @@ namespace StarGyre
             for (int i = 0; i < lumps; i++)
             {
                 float a = i * 2.4f + at.z;
-                b.Rime.Lump(at + new Vector3(Mathf.Cos(a) * 0.5f, -0.1f, Mathf.Sin(a) * 0.6f) * size, new Vector3(0.7f, 0.45f + 0.3f * Hash(i, (int)at.z), 0.8f) * size, Quaternion.Euler(0f, i * 50f, 0f), 0.25f, 7, 4);
+                b.Rime.Lump(at + new Vector3(Mathf.Cos(a) * 0.5f, -0.1f, Mathf.Sin(a) * 0.6f) * size, new Vector3(0.7f, 0.45f + 0.3f * Hash(i, (int)at.z), 0.8f) * size, Quaternion.Euler(0f, i * 50f, 0f), 0.19f, 7, 4);
             }
         }
 
@@ -311,7 +311,7 @@ namespace StarGyre
                         b.Steel.Tube(new[] { Up(5.6f), Up(6f), Up(6.7f) }, new[] { 1.75f, 1.75f, 0.6f }, 8);
                         for (int e = -1; e <= 1; e += 2) b.Steel.Beam(at + new Vector3(e * 1.2f, 0.9f, -s * 1f), at + new Vector3(e * 1.2f, 5.6f, -s * 1f), 0.3f);
                         if (ajar) b.Steel.Box(at + new Vector3(1.75f, 3.3f, -s * 1.9f), new Vector3(0.16f, 4.4f, 2.1f), Quaternion.Euler(0f, s * 28f, 0f));
-                        b.Rime.Lump(at + new Vector3(0f, 0.95f, -s * 1.4f), new Vector3(1.2f, 0.28f, 0.5f), Quaternion.identity, 0.25f, 6, 4);
+                        b.Rime.Lump(at + new Vector3(0f, 0.95f, -s * 1.4f), new Vector3(1.2f, 0.28f, 0.5f), Quaternion.identity, 0.19f, 6, 4);
                         if (Hash(c * 3, t + s * 2) < 0.12f) b.Spark.Box(at + new Vector3(0f, 3.3f, -s * 1.42f), new Vector3(0.24f, 3.2f, 0.08f));
                     }
                 }
@@ -321,7 +321,7 @@ namespace StarGyre
                     b.Frame.Box(new Vector3(x, (Floor + top) * 0.5f, face), new Vector3(0.5f, top - Floor, 0.24f)).Box(new Vector3(x, (Floor + top) * 0.5f, face + s * 0.26f), new Vector3(0.16f, top - Floor, 0.5f));
                 }
                 b.Dark.Face(new Vector3(Lip + 0.2f, Floor, back), new Vector3(to, Floor, back), new Vector3(to, top, back), new Vector3(Lip + 0.2f, top, back), Vector3.back * s);
-                b.Rime.Lump(new Vector3(Lip + 0.6f, Floor + 0.2f, face), new Vector3(1.5f, 0.9f, 1.2f), Quaternion.identity, 0.25f, 8, 5);
+                b.Rime.Lump(new Vector3(Lip + 0.6f, Floor + 0.2f, face), new Vector3(1.5f, 0.9f, 1.2f), Quaternion.identity, 0.19f, 8, 5);
             }
             // Its own roof, ducts and lamps, one after another into the dark.
             b.Dark.Box(new Vector3((Lip + to) * 0.5f, top + 0.4f, 0f), new Vector3(to - Lip, 0.4f, Long));
@@ -342,7 +342,7 @@ namespace StarGyre
             var b = new Bay();
             b.Dark.Box(Vector3.zero, new Vector3(2f, 2f, 0.18f));
             b.Frame.Box(new Vector3(0f, 1.05f, 0f), new Vector3(2.2f, 0.16f, 0.34f)).Box(new Vector3(0f, -1.05f, 0f), new Vector3(2.2f, 0.16f, 0.34f));
-            b.Rime.Lump(new Vector3(0.3f, 1.12f, 0f), new Vector3(0.7f, 0.18f, 0.3f), Quaternion.identity, 0.25f, 6, 4);
+            b.Rime.Lump(new Vector3(0.3f, 1.12f, 0f), new Vector3(0.7f, 0.18f, 0.3f), Quaternion.identity, 0.19f, 6, 4);
             Icicles(b, new Vector3(-0.9f, -1.1f, 0f), new Vector3(0.9f, -1.1f, 0f), 5, 0.9f, n);
             Digits(b.Plate, n, new Vector3(0f, 0f, -0.1f), Vector3.right, Vector3.up, 1.35f);
             Aim(Stream(Dressed("Bay Number", b.Done("bay-number"), bank), at));
@@ -429,7 +429,7 @@ namespace StarGyre
                 var p = new Vector3(x + 1.1f * Hash(i, 47) - 0.2f, y - 0.5f, 0.15f + u * 3f);
                 b.Rime.Tube(new[] { p + Vector3.up * 0.5f, p + new Vector3(0.3f, -size * 0.3f, 0f), p + new Vector3(0.6f, -size * 0.65f, 0f), p + new Vector3(0.7f, -size, 0f) }, new[] { thick * 1.3f, thick * 1.1f, thick * 0.6f, 0f }, 6);
             }
-            for (int i = 0; i < 5; i++) b.Rime.Lump(new Vector3(x + 0.2f, y - 0.3f - 0.4f * (i % 2), -1.6f + i * 0.9f), new Vector3(1.05f, 0.95f, 0.8f), Quaternion.Euler(0f, i * 40f, 0f), 0.22f, 8, 5);
+            for (int i = 0; i < 5; i++) b.Rime.Lump(new Vector3(x + 0.2f, y - 0.3f - 0.4f * (i % 2), -1.6f + i * 0.9f), new Vector3(1.05f, 0.95f, 0.8f), Quaternion.Euler(0f, i * 40f, 0f), 0.19f, 8, 5);
             return b.Done("burst-main");
         }
 
@@ -450,7 +450,7 @@ namespace StarGyre
             for (int i = 0; i < 9; i++)
             {
                 float x = Mathf.Lerp(-12f, 12f, Hash(i, kind * 3 + 1)), z = Mathf.Lerp(-half, half, Hash(i + 4, kind * 5)), w = 1.2f + 2.6f * Hash(i, kind + 50);
-                b.Rime.Lump(new Vector3(x, Floor + 1f, z), new Vector3(w, 0.22f + 0.5f * Hash(i, kind + 60), w * 1.3f), Quaternion.Euler(0f, i * 40f, 0f), 0.24f, 9, 4);
+                b.Rime.Lump(new Vector3(x, Floor + 1f, z), new Vector3(w, 0.22f + 0.5f * Hash(i, kind + 60), w * 1.3f), Quaternion.Euler(0f, i * 40f, 0f), 0.19f, 9, 4);
             }
             return b.Done("vault-floor");
         }
@@ -469,7 +469,7 @@ namespace StarGyre
                 b.Dark.Tube(new[] { new Vector3(0f, y, 1.4f), new Vector3(0f, 18.6f, 1.4f), new Vector3(0f, 18.2f, 1.4f) }, new[] { 0.6f, 0.6f, 1.3f }, 8);
                 b.Lamp.Box(new Vector3(-1.2f, y + 0.1f, -0.95f), new Vector3(0.9f, 0.3f, 0.1f)).Box(new Vector3(1.2f, y + 0.1f, -0.95f), new Vector3(0.9f, 0.3f, 0.1f));
                 Icicles(b, new Vector3(-4.4f, y - 0.4f, -0.6f), new Vector3(4.4f, y - 0.4f, -0.6f), 12, 1.7f, i * 7 + 3);
-                for (int k = 0; k < 4; k++) b.Rime.Lump(new Vector3(k * 1.1f - 1.7f, 18f, -1f + k), new Vector3(0.9f, 0.4f, 1.2f), Quaternion.identity, 0.25f, 7, 4);
+                for (int k = 0; k < 4; k++) b.Rime.Lump(new Vector3(k * 1.1f - 1.7f, 18f, -1f + k), new Vector3(0.9f, 0.4f, 1.2f), Quaternion.identity, 0.19f, 7, 4);
                 Transform rig = Dressed("Rig", b.Done("carrier"), i);
                 rig.SetParent(t, false);
                 Kitbash.Of(i % 2 == 0 ? "Storage_Capsule" : "Storage_Tank").Deep(i % 2 == 0 ? 7f : 6.4f).Coat(steel).Put(t, new Vector3(0f, 16.4f, 1.4f));
@@ -493,7 +493,7 @@ namespace StarGyre
                     for (int k = 0; k <= 10; k++) b.Steel.Beam(new Vector3(-15.5f + k * 3.1f, -17f, s * 1.3f), new Vector3(-15.5f + k * 3.1f, -15.2f, s * 1.3f), 0.12f);
                     Icicles(b, new Vector3(-15f, -17.5f, s * 1.3f), new Vector3(15f, -17.5f, s * 1.3f), 26, 2f, i * 5 + s);
                 }
-                for (int k = 0; k < 7; k++) b.Rime.Lump(new Vector3(-13f + k * 4.2f, -16.9f, 0.8f * Mathf.Sin(k * 2f)), new Vector3(1.8f, 0.3f, 0.9f), Quaternion.identity, 0.25f, 8, 4);
+                for (int k = 0; k < 7; k++) b.Rime.Lump(new Vector3(-13f + k * 4.2f, -16.9f, 0.8f * Mathf.Sin(k * 2f)), new Vector3(1.8f, 0.3f, 0.9f), Quaternion.identity, 0.19f, 8, 4);
                 Dressed("Walk", b.Done("gantry"), i).SetParent(t, false);
                 Weld(t);
                 Aim(Stream(t, new Vector3(0f, 0f, Back + (i + 0.3f) * Span / 3f)));

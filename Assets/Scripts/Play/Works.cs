@@ -262,7 +262,7 @@ namespace StarGyre
                     if (roll > 0.72f) Put(Body, MeshKit.Box(Vector3.one), at - new Vector3(0f, 0f, s * 0.3f), Quaternion.Euler(0f, 0f, out_ + Random.Range(-50f, 50f)), new Vector3(s * 3f, s * 0.16f, s * 0.16f));
                     break;
                 default:
-                    Put(slot, MeshKit.Ico(1f, 1, stuff.Kin == Kin.Flesh ? 0.16f : 0.3f, Random.Range(0, 7)), at, Random.rotation, new Vector3(s * Random.Range(0.95f, 1.35f), s, s * Random.Range(0.8f, 1.15f)));
+                    Put(slot, stuff.Kin == Kin.Flesh ? MeshKit.Ico(1f, 1, 0.16f, Random.Range(0, 7)) : Stones.Mesh(1f, 1, 0.3f, Random.Range(0, 7)), at, Random.rotation, new Vector3(s * Random.Range(0.95f, 1.35f), s, s * Random.Range(0.8f, 1.15f)));
                     break;
             }
         }

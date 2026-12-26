@@ -1549,7 +1549,7 @@ namespace StarGyre
                 MeshKit.Child(claw, "Hook", Foundry.Rod("plough claw", 5, 0.24f, 0f, new Vector3(0f, 0f, 0f), new Vector3(0f, 0.42f, 0.4f), new Vector3(0f, 0.5f, 0.95f), new Vector3(0f, 0.22f, 1.45f), new Vector3(0f, -0.15f, 1.65f)), scar, Vector3.zero, Vector3.zero);
                 claws[i, k] = Bones.Bend(claw, Vector3.right, -45f, 30f, 3f, 0.4f);
             }
-            rocks[i] = MeshKit.Child(wrist, "Rock", MeshKit.Ico(0.8f, 1, 0.22f, 5 + i), Skins.Of(Surface.Rock, Rock * 0.8f, 1.6f), new Vector3(0f, 0f, 1.05f), Vector3.zero).transform;
+            rocks[i] = MeshKit.Child(wrist, "Rock", Stones.Mesh(0.8f, 1, 0.22f, 5 + i), Skins.Of(Surface.Rock, Rock * 0.8f, 1.6f), new Vector3(0f, 0f, 1.05f), Vector3.zero).transform;
             rocks[i].localScale = Vector3.zero;
             arms[i] = Bones.Arm(upper, lower, wrist, 1.7f, 0.5f);
             arms[i].Elbow = new Vector3(s, 0.7f, 0f);

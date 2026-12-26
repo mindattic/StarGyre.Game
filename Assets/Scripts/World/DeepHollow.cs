@@ -214,7 +214,7 @@ namespace StarGyre
             Relief(wheel, arms.Done("borer arms"), paint, sun);
             Relief(wheel, teeth.Done("borer cutters"), steel, sun, -0.12f);
             var fallen = new Sculpt();
-            for (int k = 0; k < 34; k++) { float x = 80f * (Hash(k, 31) - 0.5f), big = 2f + 4.4f * Hash(k, 32); fallen.Lump(new Vector3(x, -34f + 0.12f * (40f - Mathf.Abs(x)) + 5f * Hash(k, 33), -9f - 5f * Hash(k, 34)), new Vector3(big * 1.2f, big * 0.8f, big), Quaternion.Euler(0f, 0f, 60f * Hash(k, 35)), 0.16f, 8, 5); }
+            for (int k = 0; k < 34; k++) { float x = 80f * (Hash(k, 31) - 0.5f), big = 2f + 4.4f * Hash(k, 32); fallen.Lump(new Vector3(x, -34f + 0.12f * (40f - Mathf.Abs(x)) + 5f * Hash(k, 33), -9f - 5f * Hash(k, 34)), new Vector3(big * 1.2f, big * 0.8f, big), Quaternion.Euler(0f, 0f, 60f * Hash(k, 35)), 0.2f, 8, 5); }
             Relief(end, fallen.Done("borer muck"), new[] { rock[0], rock[1], rock[2], rock[3] }, sun);
             Veil v = Before(end);
             var bulbs = new Sculpt();

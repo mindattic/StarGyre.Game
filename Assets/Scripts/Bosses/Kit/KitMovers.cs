@@ -272,7 +272,7 @@ namespace StarGyre
             l.from = Tunnel.AngleOf(body);
             l.fromOut = new Vector2(body.x, body.y).magnitude;
             l.spin = Random.onUnitSphere * 260f;
-            l.model = MeshKit.Child(l.transform, "Lump", MeshKit.Ico(radius, 1, 0.22f, Random.Range(0, 6)), Skins.Of(Surface.Molten, color * 0.6f, radius * 3f, 0.12f, (hp > 0 ? Color.white : color) * 1.3f), Vector3.zero, Random.rotation.eulerAngles).transform;     // still hot in its cracks: white ones mean it breaks
+            l.model = MeshKit.Child(l.transform, "Lump", Stones.Mesh(radius, 1, 0.22f, Random.Range(0, 6)), Skins.Of(Surface.Molten, color * 0.6f, radius * 3f, 0.12f, (hp > 0 ? Color.white : color) * 1.3f), Vector3.zero, Random.rotation.eulerAngles).transform;     // still hot in its cracks: white ones mean it breaks
             float half = l.Reach / Tunnel.RingRadius;
             l.mark = MeshKit.Child(l.transform, "Mark", MeshKit.Arc(0.95f, 1.05f, -half, half * 2f, 4, 0.02f), Signals.Marking, Vector3.zero, Vector3.zero, Tunnel.RingRadius).GetComponent<MeshRenderer>();
             l.Place();

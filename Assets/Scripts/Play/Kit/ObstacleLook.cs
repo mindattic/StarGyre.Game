@@ -94,7 +94,7 @@ namespace StarGyre
         public static void Ball(Transform on, ObstacleLook look, float radius, List<Mesh> made, List<MeshRenderer> edges)
         {
             bool rough = look.Skin == Skin.Stone || look.Skin == Skin.Crystal;
-            MeshKit.Child(on, "Ball", MeshKit.Ico(radius, rough ? 1 : 2, rough ? 0.18f : 0f, Random.Range(0, 6)), Cover(look), Vector3.zero, new Vector3(0f, 0f, Random.value * 360f));
+            MeshKit.Child(on, "Ball", rough ? Stones.Mesh(radius, 1, 0.18f, Random.Range(0, 6)) : MeshKit.Ico(radius, 2, 0f, Random.Range(0, 6)), Cover(look), Vector3.zero, new Vector3(0f, 0f, Random.value * 360f));
             if (!rough) MeshKit.Child(on, "Band", MeshKit.Prism(20, radius * 1.03f, radius * 0.22f), Look.Lit(look.Trim, 0.3f), Vector3.zero, new Vector3(68f, 24f, 0f));
             Mesh rim = MeshKit.Arc(radius * 0.97f, radius * 0.97f + 0.022f, 0f, Tunnel.TwoPi, 28, 0.03f);
             made.Add(rim);

@@ -294,7 +294,7 @@ namespace StarGyre
                         // A seam down the side of it that faces the lane.
                         if (i % 2 == 0) for (int k = 1; k < 5; k++) of(k < 3 ? melt : dull).Beam(p[k] + new Vector3(-r[k] * 0.86f, 0f, r[k] * 0.5f), p[k + 1] + new Vector3(-r[k + 1] * 0.86f, 0f, r[k + 1] * 0.5f), 0.26f);
                     }
-                    for (int e = -1; e <= 1; e += 2) for (int i = 0; i < 5; i++) of(slag).Lump(new Vector3(8f + 2f * Hash(i, salt + 5), e * 21f, (i - 2) * 6f), new Vector3(6.4f, 4.4f, 5f), Quaternion.Euler(0f, 60f * Hash(i, salt + 6), 0f), 0.18f, 9, 6);
+                    for (int e = -1; e <= 1; e += 2) for (int i = 0; i < 5; i++) of(slag).Lump(new Vector3(8f + 2f * Hash(i, salt + 5), e * 21f, (i - 2) * 6f), new Vector3(6.4f, 4.4f, 5f), Quaternion.Euler(0f, 60f * Hash(i, salt + 6), 0f), 0.2f, 9, 6);
                 }, slag, crust);
             }
             // The heart hangs beside the lane, in a place left for it on the right.

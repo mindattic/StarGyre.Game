@@ -2268,7 +2268,7 @@ namespace StarGyre
             else { for (int n = 0; n < 2; n++) plate.Box(new Vector3(-0.5f + n, 0.05f, -0.12f - 0.05f * n), new Vector3(0.96f, 1.5f, 0.24f)); plate.Box(new Vector3(0f, 0.55f, -0.3f), new Vector3(1.7f, 0.14f, 0.14f)).Box(new Vector3(0f, -0.4f, -0.3f), new Vector3(1.7f, 0.14f, 0.14f)); }
             Forms.Put(a, "Plate", plate, i == 0 ? Skins.Of(Surface.Ice, new Color(0.34f, 0.18f, 0.64f), 1.2f, 0.2f) : Yard.Armour(Iron * 1.25f, 1.4f));
             Sculpt ribs = new Sculpt(), fire = new Sculpt(), black = new Sculpt();
-            black.Lump(Vector3.zero, new Vector3(1.05f, 0.8f, 0.2f), Quaternion.identity, 0.24f, 9, 5);
+            black.Lump(Vector3.zero, new Vector3(1.05f, 0.8f, 0.2f), Quaternion.identity, 0.19f, 9, 5);
             for (int n = 0; n < 9; n++) { float q = n * 0.7f; ribs.Thorn(Yard.At(q, 0.95f), Yard.At(q + 0.2f, -0.3f - 0.3f * Forms.Hash(n, k)), new Vector3(0f, 0f, -0.35f), 0.12f); }
             for (int n = 0; n < 3; n++) ribs.Beam(new Vector3(-0.6f + 0.6f * n, -0.7f, -0.12f), new Vector3(-0.5f + 0.55f * n, 0.7f, -0.12f), 0.09f);
             for (int n = 0; n < 5; n++) fire.Box(new Vector3(-0.6f + 0.3f * n, 0.4f * Mathf.Sin(n * 2.4f), -0.2f), new Vector3(0.3f, 0.12f, 0.08f), Forge.Turn(n * 47f));

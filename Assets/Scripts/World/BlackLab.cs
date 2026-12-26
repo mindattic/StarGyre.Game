@@ -296,7 +296,7 @@ namespace StarGyre
                     var c = new Vector3(29.8f, -17.3f + 6.4f * row, -3.3f + 2.2f * k);
                     jars[0].Lathe(new[] { new Vector2(0.95f, 0f), new Vector2(0.95f, 0.5f), new Vector2(0f, 0.5f) }, 10, c, Quaternion.identity).Lathe(new[] { new Vector2(0f, 4.6f), new Vector2(0.95f, 4.6f), new Vector2(0.8f, 5.3f), new Vector2(0f, 5.4f) }, 10, c, Quaternion.identity);
                     jars[1].Lathe(new[] { new Vector2(0.78f, 0.5f), new Vector2(0.78f, 4.6f) }, 10, c, Quaternion.identity);
-                    jars[2].Lump(c + new Vector3(-0.72f, 2.3f + 0.7f * Hash(k, row + 430), 0f), new Vector3(0.24f, 1.1f, 0.42f), Quaternion.Euler(0f, 0f, 20f * (Hash(k, row + 431) - 0.5f)), 0.2f, 8, 6);
+                    jars[2].Lump(c + new Vector3(-0.72f, 2.3f + 0.7f * Hash(k, row + 430), 0f), new Vector3(0.24f, 1.1f, 0.42f), Quaternion.Euler(0f, 0f, 20f * (Hash(k, row + 431) - 0.5f)), 0.19f, 8, 6);
                 }
             }
             Mesh[] rack = Cast("Specimen Rack", false, jars);

@@ -210,7 +210,7 @@ namespace StarGyre
             a.points = big ? 600 : 150;
             Color c = big ? new Color(0.48f, 0.42f, 0.4f) : new Color(0.58f, 0.5f, 0.44f);
             a.rockColor = c;
-            a.model = MeshKit.Child(go.transform, "Rock", MeshKit.Ico(a.radius, 1, 0.28f, Random.Range(0, 6)), Skins.Of(Surface.Rock, c, a.radius * 3.4f), Vector3.zero, Random.rotation.eulerAngles).transform;
+            a.model = MeshKit.Child(go.transform, "Rock", Stones.Mesh(a.radius, 1, 0.28f, Random.Range(0, 6)), Skins.Of(Surface.Rock, c, a.radius * 3.4f), Vector3.zero, Random.rotation.eulerAngles).transform;
             a.rockR = a.model.GetComponent<MeshRenderer>();
             a.veinR = MeshKit.Child(a.model, "Vein", MeshKit.Octa(a.radius * 0.35f, a.radius * 0.2f, a.radius * 0.6f), Look.Glow(new Color(0.4f, 1f, 0.8f), 1.6f), Vector3.zero, Vector3.zero).GetComponent<MeshRenderer>();
             a.ShowFade();

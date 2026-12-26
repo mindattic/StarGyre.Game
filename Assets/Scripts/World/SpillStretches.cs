@@ -130,7 +130,7 @@ namespace StarGyre
                     float x = (i - 3f) * 3.1f, h = 3f + 2.6f * Hash(i, 220), y = low + 1.6f + 0.6f * (i % 3), z = 3.4f * (Hash(i, 221) - 0.5f);
                     Quaternion q = Quaternion.Euler(9f * (Hash(i, 222) - 0.5f), 24f * (Hash(i, 223) - 0.5f), 13f * (Hash(i, 224) - 0.5f));
                     Roofed(house, stone, new Vector3(x, y, z), new Vector3(2.7f, h, 3.4f), q, 1.5f);
-                    stone.Lump(new Vector3(x, low, z), new Vector3(2.6f, 2.4f, 3f), q, 0.18f, 8, 5);
+                    stone.Lump(new Vector3(x, low, z), new Vector3(2.6f, 2.4f, 3f), q, 0.2f, 8, 5);
                     if (i % 3 == 0) lit.Box(new Vector3(x, y + h * 0.6f, z) + q * new Vector3(0f, 0f, -1.74f), new Vector3(0.6f, 0.8f, 0.1f), q);
                 }
             else if (kind == 2)

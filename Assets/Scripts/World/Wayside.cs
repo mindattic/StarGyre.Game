@@ -93,6 +93,14 @@ namespace StarGyre
     {
         readonly MeshKit kit = new MeshKit();
         public Mesh Done(string name) => kit.Build(name);
+        /// <summary>Triangles of a shape made elsewhere, three corners each, as they are wound.</summary>
+        public Sculpt Raw(List<Vector3> corners)
+        {
+            var t = new int[corners.Count];
+            for (int i = 0; i < t.Length; i++) t[i] = i;
+            kit.Append(corners.ToArray(), t);
+            return this;
+        }
 
         public Sculpt Box(Vector3 c, Vector3 size, Quaternion q)
         {
@@ -149,9 +157,19 @@ namespace StarGyre
             return this;
         }
 
-        /// <summary>A rounded lump, a little rough.</summary>
+        /// <summary>A rounded lump, a little rough. From 0.2 on it is a rock, one of <see cref="Stones"/>, in the same space (RSG-T350).</summary>
         public Sculpt Lump(Vector3 c, Vector3 size, Quaternion q, float rough = 0.12f, int around = 8, int down = 5)
         {
+            float most = Mathf.Max(size.x, size.y, size.z);
+            if (rough >= 0.2f && Stones.Of(Stones.At(c), most < 0.8f ? 2 : most < 7f ? 1 : 0, out Stones.Rock stone))
+            {
+                // As many draws as the lump took, so that what is made after it stays as it was.
+                for (int i = (down - 1) * around; i > 0; i--) Random.Range(-rough, rough);
+                var at = new Vector3[stone.V.Length];
+                for (int i = 0; i < at.Length; i++) at[i] = c + q * Vector3.Scale(stone.V[i], size * (1f + rough));
+                kit.Append(at, stone.T);
+                return this;
+            }
             var v = new Vector3[down + 1, around];
             for (int i = 0; i <= down; i++)
                 for (int k = 0; k < around; k++)

@@ -1035,7 +1035,7 @@ namespace StarGyre
                     seats.Box(at + new Vector3(-0.42f, 1.05f, 0f), new Vector3(0.22f, 1.9f, 1.1f)).Box(at + new Vector3(0.12f, 0.42f, 0f), new Vector3(1f, 0.2f, 1.1f));
                     if (i == 0) seats.Box(new Vector3(at.x - 0.2f, at.y - 0.6f, 0f), new Vector3(2.2f, 1.2f, 17.8f));
                     Crew.Seated(suits, visors, at, q, 4f + 20f * Forms.Hash(row * 9 + i, 5) * (Forms.Hash(i, row) > 0.7f ? 1f : 0.3f));
-                    if (Forms.Hash(i, row + 7) > 0.35f) frost.Lump(at + new Vector3(0.2f, 1.42f, 0.05f), new Vector3(0.36f, 0.1f, 0.42f), Quaternion.identity, 0.2f, 6, 4).Lump(at + new Vector3(0.55f, 0.76f, 0f), new Vector3(0.42f, 0.07f, 0.36f), Quaternion.identity, 0.2f, 6, 4);
+                    if (Forms.Hash(i, row + 7) > 0.35f) frost.Lump(at + new Vector3(0.2f, 1.42f, 0.05f), new Vector3(0.36f, 0.1f, 0.42f), Quaternion.identity, 0.19f, 6, 4).Lump(at + new Vector3(0.55f, 0.76f, 0f), new Vector3(0.42f, 0.07f, 0.36f), Quaternion.identity, 0.19f, 6, 4);
                 }
             for (int i = 0; i < 6; i++) frost.Thorn(new Vector3(3.4f - Forms.Hash(i), 3.9f, (i - 2.5f) * 3f), new Vector3(0f, -0.9f - Forms.Hash(i, 2), 0f), Vector3.zero, 0.14f);
             for (int i = 0; i < 3; i++) lights.Box(new Vector3(0.6f, 3.86f, (i - 1) * 5.6f), new Vector3(0.7f, 0.14f, 3.4f));

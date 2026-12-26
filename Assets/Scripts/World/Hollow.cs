@@ -132,7 +132,7 @@ namespace StarGyre
         }
 
         protected static void Boulder(Sculpt s, Vector3 at, Vector3 size, int seed, float rough = 0.13f, int around = 10, int down = 6)
-            => s.Lump(Out(at, Mathf.Max(size.x, size.y, size.z) * (1f + rough)), size, Quaternion.Euler(40f * (Hash(seed, 11) - 0.5f), 360f * Hash(seed, 12), 40f * (Hash(seed, 13) - 0.5f)), rough, around, down);
+            => s.Lump(Out(at, Mathf.Max(size.x, size.y, size.z) * (1f + (rough = rough >= 0.1f ? Mathf.Max(rough, 0.2f) : rough))), size, Quaternion.Euler(40f * (Hash(seed, 11) - 0.5f), 360f * Hash(seed, 12), 40f * (Hash(seed, 13) - 0.5f)), rough, around, down);
 
         /// <summary>A six-sided crystal growing out along a way, cut to a point.</summary>
         protected static void Crystal(Sculpt s, Vector3 foot, Vector3 way, float thick, float tall)

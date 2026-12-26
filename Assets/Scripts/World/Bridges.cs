@@ -47,7 +47,7 @@ namespace StarGyre
             {
                 int s = i % 2 == 0 ? -1 : 1;
                 float w = Random.Range(14f, 20f);
-                Stream("Abutment", MeshKit.Ico(1f, 2, 0.2f, i % 7), Stone[i % 2], new Vector3(s * (52f + Random.Range(0f, 14f)), Random.Range(-34f, -6f), Back + (i + 0.5f) * Span / 18f), new Vector3(0f, Random.Range(0f, 360f), 0f), new Vector3(w, Random.Range(26f, 44f), w));
+                Stream("Abutment", Stones.Mesh(1f, 2, 0.2f, i % 7), Stone[i % 2], new Vector3(s * (52f + Random.Range(0f, 14f)), Random.Range(-34f, -6f), Back + (i + 0.5f) * Span / 18f), new Vector3(0f, Random.Range(0f, 360f), 0f), new Vector3(w, Random.Range(26f, 44f), w));
             }
             // Lamps on long wires, let down from the arches.
             Mesh wire = new Sculpt().Beam(Vector3.zero, new Vector3(0f, -4.5f, 0f), 0.08f).Lump(new Vector3(0f, -4.2f, 0f), new Vector3(0.55f, 0.18f, 0.55f), Quaternion.identity, 0f).Done("wire");

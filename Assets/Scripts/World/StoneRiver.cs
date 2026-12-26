@@ -328,7 +328,7 @@ namespace StarGyre
                 float size = 0.35f + 0.9f * Hash(i, 71), a = (i % 2 == 0 ? 0f : Mathf.PI) + (Hash(i, 72) - 0.5f) * 1.1f;
                 var at = new Vector3(Mathf.Cos(a) * 16.6f, Mathf.Sin(a) * 16.6f - 1f, Back + (i + 0.5f) * Span / Stones);
                 stoneAt.Add(at);
-                stones.Add(Stream("Lifted Stone", MeshKit.Ico(1f, 1, 0.3f, i % 7), rock[i % 3 == 0 ? Lit : Brown], at, new Vector3(i * 40f, i * 70f, 0f), new Vector3(size, size * 0.75f, size * 1.1f), new Vector3(7f, 11f * (i % 2 * 2 - 1), 4f)));
+                stones.Add(Stream("Lifted Stone", StarGyre.Stones.Mesh(1f, 1, 0.3f, i % 7), rock[i % 3 == 0 ? Lit : Brown], at, new Vector3(i * 40f, i * 70f, 0f), new Vector3(size, size * 0.75f, size * 1.1f), new Vector3(7f, 11f * (i % 2 * 2 - 1), 4f)));
             }
         }
 

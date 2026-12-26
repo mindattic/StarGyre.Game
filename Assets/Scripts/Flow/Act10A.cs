@@ -697,7 +697,7 @@ namespace StarGyre
                 Vector3 d = new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r * 0.5f).normalized;
                 float s = size * (0.3f + 0.28f * h);
                 hot.Lump(d * size * (0.7f + 0.35f * h), Vector3.one * s, Quaternion.Euler(a * 50f, a * 90f, 0f), 0.14f, 8, 5);
-                if (i % 2 == 0) soot.Lump(d * size * (1.05f + 0.4f * h) + Vector3.forward * 0.1f, Vector3.one * s * 0.85f, Quaternion.Euler(a * 20f, a * 60f, 0f), 0.2f, 7, 5);
+                if (i % 2 == 0) soot.Lump(d * size * (1.05f + 0.4f * h) + Vector3.forward * 0.1f, Vector3.one * s * 0.85f, Quaternion.Euler(a * 20f, a * 60f, 0f), 0.19f, 7, 5);
                 Vector3 f = (d + new Vector3(0.3f * (h - 0.5f), 0f, 0f)).normalized;
                 sparks.Tube(new[] { f * size * (1.2f + 0.5f * h), f * size * (1.45f + 0.7f * h), f * size * (1.9f + 0.9f * h) }, new[] { 0f, size * 0.022f, 0f }, 4);
             }

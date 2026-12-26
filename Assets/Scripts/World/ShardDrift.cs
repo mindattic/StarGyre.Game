@@ -262,7 +262,7 @@ namespace StarGyre
                     s.Tube(p, r, 6);
                 }
                 // The lip it gnawed at first, in bites.
-                for (int i = 0; i < 26; i++) { float a = (i + 0.4f * Hash(i, 134)) * Tunnel.TwoPi / 26f; s.Lump(Around(a, 22.6f + 1.6f * Hash(i, 135), -0.8f), new Vector3(1.5f + Hash(i, 136), 2.4f, 1.7f), Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg), 0.18f, 7, 5); }
+                for (int i = 0; i < 26; i++) { float a = (i + 0.4f * Hash(i, 134)) * Tunnel.TwoPi / 26f; s.Lump(Around(a, 22.6f + 1.6f * Hash(i, 135), -0.8f), new Vector3(1.5f + Hash(i, 136), 2.4f, 1.7f), Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg), 0.2f, 7, 5); }
             });
             await Slices.Breath;
             Portal(g);

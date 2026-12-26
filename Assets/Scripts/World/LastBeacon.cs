@@ -290,7 +290,7 @@ namespace StarGyre
             {
                 float z = Mathf.Lerp(-18f, 12f, Hash(i, kind + 40)), a = Hash(i, 41) * Tunnel.TwoPi, big = 0.6f + 1.2f * Hash(i, 42);
                 Vector3 p = new Vector3(Mathf.Cos(a) * 3.2f, 0.2f + Mathf.Sin(a) * 2.7f + (z < -5f && Mathf.Sin(a) > 0.2f ? 3.4f : 0f), z);
-                r.Lump(p, new Vector3(big * 1.2f, big * 0.8f, big * 1.7f), Quaternion.identity, 0.16f, 8, 5);
+                r.Lump(p, new Vector3(big * 1.2f, big * 0.8f, big * 1.7f), Quaternion.identity, 0.2f, 8, 5);
                 if (i % 2 == 0) { Vector3 o = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f); r.Tube(new[] { p, p + o * 1.2f + Vector3.back * (2f + 2f * big), p + o * 1.8f + Vector3.back * (4f + 5f * big) }, new[] { big * 0.7f, big * 0.4f, 0f }, 6); }
             }
             works = w.Done("derelict works"); rime = r.Done("derelict rime");

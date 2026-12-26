@@ -106,7 +106,7 @@ namespace StarGyre
             for (int i = 0; i < 26; i++)
             {
                 float a = i * 2.399f, v = Mathf.Repeat(i * 0.618f, 1f) * 0.7f, size = 0.5f + 0.8f * Mathf.Repeat(i * 0.37f, 1f);
-                Bit(g, "Boulder", MeshKit.Ico(1f, 1, 0.24f, i % 6), rock, i % 2 == 0 ? Face(a, v) : Wall(a, v * 0.8f), P(i * 47f, i * 83f, i * 29f)).localScale = P(size, size * 0.7f, size * 0.85f);
+                Bit(g, "Boulder", Stones.Mesh(1f, 1, 0.24f, i % 6), rock, i % 2 == 0 ? Face(a, v) : Wall(a, v * 0.8f), P(i * 47f, i * 83f, i * 29f)).localScale = P(size, size * 0.7f, size * 0.85f);
             }
             // What the crew left: steel sets round the wall, bent where the ground has moved, and a string of dead lamps between them.
             for (int k = 0; k < 2; k++)
@@ -136,7 +136,7 @@ namespace StarGyre
                 keyRest[k] = Vector3.Lerp(Face(a, 0f), Wall(a, 0.35f), k % 3 * 0.5f);
                 Transform t = keys[k] = Joint(g, "Loose rock", keyRest[k], P(0f, 0f, a * Mathf.Rad2Deg - 90f));
                 for (int n = 0; n < 3; n++)
-                    Bit(t, "Rock", MeshKit.Ico(1f, 1, 0.26f, (k + n * 2) % 6), rock, P((n - 1) * 1f, 0.2f * n, 0.4f * (n % 2)), P(k * 40f, n * 70f, k * 21f)).localScale = P(1.15f - 0.2f * n, 0.9f, 1.1f);
+                    Bit(t, "Rock", Stones.Mesh(1f, 1, 0.26f, (k + n * 2) % 6), rock, P((n - 1) * 1f, 0.2f * n, 0.4f * (n % 2)), P(k * 40f, n * 70f, k * 21f)).localScale = P(1.15f - 0.2f * n, 0.9f, 1.1f);
                 Kitbash.Join(t);
             }
             MeshKit.Child(transform, "Dust behind", Look.HaloCard, Look.Halo(new Color(0.5f, 0.36f, 0.3f), 0.42f), P(0f, 1f, 9f), Vector3.zero, 24f);
@@ -899,7 +899,7 @@ namespace StarGyre
             for (int k = 0; k < 7; k++)
             {
                 float a = Mathf.Lerp(-Half + 0.09f, Half - 0.09f, k / 6f), r = k % 2 == 0 ? Inner + 0.1f : Outer - 0.14f, size = 0.1f + 0.03f * (k % 3);
-                MeshKit.Child(body, "Lump", MeshKit.Ico(1f, 1, 0.24f, (k + shape * 2) % 6), rock, new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, -0.14f), new Vector3(k * 50f, k * 77f, k * 31f), size);
+                MeshKit.Child(body, "Lump", Stones.Mesh(1f, 1, 0.24f, (k + shape * 2) % 6), rock, new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, -0.14f), new Vector3(k * 50f, k * 77f, k * 31f), size);
             }
             for (int s = -1; s <= 1; s += 2)
                 MeshKit.Child(body, "Vein", Foundry.Rod("overseer vein" + s, 4, 0.012f, 0.006f, Vein(s, 0f), Vein(s, 0.3f), Vein(s, 0.62f), Vein(s, 1f)), Look.Glow(Hot, 1.8f), Vector3.zero, Vector3.zero);

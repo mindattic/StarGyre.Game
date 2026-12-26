@@ -87,7 +87,7 @@ namespace StarGyre
             for (int i = 0; i < blocks; i++)
             {
                 float t = Mathf.Lerp(-0.25f, Mathf.PI + 0.25f, i / (blocks - 1f)), thick = 3.2f + 2.6f * Mathf.Abs(Mathf.Cos(t));
-                Part(a, "Block", MeshKit.Ico(1f, 1, 0.25f, i % 6), Stone[i % Shades], Around(t, radius + thick, 0f), new Vector3(0f, 0f, t * Mathf.Rad2Deg), new Vector3(thick, thick * 1.5f, thick * 1.2f));
+                Part(a, "Block", Stones.Mesh(1f, 1, 0.25f, i % 6), Stone[i % Shades], Around(t, radius + thick, 0f), new Vector3(0f, 0f, t * Mathf.Rad2Deg), new Vector3(thick, thick * 1.5f, thick * 1.2f));
             }
             a.localRotation = Quaternion.Euler(0f, 0f, lean);
             Stream(a, new Vector3(0f, -2f, z));
@@ -109,18 +109,18 @@ namespace StarGyre
                     float w = Random.Range(5f, 8f), h = Random.Range(20f, 30f), deep = Random.Range(6.5f, 9f);
                     // Set back by the most it can bulge, whichever way it is turned: none of it comes in to where the ship flies.
                     float back = 10.5f + 1.28f * Mathf.Max(w, deep);
-                    Stream("Slab", MeshKit.Ico(1f, 1, 0.28f, i % 7), Stone[i % 4], new Vector3(s * (back + (i % 5 == 0 ? 0f : Random.Range(1f, 4f))), Random.Range(-6f, 4f), z),
+                    Stream("Slab", Stones.Mesh(1f, 1, 0.28f, i % 7), Stone[i % 4], new Vector3(s * (back + (i % 5 == 0 ? 0f : Random.Range(1f, 4f))), Random.Range(-6f, 4f), z),
                         new Vector3(Random.Range(-8f, 8f), Random.Range(0f, 360f), s * Random.Range(-4f, 9f)), new Vector3(w, h, deep));
                     // The rim behind it, higher, so the sky is a strip.
                     if (i % 2 == 0)
-                        Stream("Rim", MeshKit.Ico(1f, 1, 0.3f, (i + 3) % 7), Stone[(i + 1) % 4], new Vector3(s * Random.Range(38f, 46f), Random.Range(6f, 16f), z), new Vector3(0f, Random.Range(0f, 360f), 0f), new Vector3(14f, Random.Range(28f, 42f), 13f));
+                        Stream("Rim", Stones.Mesh(1f, 1, 0.3f, (i + 3) % 7), Stone[(i + 1) % 4], new Vector3(s * Random.Range(38f, 46f), Random.Range(6f, 16f), z), new Vector3(0f, Random.Range(0f, 360f), 0f), new Vector3(14f, Random.Range(28f, 42f), 13f));
                 }
             Mesh box = MeshKit.Box(Vector3.one);
             for (int i = 0; i < 18; i++)
             {
                 await Slices.Breath;
                 float z = Back + (i + 0.5f) * Span / 18f;
-                Stream("Bed", MeshKit.Ico(1f, 1, 0.3f, i % 7), Stone[i % 2], new Vector3(Random.Range(-3f, 3f), -26f, z), new Vector3(0f, Random.Range(0f, 360f), 0f), new Vector3(22f, 4.5f, 10f));
+                Stream("Bed", Stones.Mesh(1f, 1, 0.3f, i % 7), Stone[i % 2], new Vector3(Random.Range(-3f, 3f), -26f, z), new Vector3(0f, Random.Range(0f, 360f), 0f), new Vector3(22f, 4.5f, 10f));
                 Stream("River", box, Lamp, new Vector3(Mathf.Sin(i * Tunnel.TwoPi / 6f) * 3.5f, -21.2f, z), new Vector3(0f, Mathf.Cos(i * Tunnel.TwoPi / 6f) * 20f, 0f), new Vector3(1.6f, 0.1f, 12f));
             }
             Bridge(14.5f, 0f, Back + Span * 0.12f);
@@ -148,7 +148,7 @@ namespace StarGyre
             {
                 float r = giantSize[i] = Walls ? 20f + i * 3f : 25f + i * 5f;
                 Transform g = Node("Giant", Vector3.zero);
-                Part(g, "Body", MeshKit.Ico(1f, 2, 0.14f, i + 1), Stone[1 + i % 2], Vector3.zero, Vector3.zero, new Vector3(r, r * 0.92f, r * 1.08f));
+                Part(g, "Body", Stones.Mesh(1f, 2, 0.14f, i + 1), Stone[1 + i % 2], Vector3.zero, Vector3.zero, new Vector3(r, r * 0.92f, r * 1.08f));
                 // Craters: a dark floor sunk in a pale broken rim.
                 for (int k = 0; k < 9; k++)
                 {
@@ -169,11 +169,11 @@ namespace StarGyre
                 // The canyon's two walls stand left and right; in the open they lie anywhere.
                 float a = Walls ? (i % 2 == 0 ? 0f : Mathf.PI) + Random.Range(-0.95f, 0.95f) : AnyAngle;
                 float r = Clear + size * 1.1f + (Walls ? Mathf.Pow(Random.value, 2f) * 16f : Random.Range(2f, 26f));
-                Stream("Rock", MeshKit.Ico(1f, 1, 0.33f, i % 9), AnyStone, Around(a, r, Back + (i + 0.5f) * Span / (Walls ? 84f : 34f)), Random.insideUnitSphere * 180f,
+                Stream("Rock", Stones.Mesh(1f, 1, 0.33f, i % 9), AnyStone, Around(a, r, Back + (i + 0.5f) * Span / (Walls ? 84f : 34f)), Random.insideUnitSphere * 180f,
                     new Vector3(size, size * Random.Range(0.7f, 1f), size * Random.Range(0.8f, 1.25f)), Random.insideUnitSphere * (Walls ? 9f : 26f));
             }
             for (int i = 0; i < 70; i++)
-                Stream("Pebble", MeshKit.Ico(1f, 0, 0.3f, i % 9), AnyStone, Around(AnyAngle, Random.Range(Clear, 30f), AnyZ), Vector3.zero, Vector3.one * Random.Range(0.15f, 0.6f), Random.insideUnitSphere * 120f, Random.Range(0.9f, 1.15f));
+                Stream("Pebble", Stones.Mesh(1f, 0, 0.3f, i % 9), AnyStone, Around(AnyAngle, Random.Range(Clear, 30f), AnyZ), Vector3.zero, Vector3.one * Random.Range(0.15f, 0.6f), Random.insideUnitSphere * 120f, Random.Range(0.9f, 1.15f));
             // Someone mines here: tethers strung from rock to rock.
             Bridge(15f, 12f, Back + Span * 0.3f);
             if (Walls) { Bridge(-15.5f, -20f, Back + Span * 0.62f); Arch(14.5f, 20f, Back + Span * 0.85f); }

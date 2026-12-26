@@ -1021,7 +1021,7 @@ namespace StarGyre
                     for (int k = 0; k < 7; k++)
                     {
                         float a = k * 2.4f + v;
-                        MeshKit.Child(t, "Rubble", MeshKit.Ico(1f, 1, 0.3f, k), slab, new Vector3(e * (14.6f + k % 3 * 2.3f), Mathf.Sin(a) * 2.6f, Mathf.Cos(a) * 1.6f), new Vector3(k * 50f, k * 77f, 0f), 1.3f + k % 3 * 0.7f);
+                        MeshKit.Child(t, "Rubble", Stones.Mesh(1f, 1, 0.3f, k), slab, new Vector3(e * (14.6f + k % 3 * 2.3f), Mathf.Sin(a) * 2.6f, Mathf.Cos(a) * 1.6f), new Vector3(k * 50f, k * 77f, 0f), 1.3f + k % 3 * 0.7f);
                         MeshKit.Child(t, "Slab", MeshKit.Box(new Vector3(4f, 0.4f, 3f)), slab, new Vector3(e * (15f + k * 1.1f), -3f + k * 0.9f, Mathf.Sin(a) * 2f), new Vector3(k * 23f, k * 41f, e * k * 17f));
                     }
                     MeshKit.Child(t, "Bar", Foundry.Rod("fallen bar" + e, 5, 0.12f, 0.05f, new Vector3(e * 11.6f, 0.9f, 0f), new Vector3(e * 11f, 2.2f, -0.3f), new Vector3(e * 11.8f, 3.4f, -0.2f)), iron, Vector3.zero, Vector3.zero);

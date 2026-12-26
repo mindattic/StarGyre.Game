@@ -243,12 +243,12 @@ namespace StarGyre
                 for (int i = 0; i < 11; i++)
                 {
                     float x = (i - 5) * 0.33f, jag = 0.05f * Mathf.Sin(i * 2.6f + seed);
-                    Transform s = MeshKit.Child(on, "Stratum", MeshKit.Ico(0.5f, 2, 0.16f, i % 5 + seed), Cliff(look.Body, i % 3 == 0 ? 0.62f : i % 3 == 1 ? 0.46f : 0.34f), new Vector3(x, side * (jag - 0.06f), 0.05f * (i % 2)), new Vector3(0f, 0f, 4f * Mathf.Sin(i * 1.7f + seed))).transform;
+                    Transform s = MeshKit.Child(on, "Stratum", Stones.Mesh(0.5f, 2, 0.16f, i % 5 + seed), Cliff(look.Body, i % 3 == 0 ? 0.62f : i % 3 == 1 ? 0.46f : 0.34f), new Vector3(x, side * (jag - 0.06f), 0.05f * (i % 2)), new Vector3(0f, 0f, 4f * Mathf.Sin(i * 1.7f + seed))).transform;
                     s.localScale = new Vector3(0.5f, Wide * 1.02f, 0.66f);
                 }
                 for (int i = 0; i < 7; i++)
                 {
-                    Transform s = MeshKit.Child(on, "Buttress", MeshKit.Ico(0.5f, 1, 0.24f, i + seed * 3), Cliff(look.Body, i % 2 == 0 ? 0.52f : 0.38f), new Vector3((i - 3) * 0.52f, -side * (0.3f + 0.16f * (i % 3)), -0.2f), new Vector3(i * 40f, 0f, i * 25f)).transform;
+                    Transform s = MeshKit.Child(on, "Buttress", Stones.Mesh(0.5f, 1, 0.24f, i + seed * 3), Cliff(look.Body, i % 2 == 0 ? 0.52f : 0.38f), new Vector3((i - 3) * 0.52f, -side * (0.3f + 0.16f * (i % 3)), -0.2f), new Vector3(i * 40f, 0f, i * 25f)).transform;
                     s.localScale = Vector3.one * (0.5f + 0.12f * (i % 3));
                 }
                 // The survey mark: an arrow to the clear side. +y is the way past a spur on the right.
@@ -279,7 +279,7 @@ namespace StarGyre
                     // Only the inner side of each wall can be met.
                     foreach (Transform c in on) if (c.name == "End" || (c.name == "Edge" && c.localPosition.y * (k == 1 ? -1f : 1f) < 0f)) c.localScale = Vector3.zero;
                     for (int i = 0; i < 8; i++)
-                        MeshKit.Child(on, "Wall", MeshKit.Ico(0.5f, 2, 0.2f, i % 5 + k * 3), Cliff(look.Body, i % 2 == 0 ? 0.56f : 0.38f), new Vector3((i - 3.5f) * 0.4f, 0f, 0.05f), new Vector3(0f, 0f, i * 9f - 30f)).transform.localScale = new Vector3(0.62f, 0.95f, 0.8f);
+                        MeshKit.Child(on, "Wall", Stones.Mesh(0.5f, 2, 0.2f, i % 5 + k * 3), Cliff(look.Body, i % 2 == 0 ? 0.56f : 0.38f), new Vector3((i - 3.5f) * 0.4f, 0f, 0.05f), new Vector3(0f, 0f, i * 9f - 30f)).transform.localScale = new Vector3(0.62f, 0.95f, 0.8f);
                     return;
                 }
                 // x runs from the tail to the nose, y up. The hull is broken aft of the bridge: bare frames there, and fire.
@@ -857,7 +857,7 @@ namespace StarGyre
             {
                 r.at[i] = (i - 3.2f) * 3.6f;
                 float size = Random.Range(1.45f, 2.05f);
-                r.rocks[i] = MeshKit.Child(go.transform, "Boulder", MeshKit.Ico(1f, 2, 0.26f, i), Skins.Grown(Surface.Rock, i % 3 == 0 ? Stone * 0.42f : Stone * 0.58f, 0.9f, 0.12f), Vector3.zero, Random.insideUnitSphere * 180f, size).transform;
+                r.rocks[i] = MeshKit.Child(go.transform, "Boulder", Stones.Mesh(1f, 2, 0.26f, i), Skins.Grown(Surface.Rock, i % 3 == 0 ? Stone * 0.42f : Stone * 0.58f, 0.9f, 0.12f), Vector3.zero, Random.insideUnitSphere * 180f, size).transform;
                 for (int k = 0; k < 3; k++)
                 {
                     Vector3 way = Random.onUnitSphere;
@@ -978,7 +978,7 @@ namespace StarGyre
             rock.SetParent(transform, false);
             Color stone = new Color(0.2f, 0.24f, 0.3f);
             Material grey = Skins.Of(Surface.Rock, stone, 9f, 0.08f), dark = Skins.Of(Surface.Rock, stone * 0.65f, 7f, 0.06f);
-            MeshKit.Child(rock, "Isle", MeshKit.Ico(9f, 3, 0.16f, 4), grey, new Vector3(0f, -27f, 3f), Vector3.zero).transform.localScale = new Vector3(1.7f, 1.05f, 1.1f);
+            MeshKit.Child(rock, "Isle", Stones.Mesh(9f, 3, 0.16f, 4), grey, new Vector3(0f, -27f, 3f), Vector3.zero).transform.localScale = new Vector3(1.7f, 1.05f, 1.1f);
             for (int i = 0; i < 9; i++)
             {
                 // Crags round the foot of the tower, all leaning in to it.

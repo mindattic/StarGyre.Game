@@ -1786,8 +1786,8 @@ namespace StarGyre
             {
                 float d = h == 0 ? -1f : 1f;
                 halves[h] = NewNode(h == 0 ? "Lower Rock" : "Upper Rock");
-                MeshKit.Child(halves[h], "Asteroid", MeshKit.Ico(R * 1.1f, 2, 0.17f, 4 + h), rock, new Vector3(h == 0 ? 0f : -R * 0.5f, d * R * (h == 0 ? 1.42f : 1.05f), h == 0 ? 1.8f : 7.5f), Vector3.zero).transform.localScale = h == 0 ? new Vector3(1.75f, 0.8f, 1f) : new Vector3(1.2f, 0.62f, 0.7f);
-                for (int i = 0; i < 6; i++) MeshKit.Child(halves[h], "Boulder", MeshKit.Ico(1.9f, 1, 0.3f, i), rock, new Vector3((i - 2.5f) * R * 0.62f, d * R * ((h == 0 ? 1.16f : 0.95f) + 0.08f * Mathf.Abs(i - 2.5f)), h == 0 ? -2.2f - 0.5f * (i % 2) : 5.6f), new Vector3(i * 31f, i * 47f, i * 60f));
+                MeshKit.Child(halves[h], "Asteroid", Stones.Mesh(R * 1.1f, 2, 0.17f, 4 + h), rock, new Vector3(h == 0 ? 0f : -R * 0.5f, d * R * (h == 0 ? 1.42f : 1.05f), h == 0 ? 1.8f : 7.5f), Vector3.zero).transform.localScale = h == 0 ? new Vector3(1.75f, 0.8f, 1f) : new Vector3(1.2f, 0.62f, 0.7f);
+                for (int i = 0; i < 6; i++) MeshKit.Child(halves[h], "Boulder", Stones.Mesh(1.9f, 1, 0.3f, i), rock, new Vector3((i - 2.5f) * R * 0.62f, d * R * ((h == 0 ? 1.16f : 0.95f) + 0.08f * Mathf.Abs(i - 2.5f)), h == 0 ? -2.2f - 0.5f * (i % 2) : 5.6f), new Vector3(i * 31f, i * 47f, i * 60f));
             }
         }
 

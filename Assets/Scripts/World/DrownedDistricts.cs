@@ -103,7 +103,7 @@ namespace StarGyre
             for (int i = 0; i < n; i++)
             {
                 float u = (i + 0.7f * Hash(i, seed)) / n, l = 0.7f + 1.1f * Hash(i, seed + 1);
-                s.Lump(a + d * u + o * (0.5f * Hash(i, seed + 2)), new Vector3(0.24f, 0.16f + 0.1f * Hash(i, seed + 3), l), Quaternion.LookRotation(d.normalized), 0.2f, 6, 3);
+                s.Lump(a + d * u + o * (0.5f * Hash(i, seed + 2)), new Vector3(0.24f, 0.16f + 0.1f * Hash(i, seed + 3), l), Quaternion.LookRotation(d.normalized), 0.19f, 6, 3);
             }
         }
 
@@ -270,7 +270,7 @@ namespace StarGyre
                 Of(kind == 0 ? dye : kind == 1 ? stripe : green).Sheet(new Vector3(18.8f, -6f, -3.2f), new Vector3(18.8f, -6f, 2.2f), new Vector3(22.6f, -5.4f, 2.2f), new Vector3(22.6f, -5.4f, -3.2f)).Sheet(new Vector3(18.8f, -6f, -3.2f), new Vector3(18.8f, -6f, 2.2f), new Vector3(18.4f, -8f - kind, 2.4f), new Vector3(18.4f, -7.2f, -3.2f));
                 for (int k = 0; k < 5; k++) Of(plank).Box(new Vector3(19f + 1.3f * k, Sea + 0.3f, 5f + 1.2f * Hash(k, kind + 34)), new Vector3(1.2f, 1f, 1.2f), Quaternion.Euler(20f * Hash(k, 35), 70f * Hash(k, kind + 36), 20f * Hash(k, 37)));
                 Lap(Of(foam), new Vector3(wall - 0.3f, Sea + 0.1f, -half), new Vector3(wall - 0.3f, Sea + 0.1f, half), kind + 38);
-                for (int k = 0; k < 5; k++) Of(foam).Lump(new Vector3(x + 0.9f * Mathf.Cos(k * 1.26f), Sea + 0.1f, -half + 0.9f * Mathf.Sin(k * 1.26f)), new Vector3(0.5f, 0.14f, 0.5f), Quaternion.identity, 0.2f, 6, 3);
+                for (int k = 0; k < 5; k++) Of(foam).Lump(new Vector3(x + 0.9f * Mathf.Cos(k * 1.26f), Sea + 0.1f, -half + 0.9f * Mathf.Sin(k * 1.26f)), new Vector3(0.5f, 0.14f, 0.5f), Quaternion.identity, 0.19f, 6, 3);
                 side[kind] = new List<KeyValuePair<Material, Mesh>>();
                 foreach (var kv in by) side[kind].Add(new KeyValuePair<Material, Mesh>(kv.Key, kv.Value.Done("market bay")));
             }

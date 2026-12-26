@@ -77,7 +77,7 @@ namespace StarGyre
                 b.Frame.Box(Ring(a, 24.5f, -12f), new Vector3(5f, 3.4f, 2.6f), q);
                 b.Dark.Box(Ring(a, 21.6f, -12.2f), new Vector3(1.4f, 1.9f, 2.4f), q);
                 b.Steel.Tube(new[] { Ring(a, 28f, -12.6f), Ring(a, 35f, -12.6f) }, new[] { 0.8f, 0.8f }, 8);
-                b.Rime.Lump(Ring(a + 0.12f, 20.4f, -11.2f), new Vector3(1.8f, 0.8f, 0.7f), q * Quaternion.Euler(0f, 0f, 90f), 0.25f, 8, 4);
+                b.Rime.Lump(Ring(a + 0.12f, 20.4f, -11.2f), new Vector3(1.8f, 0.8f, 0.7f), q * Quaternion.Euler(0f, 0f, 90f), 0.19f, 8, 4);
                 if (i % 2 == 0) b.Lamp.Box(Ring(a + 0.22f, 21.4f, -11.6f), new Vector3(0.5f, 1.8f, 0.4f), q);
             }
             for (int i = 0; i < 9; i++)
@@ -284,7 +284,7 @@ namespace StarGyre
             float s = i % 2 * 2f - 1f;
             var b = new Bay();
             Cell(b, Vector3.zero, i * 7 + 2);
-            for (int k = 0; k < 6; k++) { float a = k * 1.05f; b.Rime.Lump(new Vector3(Mathf.Cos(a) * 1.7f, 2.2f + 0.5f * Hash(i, k + 71), Mathf.Sin(a) * 1.7f), new Vector3(1f, 0.6f, 1f), Quaternion.identity, 0.25f, 7, 4); }
+            for (int k = 0; k < 6; k++) { float a = k * 1.05f; b.Rime.Lump(new Vector3(Mathf.Cos(a) * 1.7f, 2.2f + 0.5f * Hash(i, k + 71), Mathf.Sin(a) * 1.7f), new Vector3(1f, 0.6f, 1f), Quaternion.identity, 0.19f, 7, 4); }
             Transform t = Node("Cell Adrift", Vector3.zero), cell = Dressed("Cell Adrift", b.Done("cell-adrift"), i % Bays);
             cell.SetParent(t, false);
             cell.localRotation = Quaternion.Euler(0f, 360f * Hash(i, 78), 0f) * Quaternion.Euler(48f + 34f * Hash(i, 79), 0f, 0f);
@@ -463,7 +463,7 @@ namespace StarGyre
                     Vector3 side = Ring(a + Mathf.PI * 0.5f, s * 1f, 0f), knuckle = wrist + side * 1.3f - Ring(a, 0.3f, 0f);
                     b.Steel.Beam(wrist, knuckle, 0.44f).Beam(knuckle, wrist + side * 1.7f - Ring(a, 1.5f, 0f), 0.34f);
                 }
-                b.Rime.Lump(wrist, new Vector3(0.6f, 0.45f, 0.6f), Quaternion.identity, 0.25f, 7, 4);
+                b.Rime.Lump(wrist, new Vector3(0.6f, 0.45f, 0.6f), Quaternion.identity, 0.19f, 7, 4);
             }
             return b.Done("restraint-ring");
         }

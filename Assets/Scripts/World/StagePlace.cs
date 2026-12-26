@@ -181,6 +181,12 @@ namespace StarGyre
         /// </summary>
         protected internal static Mesh Crag(int seed, int fine, int faces = 5, int bowls = 5) => MeshKit.Keep($"crag{seed}/{fine}/{faces}/{bowls}", () =>
         {
+            if (fine <= 3 && Stones.Of(Stones.Mix(seed, 3), fine <= 1 ? 2 : fine == 2 ? 1 : 0, out Stones.Rock stone))     // (RSG-T350)
+            {
+                var k = new MeshKit();
+                k.Append(stone.V, stone.T);
+                return k.Build("crag");
+            }
             var (ball, tris) = Ball(fine);
             var v = new Vector3[ball.Length];
             Vector3 Way(int k) { float y = Hash(k, seed + 31) * 2f - 1f, a = Hash(k, seed + 47) * Tunnel.TwoPi, r = Mathf.Sqrt(1f - y * y); return new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r); }

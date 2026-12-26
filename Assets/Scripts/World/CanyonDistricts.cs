@@ -158,7 +158,7 @@ namespace StarGyre
                 var s = new Sculpt();
                 var d = new Sculpt();
                 float w = 15f + 4f * Hash(i, 60);
-                s.Lump(Vector3.zero, new Vector3(w, 6.5f, 8f + 3f * Hash(i, 61)), Quaternion.Euler(0f, 30f * i, 9f - 18f * Hash(i, 62)), 0.16f, 11, 7);
+                s.Lump(Vector3.zero, new Vector3(w, 6.5f, 8f + 3f * Hash(i, 61)), Quaternion.Euler(0f, 30f * i, 9f - 18f * Hash(i, 62)), 0.2f, 11, 7);
                 s.Lump(new Vector3(w * 0.7f, 4f, 3f), new Vector3(8f, 6f, 6f), Quaternion.Euler(20f, 40f, 30f), 0.2f, 9, 6);
                 d.Lump(new Vector3(-w * 0.6f, 4.5f, -1f), new Vector3(7.5f, 4.5f, 7f), Quaternion.Euler(0f, 10f, -24f), 0.2f, 9, 6);
                 Stand(new Vector3(1.5f - 3f * Hash(i, 63), 29f + 7f * Hash(i, 64), (i + 0.3f) * Span / 5f), Quaternion.Euler(0f, i * 71f, 0f), (s.Done("Jammed Rock"), rock[2]), (d.Done("Jammed Rock Side"), rock[1]));
@@ -268,7 +268,7 @@ namespace StarGyre
             {
                 await Slices.Breath;
                 float a = i * Tunnel.TwoPi / 15f, size = 4f + 4.5f * Hash(i, 102);
-                s.Lump(Around(a, 18f + size * 1.25f, -15f - 3f * Hash(i, 103)), new Vector3(size, size * 0.8f, size), Quaternion.Euler(i * 40f, i * 70f, 0f), 0.16f, 10, 6);
+                s.Lump(Around(a, 18f + size * 1.25f, -15f - 3f * Hash(i, 103)), new Vector3(size, size * 0.8f, size), Quaternion.Euler(i * 40f, i * 70f, 0f), 0.2f, 10, 6);
             }
             await Slices.Breath;
             Mesh m = s.Done("jammed-boulders");
@@ -302,10 +302,10 @@ namespace StarGyre
 
             var ball = new Mesh[6];
             await Slices.Breath;
-            for (int i = 0; i < ball.Length; i++) { ball[i] = new Sculpt().Lump(Vector3.zero, Vector3.one, Quaternion.identity, 0.055f, 16, 10).Done("Boulder"); Modelled.Smooth(ball[i]); }
+            for (int i = 0; i < ball.Length; i++) ball[i] = StarGyre.Stones.Mesh(1.15f, 2, 0.2f, i + 5);
             var ice = new Mesh[3];
             await Slices.Breath;
-            for (int i = 0; i < ice.Length; i++) { ice[i] = new Sculpt().Lump(Vector3.zero, Vector3.one, Quaternion.identity, 0.24f, 9, 6).Done("Old Ice"); }
+            for (int i = 0; i < ice.Length; i++) ice[i] = StarGyre.Stones.Mesh(1.1f, 1, 0.24f, i + 40);
             // Heaped up each side of the lane, over it and under it, each touching the next.
             const int along = 11;
             await Slices.Breath;
@@ -345,7 +345,7 @@ namespace StarGyre
                 for (int i = 0; i < count; i++)
                 {
                     Vector4 p = place(i);
-                    s.Lump(new Vector3(p.x, p.y, p.z), new Vector3(p.w * 1.1f, p.w * 0.9f, p.w * 0.7f), Quaternion.Euler(0f, 0f, 50f * Hash(i, seed)), 0.05f, 18, 12);
+                    s.Lump(new Vector3(p.x, p.y, p.z), new Vector3(p.w * 1.1f, p.w * 0.9f, p.w * 0.7f), Quaternion.Euler(0f, 0f, 50f * Hash(i, seed)), 0.2f, 18, 12);
                 }
                 return s.Done("heap");
             }
@@ -489,7 +489,7 @@ namespace StarGyre
             Material[] tone = Tones(6, (t, u) => Color.Lerp(t.Background, Color.Lerp(new Color(0.75f, 0.6f, 0.52f), t.Rock, 0.4f), 0.06f + 0.6f * u));
             Material[] dark = Tones(2, (t, u) => Color.Lerp(t.Background, Color.Lerp(t.Fog, t.Rock, 0.35f), 0.25f + 0.35f * u));
             var s = new Sculpt();
-            s.Lump(Vector3.zero, new Vector3(27f, 23f, 20f), Quaternion.Euler(10f, 0f, 16f), 0.055f, 26, 16);
+            s.Lump(Vector3.zero, new Vector3(27f, 23f, 20f), Quaternion.Euler(10f, 0f, 16f), 0.2f, 26, 16);
             for (int i = 0; i < 12; i++) s.Lump(Around(i * 0.52f, 24f + 6f * Hash(i, 240), -12f) + new Vector3(-6f, 0f, 0f), Vector3.one * (0.8f + 1.8f * Hash(i, 241)), Quaternion.Euler(i * 50f, i * 30f, 0f), 0.22f, 7, 5);
             Mesh half = s.Done("far-half");
             // The side that broke is one flat ragged face.

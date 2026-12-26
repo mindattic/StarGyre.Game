@@ -314,7 +314,7 @@ namespace StarGyre
             for (int k = -1; k <= 1; k += 2) arm.Beam(new Vector3(k * 2.5f, -3f, 0f), new Vector3(k * 1.6f, -0.6f, 0f), 0.3f).Beam(new Vector3(k * 1.6f, -0.6f, 0f), new Vector3(0f, 0.2f, 0f), 0.3f).Rod(new Vector3(-0.3f, 0.7f, k * 1.1f), new Vector3(0.3f, 0.7f, k * 1.1f), 0.6f, 9);
             arm.Box(new Vector3(0f, 0.4f, 0f), new Vector3(0.5f, 0.5f, 3.4f));
             await Slices.Breath;
-            for (int k = 0; k < 7; k++) load.Lump(new Vector3((Hash(k, 40) - 0.5f) * 2.6f, -2.6f + 0.6f * Hash(k, 41), (Hash(k, 42) - 0.5f) * 2.6f), Vector3.one * 0.9f, Quaternion.Euler(k * 50f, k * 20f, 0f), 0.2f, 7, 4);
+            for (int k = 0; k < 7; k++) load.Lump(new Vector3((Hash(k, 40) - 0.5f) * 2.6f, -2.6f + 0.6f * Hash(k, 41), (Hash(k, 42) - 0.5f) * 2.6f), Vector3.one * 0.9f, Quaternion.Euler(k * 50f, k * 20f, 0f), 0.19f, 7, 4);
             await Slices.Breath;
             Mesh pm = pail.Done("bucket"), am = arm.Done("bucket-arm"), lm = load.Done("bucket-ore");
             // Only on lines with room below them.

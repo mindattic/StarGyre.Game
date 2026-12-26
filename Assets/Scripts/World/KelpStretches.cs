@@ -324,7 +324,7 @@ namespace StarGyre
                     if (Mathf.Abs(x) < 15f) big = Mathf.Min(big, 2f);
                     Vector3 p = new Vector3(x, Ground(x, 0f) + big * 0.45f, z);
                     (k % 2 == 0 ? a : b).Lump(p, new Vector3(big * 1.15f, big * 0.85f, big), Quaternion.Euler(24f * Hash(i, k + 848), 360f * Hash(i, k + 854), 20f * (Hash(i, k + 860) - 0.5f)), 0.12f, 12, 8);
-                    for (int q = 0; q < 4; q++) { float w = big * (0.2f + 0.2f * Hash(q, i + k)); Vector3 d = new Vector3(Hash(q, i + 866) - 0.5f, 0.8f, Hash(q, i + 867) - 0.9f).normalized; crust.Lump(p + Vector3.Scale(d, new Vector3(big * 1.1f, big * 0.83f, big * 0.96f)), new Vector3(w, w * 0.34f, w), Quaternion.FromToRotation(Vector3.up, d), 0.2f, 8, 4); }
+                    for (int q = 0; q < 4; q++) { float w = big * (0.2f + 0.2f * Hash(q, i + k)); Vector3 d = new Vector3(Hash(q, i + 866) - 0.5f, 0.8f, Hash(q, i + 867) - 0.9f).normalized; crust.Lump(p + Vector3.Scale(d, new Vector3(big * 1.1f, big * 0.83f, big * 0.96f)), new Vector3(w, w * 0.34f, w), Quaternion.FromToRotation(Vector3.up, d), 0.19f, 8, 4); }
                     top.Add(p + Vector3.up * big * 0.95f);
                 }
                 Mesh[] m = Cast("boulders", true, a, b, crust);

@@ -31,9 +31,18 @@ namespace StarGyre
             Tri(a, c, d, outward);
         }
 
+        /// <summary>A shape made elsewhere, its corners shared as they are.</summary>
+        public void Append(Vector3[] v, int[] t)
+        {
+            int at = verts.Count;
+            verts.AddRange(v);
+            foreach (int i in t) tris.Add(at + i);
+        }
+
         public Mesh Build(string name)
         {
             var m = new Mesh { name = name };
+            if (verts.Count > 65535) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             m.SetVertices(verts);
             m.SetTriangles(tris, 0);
             m.RecalculateNormals();

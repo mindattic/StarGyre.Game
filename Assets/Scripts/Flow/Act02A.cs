@@ -1422,7 +1422,7 @@ namespace StarGyre
             float up = Mathf.Atan2(-t.At.y, -t.At.x) * Mathf.Rad2Deg - 90f;     // its deck looks at the course
             t.T.localRotation = Quaternion.Euler(0f, 0f, up);
             t.T.localScale = Vector3.one * (0.85f + 0.2f * (i % 3));
-            MeshKit.Child(t.T, "Rock", MeshKit.Ico(5.4f, 2, 0.2f, i % 5), Skins.Of(Surface.Rock, new Color(0.26f, 0.2f, 0.32f), 6f, 0.1f), new Vector3(0f, -5.6f, 0f), new Vector3(0f, i * 47f, 0f)).transform.localScale = new Vector3(1.25f, 0.9f, 1.2f);
+            MeshKit.Child(t.T, "Rock", Stones.Mesh(5.4f, 2, 0.2f, i % 5), Skins.Of(Surface.Rock, new Color(0.26f, 0.2f, 0.32f), 6f, 0.1f), new Vector3(0f, -5.6f, 0f), new Vector3(0f, i * 47f, 0f)).transform.localScale = new Vector3(1.25f, 0.9f, 1.2f);
             Act01A.Weld(t.T, "flak-tower", Skins.Of(Surface.Plate, new Color(0.3f, 0.26f, 0.36f), 3f, 0.1f, new Color(1f, 0.5f, 0.7f)), s =>
             {
                 s.Tube(new[] { new Vector3(0f, -2.4f, 0f), new Vector3(0f, -0.4f, 0f), new Vector3(0f, 1.2f, 0f) }, new[] { 4.2f, 3.4f, 2.4f }, 8);
@@ -1596,7 +1596,7 @@ namespace StarGyre
             for (int i = 0; i < 5; i++)
             {
                 Color rock = new Color(0.16f, 0.12f, 0.2f);
-                MeshRenderer r = MeshKit.Child(transform, "Rock", MeshKit.Ico(24f, 2, 0.2f, i), Skins.Of(Surface.Rock, rock, 14f, 0.15f), new Vector3((i - 2) * 33f, -66f - 6f * (2 - Mathf.Abs(i - 2)), 6f), new Vector3(0f, 0f, i * 40f)).GetComponent<MeshRenderer>();
+                MeshRenderer r = MeshKit.Child(transform, "Rock", Stones.Mesh(24f, 2, 0.2f, i), Skins.Of(Surface.Rock, rock, 14f, 0.15f), new Vector3((i - 2) * 33f, -66f - 6f * (2 - Mathf.Abs(i - 2)), 6f), new Vector3(0f, 0f, i * 40f)).GetComponent<MeshRenderer>();
                 r.transform.localScale = new Vector3(1.15f, 1f + 0.2f * (i % 2), 0.7f);
                 hull.Add((r, rock, rock * 0.15f));
             }

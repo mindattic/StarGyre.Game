@@ -305,7 +305,7 @@ namespace StarGyre
                 if (Hash(i, 2250) > 0.18f) lines.Beam(Around(a, 18.2f, -5.3f), Around(b, 18.2f, -5.3f), 0.18f);
                 if (i % 3 == 0 && Hash(i, 2251) > 0.2f) lines.Beam(Around(a, 31.4f, -5.25f), Around(a, 37f, -5.25f), 0.22f);
                 // Moss on every upward face of it.
-                if (Mathf.Sin(a) > 0.2f && i % 2 == 0) green.Lump(Around(a, 41f, -2f + 4f * Hash(i, 2252)), new Vector3(2.4f, 1f, 4f + 2f * Hash(i, 2253)), Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg - 90f), 0.25f, 9, 6);
+                if (Mathf.Sin(a) > 0.2f && i % 2 == 0) green.Lump(Around(a, 41f, -2f + 4f * Hash(i, 2252)), new Vector3(2.4f, 1f, 4f + 2f * Hash(i, 2253)), Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg - 90f), 0.19f, 9, 6);
             }
             await Slices.Breath;
             for (int i = 0; i < 9; i++) { float a = i * Tunnel.TwoPi / 9f + 0.2f; Spiral(lines, Around(a, 24.6f, -5.3f), Vector3.back, Around(a, 1f, 0f), 3.4f, 3f, 0.22f); }
@@ -341,7 +341,7 @@ namespace StarGyre
                         var foot = new Vector3(13f, 3f * (k - 0.5f), 7f * (k - 0.8f));
                         float wide = 5f + 2f * Hash(k, salt + 3), tall = 13f + 5f * Hash(k, salt + 4), deep = 2.6f + Hash(k, salt + 5);
                         Dressed(of(hewn[(k + kind) % 2]), foot, q, wide, tall, deep, salt + k);
-                        for (int i = 0; i < 6; i++) of(moss).Lump(foot + q * new Vector3(wide * 0.34f * (Hash(i, salt + 6) * 2f - 1f), tall * (0.12f + 0.15f * i), deep * 0.46f), new Vector3(1.5f + Hash(i, salt + 7), 1.9f + Hash(i, salt + 1), 0.45f), q, 0.28f, 9, 6);
+                        for (int i = 0; i < 6; i++) of(moss).Lump(foot + q * new Vector3(wide * 0.34f * (Hash(i, salt + 6) * 2f - 1f), tall * (0.12f + 0.15f * i), deep * 0.46f), new Vector3(1.5f + Hash(i, salt + 7), 1.9f + Hash(i, salt + 1), 0.45f), q, 0.19f, 9, 6);
                     }
                     for (int i = 0; i < 6; i++) of(i % 3 == 2 ? moss : earth).Lump(new Vector3(15f + 2f * Hash(i, salt + 2), 7f * (Hash(i, salt + 3) - 0.5f), 4f * (i - 2.5f)), new Vector3(5f, 6f, 4.6f), Quaternion.Euler(0f, 0f, 60f * Hash(i, salt)), 0.2f, 10, 7);
                     // Roots through the soil, let go at the ends.

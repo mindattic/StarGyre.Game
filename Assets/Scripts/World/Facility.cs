@@ -268,7 +268,7 @@ namespace StarGyre
             p.Radius = Random.Range(17f, 19f);
             p.Phase = Random.value;              // where in its puff it is
             p.Tilt = Random.Range(0.6f, 1.2f);   // how fast it puffs
-            p.T.GetComponent<MeshFilter>().sharedMesh = MeshKit.Ico(1f, 0, 0.25f, Random.Range(0, 6));
+            p.T.GetComponent<MeshFilter>().sharedMesh = Stones.Mesh(1f, 0, 0.25f, Random.Range(0, 6));
             p.R.sharedMaterial = Look.Glow(Color.white, 1f);
             p.T.localRotation = Random.rotation;
         }

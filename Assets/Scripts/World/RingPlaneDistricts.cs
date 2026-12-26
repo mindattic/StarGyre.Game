@@ -383,7 +383,7 @@ namespace StarGyre
             {
                 float side = i % 2 * 2f - 1f, u = Hash(i, 780), size = 0.3f + 1.5f * Mathf.Pow(Hash(i, 782), 3f) * (1.2f - u);
                 Vector3 p = Vector3.Lerp(new Vector3(side * 36f, 37f, 0f), new Vector3(-13f + side * 21f, 52f, 0f), u) + new Vector3(3f * (Hash(i, 783) - 0.5f), 4f * u * (1f - u) + 3f * (Hash(i, 784) - 0.5f), 34f * (Hash(i, 781) - 0.5f) * (1.1f - u));
-                drag.Lump(p, new Vector3(size * 1.5f, size, size), Quaternion.Euler(0f, 40f * i, i * 31f), 0.2f, 7, 5);
+                drag.Lump(p, new Vector3(size * 1.5f, size, size), Quaternion.Euler(0f, 40f * i, i * 31f), 0.19f, 7, 5);
             }
             Part(n, "Drawn Ice", drag.Done("drawn-ice"), ice, Vector3.zero, Vector3.zero, Vector3.one);
             Portal(n, -62f);

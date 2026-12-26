@@ -423,7 +423,7 @@ namespace StarGyre
             }
             r.ember = MeshKit.Child(go.transform, "Ember", Look.HaloCard, Look.Halo(look.Edge, 0.5f), new Vector3(0f, 0f, 1.5f), Vector3.zero, 9f).GetComponent<MeshRenderer>();
             for (int i = 0; i < 4; i++)
-                MeshKit.Child(go.transform, "Chip", MeshKit.Ico(0.5f, 0, 0.3f, i), Skins.Of(Surface.Rock, stone, 2f, 0.1f), new Vector3(Mathf.Cos(i * 1.7f) * 2.8f, Mathf.Sin(i * 1.7f) * 2.8f, 2f + i), new Vector3(i * 40f, i * 70f, 0f), 0.6f + 0.2f * i);
+                MeshKit.Child(go.transform, "Chip", Stones.Mesh(0.5f, 0, 0.3f, i), Skins.Of(Surface.Rock, stone, 2f, 0.1f), new Vector3(Mathf.Cos(i * 1.7f) * 2.8f, Mathf.Sin(i * 1.7f) * 2.8f, 2f + i), new Vector3(i * 40f, i * 70f, 0f), 0.6f + 0.2f * i);
             r.Place();
             return r;
         }

@@ -150,7 +150,7 @@ namespace StarGyre
             {
                 float size = Random.Range(1.6f, 3.4f) * (i % 5 == 0 ? 2f : 1f), y = (i % 2 == 0 ? 1f : -1f) * Random.Range(25f, 38f), x = Random.Range(-62f, 62f);
                 Vector3 full = new Vector3(size, size * 0.7f, size * 1.25f);
-                Transform t = Part(transform, "Berg", MeshKit.Ico(1f, 1, 0.34f, i % 6), ice[i % Shades], Vector3.zero, Random.insideUnitSphere * 180f, full);
+                Transform t = Part(transform, "Berg", Stones.Mesh(1f, 1, 0.34f, i % 6), ice[i % Shades], Vector3.zero, Random.insideUnitSphere * 180f, full);
                 Grow(t, Stream(t, new Vector3(x, y, Back + (i + 0.5f) * Span / 26f), Random.insideUnitSphere * 22f), full, Random.Range(0f, 15f));
             }
         }
