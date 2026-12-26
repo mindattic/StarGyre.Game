@@ -14,10 +14,13 @@ namespace StarGyre
     {
         const int Emitters = 4;                 // the feet of its two front pairs
         const float Reared = 80f, Leaning = 57f;
-        static readonly Vector3 Stood = new Vector3(0f, 0.9f, -1.1f), Sat = new Vector3(0f, -0.3f, -0.9f), Under = new Vector3(0f, -7.1f, 1.6f);
-        // Where the feet go, right side: raised, and down on the wreck. The hind pairs only stand.
-        static readonly Vector3[] Raised = { new Vector3(3.9f, 5.1f, -1.6f), new Vector3(6f, 1.1f, -1.9f), new Vector3(4.9f, -4.15f, 0.2f), new Vector3(2.7f, -4.1f, 2.6f) };
-        static readonly Vector3[] Down = { new Vector3(3f, -4.15f, -0.9f), new Vector3(5.2f, -4.1f, -0.3f), new Vector3(5.6f, -4.2f, 1.4f), new Vector3(3f, -4.1f, 3f) };
+        static readonly Vector3 Stood = new Vector3(0f, 0.55f, -0.7f), Sat = new Vector3(0f, -0.9f, -0.5f);
+        // How the wreck lies under it, across the lane, and where: so that its middle, which is not the hulk's own, is below the walker.
+        static readonly Quaternion Lying = Quaternion.Euler(8f, 96f, -5f);
+        static readonly Vector3 Under = new Vector3(0f, -7.1f, 1.7f) - Lying * new Vector3(0f, 0f, 0.4f * DeadHull.Long);
+        // Where the feet go, right side: raised, and down on the wreck; how high they are there is the wreck's own business (Planted). The hind pairs only stand.
+        static readonly Vector3[] Raised = { new Vector3(3.9f, 5.1f, -1.6f), new Vector3(6f, 1.1f, -1.9f), new Vector3(4.6f, 0f, 1.4f), new Vector3(2.5f, 0f, 2.9f) };
+        static readonly Vector3[] Down = { new Vector3(2.6f, 0f, -0.1f), new Vector3(4.5f, 0f, 0.4f), new Vector3(4.6f, 0f, 1.9f), new Vector3(2.5f, 0f, 3.1f) };
 
         readonly Part[] soles = new Part[Emitters];
         readonly float[] stepped = new float[Legs];         // how far each foot has gone from the hulk to its new place
@@ -284,11 +287,11 @@ namespace StarGyre
             {
                 CoreOpen = dry && !Turning && hood.Angle > 55f;
                 hood.Aim = dry ? 104f : 0f;
-                hulk.SetLocalPositionAndRotation(Vector3.Lerp(hulkFrom, Under, dropped) + new Vector3(0f, 0.025f * sag.Speed * dropped, 0f), Quaternion.Slerp(hulkTurn, Quaternion.Euler(24f, 96f, -5f), dropped));
+                hulk.SetLocalPositionAndRotation(Vector3.Lerp(hulkFrom, Under, dropped) + new Vector3(0f, 0.025f * sag.Speed * dropped, 0f), Quaternion.Slerp(hulkTurn, Lying, dropped));
             }
             Vector3 stand = Vector3.Lerp(Stood, Sat, sag.At) + new Vector3(0.12f * Mathf.Sin(FightTime * 0.7f), 0.1f * breath + shake, 0.18f * recoil.At);
             walker.localPosition = Vector3.Lerp(walkerFrom, stand, centred);
-            walker.localRotation = Quaternion.Slerp(walkerTurn, Quaternion.identity, centred);
+            walker.localRotation = Quaternion.Slerp(walkerTurn, Quaternion.Euler(0f, 0f, -5f), centred);       // it stands as the wreck slopes
             float lean = Mathf.Clamp(Tunnel.Delta(-Mathf.PI * 0.5f, G.Player.Angle), -1.5f, 1.5f);
             body.localRotation = Quaternion.Euler(pitch.At + 1.2f * breath + 3f * recoil.At, 0f, 0f) * Quaternion.Euler(0f, 0f, 4f * lean * reared);
             hub.localPosition = Vector3.Lerp(hubFrom, new Vector3(0f, -1.3f, 0.1f), driven);
@@ -309,6 +312,24 @@ namespace StarGyre
             if (smoke < 0f && !dying) { smoke = Halved ? 0.11f : 0.24f; Vfx.I.Burn(wounds.position, Halved ? 1.8f : 1.1f, Random.value); }
         }
 
+        /// <summary>The wreck's plating straight under or over a place, and which way it faces there (RSG-T347). What is off the side of it is brought in
+        /// to where a foot can hold.</summary>
+        Vector3 Planted(Vector3 p, out Vector3 normal)
+        {
+            Vector3 mid = hulk.localPosition, along = hulk.localRotation * Vector3.forward, side = Vector3.Cross(Vector3.up, along).normalized;
+            float off = Vector3.Dot(p - mid, side), most = Girth * 0.72f;
+            p -= side * (off - Mathf.Clamp(off, -most, most));
+            Quaternion into = Quaternion.Inverse(hulk.localRotation);
+            float Out(float y) { Vector3 q = into * (new Vector3(p.x, y, p.z) - mid); return ((Vector2)q).magnitude - DeadHull.Skin(Mathf.Atan2(q.y, q.x), Girth); }
+            var level = new Vector2(along.x, along.z);
+            float lo = mid.y + along.y * Vector2.Dot(new Vector2(p.x - mid.x, p.z - mid.z), level) / Mathf.Max(0.01f, level.sqrMagnitude), hi = lo + Girth * 1.6f;
+            for (int k = 0; k < 14; k++) { float y = (lo + hi) * 0.5f; if (Out(y) > 0f) hi = y; else lo = y; }
+            p.y = hi;
+            Vector3 r = into * (p - mid);
+            normal = hulk.localRotation * new Vector3(r.x, r.y, 0f).normalized;
+            return p + normal * 0.14f;
+        }
+
         void Foot(int i, float dt)
         {
             Leg l = legs[i];
@@ -322,12 +343,15 @@ namespace StarGyre
                 up += new Vector3(-up.y, up.x * l.Side, 0f).normalized * (0.75f * work * Mathf.Sin(FightTime * 2.1f + i * 1.7f)) + Vector3.forward * (0.3f * Mathf.Sin(FightTime * 0.9f + i));
                 if (!soles[i].Alive) { l.Knock = Mathf.Max(0.55f, l.Knock - dt * 0.8f); up = Vector3.Lerp(up, new Vector3(4.6f, 0.6f - 2.4f * pair, 1.2f), l.Knock) + new Vector3(0f, 0.18f * Mathf.Sin(FightTime * 5f + i), 0f); }
             }
-            Vector3 to = front ? Vector3.Lerp(up, down, Mathf.Clamp01(sag.At * 1.1f)) : Vector3.Lerp(up, down, 0.2f * sag.At);
-            to.x *= l.Side;
+            up.x *= l.Side;
+            down.x *= l.Side;
+            float put = front ? Mathf.Clamp01(sag.At * 1.1f) : 1f;
+            down = Planted(front ? down : Vector3.Lerp(up, down, 0.2f * sag.At), out Vector3 stands);
+            Vector3 to = Vector3.Lerp(up, down, put);
             if (front && !squats) to += (Vector3)(Vector2)(walker.localPosition - Stood) * 0.7f;
             float u = Tunnel.EaseInOut(stepped[i]);
             Vector3 at = Vector3.Lerp(footFrom[i], to, u) + new Vector3(l.Side * 1.1f, 0.4f, -0.8f) * Mathf.Sin(u * Mathf.PI);
-            Vector3 outward = Vector3.Slerp(((Vector3)(Vector2)footFrom[i]).normalized, front ? Vector3.Slerp(Vector3.forward, Vector3.up, sag.At) : Vector3.up, u);
+            Vector3 outward = Vector3.Slerp(((Vector3)(Vector2)footFrom[i]).normalized, front ? Vector3.Slerp(Vector3.forward, stands, put) : stands, u);
             Set(l, transform.InverseTransformPoint(l.Hip.position) / Big, at / Big, new Vector3(l.Side, front ? 0.7f : 0.25f, -0.9f));
             l.Pad.SetLocalPositionAndRotation(at / Big, Quaternion.LookRotation(outward, Vector3.right * l.Side + Vector3.up * 0.1f));
         }
@@ -342,7 +366,7 @@ namespace StarGyre
             AudioHub.I.Play(Sfx.Warning, 0.8f, 0.4f);
             Transform net = SiegeYard.Node(NewNode("Last net"), "Net", new Vector3(0f, 0f, -3.2f));
             var sides = new Transform[8];
-            for (int k = 0; k < sides.Length; k++) sides[k] = SiegeYard.Put(net, "Line", MeshKit.Box(Vector3.one), Look.Glow(Color.Lerp(Red, Color.white, 0.3f), 2.6f));
+            for (int k = 0; k < sides.Length; k++) sides[k] = Blaze.Beam(net, "Line", Red);
             float from = 7.5f;
             yield return Over(1.5f, u =>
             {
@@ -352,9 +376,9 @@ namespace StarGyre
                 for (int k = 0; k < sides.Length; k++)
                 {
                     float grown = Tunnel.EaseOut(u * 4f - k * 0.18f), half = at * (k < 4 ? 1f : 0.45f);
-                    sides[k].localRotation = Forge.Turn(k * 90f);
-                    sides[k].localPosition = Forge.Turn(k * 90f) * new Vector3(half, -from * 1.2f * (1f - grown), 0f);
-                    sides[k].localScale = new Vector3(0.12f, Mathf.Max(0.001f, from * 2.4f * grown), 0.12f);
+                    sides[k].localRotation = Forge.Turn(k * 90f) * Quaternion.LookRotation(Vector3.up, Vector3.back);
+                    sides[k].localPosition = Forge.Turn(k * 90f) * new Vector3(half, -from * 1.2f, 0f);
+                    sides[k].localScale = new Vector3(0.14f, 0.14f, Mathf.Max(0.001f, from * 2.4f * grown));
                 }
             });
             Juice.I.Flash(Red, 0.3f);
@@ -426,7 +450,7 @@ namespace StarGyre
             void Add(int from, float n, float off)
             {
                 by.Add(from); normal.Add(n); offset.Add(off);
-                bars.Add(SiegeYard.Put(frame, "Line", MeshKit.Box(Vector3.one), Look.Glow(Color.Lerp(Red, Color.white, 0.3f), 2.6f)));
+                bars.Add(Blaze.Beam(frame, "Line", Red));
                 glows.Add(Signals.Light(frame, "Glow", Signals.Bead));
                 beams.Add(Signals.Light(transform, "Beam", Signals.Ribbon));
             }
@@ -473,9 +497,9 @@ namespace StarGyre
                     // Each side is started a little after the last, from one corner to the other.
                     float u = Tunnel.EaseInOut((age - 0.1f * i) / (DrawTime - 0.1f * bars.Count)), a = normal[i], length = Reach * 2f * u;
                     Vector3 n = Forge.Polar(a, 1f), along = Forge.Polar(a + Mathf.PI * 0.5f, 1f), mid = n * offset[i] + along * (length * 0.5f - Reach);
-                    bars[i].localPosition = mid;
-                    bars[i].localRotation = Forge.Turn(a * Mathf.Rad2Deg);
-                    bars[i].localScale = new Vector3(0.16f * bright, Mathf.Max(0.001f, length), 0.3f);
+                    bars[i].localPosition = mid - along * (length * 0.5f);
+                    bars[i].localRotation = Quaternion.LookRotation(along, Vector3.back);
+                    bars[i].localScale = new Vector3(0.17f * bright, 0.17f * bright, Mathf.Max(0.001f, length));
                     glows[i].transform.localPosition = mid;
                     glows[i].transform.localRotation = Quaternion.LookRotation(along, Vector3.back);
                     glows[i].transform.localScale = new Vector3(1.7f, 1f, Mathf.Max(0.001f, length));
@@ -513,7 +537,8 @@ namespace StarGyre
             bool off;
             System.Func<int, Vector3> emitter;
             System.Func<bool> on;
-            readonly MeshRenderer[] core = new MeshRenderer[Emitters], glow = new MeshRenderer[Emitters], lead = new MeshRenderer[Emitters], mark = new MeshRenderer[Emitters];
+            readonly Transform[] core = new Transform[Emitters];
+            readonly MeshRenderer[] glow = new MeshRenderer[Emitters], lead = new MeshRenderer[Emitters], mark = new MeshRenderer[Emitters];
 
             internal static GridRails Create(Transform parent, System.Func<int, Vector3> emitter, float first, float rate, float warn, float hold, System.Func<bool> on)
             {
@@ -523,7 +548,7 @@ namespace StarGyre
                 {
                     r.glow[i] = Signals.Light(r.transform, "Glow", Signals.Ribbon);
                     r.lead[i] = Signals.Light(r.transform, "Lead", Signals.Ribbon);
-                    r.core[i] = SiegeYard.Put(r.transform, "Line", MeshKit.Box(Vector3.one), Look.Glow(Color.Lerp(Red, Color.white, 0.3f), 2.6f)).GetComponent<MeshRenderer>();
+                    r.core[i] = Blaze.Beam(r.transform, "Line", Red);
                     r.mark[i] = Mark(r.transform, first + i * Mathf.PI * 0.5f, 0.09f);
                 }
                 r.Draw(0f);
@@ -559,10 +584,9 @@ namespace StarGyre
                     float a = AngleAt(i, Age);
                     // From the foot to the lane, then straight along it past you.
                     Vector3 far = Tunnel.Ring(a) + Vector3.forward * Deep, foot = emitter(i), d = far - foot;
-                    core[i].enabled = thick > 0.02f;
-                    core[i].transform.localPosition = Tunnel.Ring(a) + Vector3.forward * ((Back + Deep) * 0.5f);
-                    core[i].transform.localRotation = Forge.Turn(a * Mathf.Rad2Deg);
-                    core[i].transform.localScale = new Vector3(0.14f * thick, 0.14f * thick, Deep - Back);
+                    core[i].localPosition = far;
+                    core[i].localRotation = Quaternion.LookRotation(Vector3.back);
+                    core[i].localScale = new Vector3(0.17f * thick, 0.17f * thick, thick > 0.02f ? Deep - Back : 0f);
                     glow[i].transform.localPosition = far;
                     glow[i].transform.localRotation = Quaternion.LookRotation(Vector3.back, Forge.Polar(a + Mathf.PI * 0.5f, 1f));
                     glow[i].transform.localScale = new Vector3(1.6f, 1f, Deep - Back);
