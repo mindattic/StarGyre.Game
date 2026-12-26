@@ -883,7 +883,6 @@ namespace StarGyre
         public static readonly Color Bright = new Color(0.4f, 0.85f, 1f), Pilot = new Color(1f, 0.9f, 0.62f);
         // The outlines of the fighter's plates: x, y and height above the middle, leading edge out and trailing edge back.
         static readonly Vector3[] Wing = { new Vector3(0.22f, 0.42f, 0f), new Vector3(0.62f, 0.3f, 0f), new Vector3(1.02f, 0.5f, 0.02f), new Vector3(1.34f, 0.78f, 0.05f), new Vector3(1.34f, 0.34f, 0.05f), new Vector3(1.02f, -0.06f, 0.02f), new Vector3(0.62f, -0.52f, 0f), new Vector3(0.22f, -0.78f, 0f) };
-        static readonly Vector3[] Canard = { new Vector3(0.12f, 1.12f, 0f), new Vector3(0.3f, 1.02f, 0.02f), new Vector3(0.52f, 0.8f, 0.05f), new Vector3(0.52f, 0.66f, 0.05f), new Vector3(0.3f, 0.76f, 0.02f), new Vector3(0.12f, 0.8f, 0f) };
         static readonly Vector3[] Fin = { new Vector3(0.36f, -0.42f, 0.13f), new Vector3(0.5f, -0.7f, 0.39f), new Vector3(0.62f, -1f, 0.62f), new Vector3(0.62f, -1.28f, 0.62f), new Vector3(0.36f, -1.05f, 0.13f) };
         static readonly Vector3[] Back = { new Vector3(0f, 1.95f, 0.02f), new Vector3(0f, 0.95f, 0.15f), new Vector3(0f, 0.42f, 0.35f), new Vector3(0f, -0.3f, 0.29f), new Vector3(0f, -1f, 0.22f) };
         static readonly Vector3[] Side = { new Vector3(0.02f, 1.95f, 0f), new Vector3(0.09f, 1.45f, 0f), new Vector3(0.16f, 0.95f, 0f), new Vector3(0.22f, 0.42f, 0f) };
@@ -893,7 +892,7 @@ namespace StarGyre
         {
             var s = new Sculpt();
             void Run(Vector3[] p, float side, float w) { for (int i = 0; i + 1 < p.Length; i++) s.Beam(new Vector3(p[i].x * side, p[i].y, -p[i].z - 0.015f), new Vector3(p[i + 1].x * side, p[i + 1].y, -p[i + 1].z - 0.015f), w); }
-            for (int k = -1; k <= 1; k += 2) { Run(Wing, k, wide); Run(Canard, k, wide * 0.8f); Run(Fin, k, wide * 0.8f); Run(Side, k, wide * 0.8f); }
+            for (int k = -1; k <= 1; k += 2) { Run(Wing, k, wide); Run(Fin, k, wide * 0.8f); Run(Side, k, wide * 0.8f); }
             Run(Back, 1f, wide * 0.7f);
             return Forms.Put(on, "Edges", s, Look.Glow(Bright, glow));
         }

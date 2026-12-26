@@ -3,7 +3,7 @@ using UnityEngine;
 namespace StarGyre
 {
     /// <summary>
-    /// The player's fighter (RSG-T178): a long needle nose, canards, forward-swept wings, two engines side by side with
+    /// The player's fighter (RSG-T178): a long needle nose, forward-swept wings, two engines side by side with
     /// canted fins over them, and a cannon on each shoulder whose barrel slams back as it fires. Built nose +Y, top toward
     /// -Z, right +X. Every part is a skin stretched over a few cross-sections, so all of it is in the tables below.
     /// </summary>
@@ -16,7 +16,6 @@ namespace StarGyre
         static readonly float[,] Nacelle = { { .38f, .1f, .09f, .1f, 0f }, { .2f, .14f, .14f, .14f, 0f }, { -.4f, .17f, .18f, .16f, .01f }, { -.95f, .16f, .16f, .15f, .01f }, { -1.2f, .13f, .125f, .12f, .01f } };
         static readonly float[,] Housing = { { .62f, .045f, .05f, .05f, .05f }, { .42f, .075f, .085f, .08f, .05f }, { -.05f, .085f, .095f, .08f, .05f }, { -.45f, .05f, .05f, .05f, .05f }, { -.62f, .015f, .02f, .02f, .04f } };
         static readonly float[,] Wing = { { .22f, .42f, -.78f, 0f, .11f }, { .62f, .3f, -.52f, 0f, .075f }, { 1.02f, .5f, -.06f, .02f, .045f }, { 1.34f, .78f, .34f, .05f, .015f } };
-        static readonly float[,] Canard = { { .12f, 1.12f, .8f, 0f, .04f }, { .3f, 1.02f, .76f, .02f, .03f }, { .52f, .8f, .66f, .05f, .01f } };
         static readonly float[,] Stab = { { .36f, -.62f, -1.12f, -.02f, .05f }, { .62f, -.86f, -1.26f, -.06f, .03f }, { .84f, -1.12f, -1.38f, -.1f, .01f } };
         static readonly float[,] Fin = { { 0f, -.42f, -1.05f, 0f, .06f }, { .3f, -.7f, -1.16f, 0f, .035f }, { .56f, -1f, -1.28f, 0f, .012f } };
         const float NacelleX = 0.33f, GunX = 0.62f, GunH = 0.05f, FinX = 0.36f, FinH = 0.12f, FinCant = 28f, TipX = 1.34f;
@@ -109,7 +108,7 @@ namespace StarGyre
             Add("Hull", white, k => { Body(k, Hull, 0f); Pair(s => Plate(k, Wing, s)); });
             Add("Engines", grey, k => Pair(s => { Body(k, Nacelle, s * NacelleX); Plate(k, Stab, s); }));
             Add("Dark Parts", dark, k => { Body(k, Spine, 0f); Pair(s => { Body(k, Housing, s * GunX); Tube(k, s * NacelleX, 0.01f, -1.16f, -1.36f, 0.14f, 0.115f); }); });
-            Add("Fins", blue, k => Pair(s => { Plate(k, Canard, s); FinOn(k, s); }));
+            Add("Fins", blue, k => Pair(s => FinOn(k, s)));
             }
             // A clear top and belly, so the roll reads (RSG-T87): glass above, heat vents below, red left light, green right.
             if (hull == null) Add("Canopy", Look.Lit(new Color(0.03f, 0.2f, 0.42f), 0.55f), k => Body(k, Canopy, 0f));
@@ -187,7 +186,7 @@ namespace StarGyre
         {
             var k = new MeshKit();
             Body(k, Hull, 0f); Body(k, Canopy, 0f);
-            Pair(s => { Plate(k, Wing, s); Plate(k, Stab, s); Plate(k, Canard, s); FinOn(k, s); Body(k, Nacelle, s * NacelleX); Body(k, Housing, s * GunX); Tube(k, s * GunX, GunH, 0.4f, 1.2f, 0.035f, 0.03f); });
+            Pair(s => { Plate(k, Wing, s); Plate(k, Stab, s); FinOn(k, s); Body(k, Nacelle, s * NacelleX); Body(k, Housing, s * GunX); Tube(k, s * GunX, GunH, 0.4f, 1.2f, 0.035f, 0.03f); });
             return k.Build("ship");
         }
 
