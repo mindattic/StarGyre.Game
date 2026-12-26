@@ -67,6 +67,13 @@ namespace StarGyre
         /// <summary>Turn a laid piece about its own place, on top of how it lies.</summary>
         protected void Rest(Item it, Quaternion turn) { int i = laid.IndexOf(it); if (i >= 0) rest[i] = turn; }
 
+        internal sealed override bool Laid(Item it, out Quaternion turn)
+        {
+            int i = laid.IndexOf(it);
+            turn = i >= 0 ? rest[i] : Quaternion.identity;
+            return i >= 0;
+        }
+
         /// <summary>How a laid piece lies at depth z.</summary>
         protected Quaternion Lie(float z)
         {

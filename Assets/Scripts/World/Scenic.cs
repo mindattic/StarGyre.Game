@@ -62,6 +62,8 @@ namespace StarGyre
             distant.Add(new KeyValuePair<Material, Color>(m, c));
             return m;
         }
+        /// <summary>Does the place turn this piece to lie along the rail, and how it rests on top of that (RSG-T330)?</summary>
+        internal virtual bool Laid(Item it, out Quaternion rest) { rest = Quaternion.identity; return false; }
         /// <summary>A streaming thing has just gone round to the far end again.</summary>
         protected virtual void Wrapped(Item it) { }
 
@@ -527,7 +529,7 @@ namespace StarGyre
             for (int i = 0; i < 46; i++)
             {
                 float size = Random.Range(0.8f, 3.6f);
-                Stream("Wreckage", i % 3 == 0 ? MeshKit.Box(new Vector3(1.6f, 0.4f, 0.9f)) : MeshKit.Ico(1f, 2, 0.24f, i % 6), i % 3 == 0 ? Skins.Of(Surface.Plate, new Color(0.34f, 0.33f, 0.4f), 3f, 0.08f) : Skins.Of(Surface.Rock, new Color(0.46f, 0.37f, 0.46f), 3.5f, 0.08f),
+                Stream("Wreckage", i % 3 == 0 ? MeshKit.Box(new Vector3(1.6f, 0.4f, 0.9f)) : Stones.Mesh(1f, 2, 0.24f, i % 6), i % 3 == 0 ? Skins.Of(Surface.Plate, new Color(0.34f, 0.33f, 0.4f), 3f, 0.08f) : Skins.Of(Surface.Rock, new Color(0.46f, 0.37f, 0.46f), 3.5f, 0.08f),
                     Around(AnyAngle, Random.Range(15f, 34f), AnyZ), Random.insideUnitSphere * 180f, Vector3.one * size, Random.insideUnitSphere * 70f, Random.Range(0.8f, 1.3f));
             }
             Mesh box = MeshKit.Box(Vector3.one);
