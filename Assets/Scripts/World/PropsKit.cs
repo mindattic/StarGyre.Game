@@ -40,6 +40,8 @@ namespace StarGyre
             public Matrix4x4 Now(float t) => Matrix4x4.TRS(At, Lie * Quaternion.Euler(0f, -(First + Rate * t), 0f), Vector3.one);
         }
         public Wheel[] Wheels;
+        /// <summary>Others of its kind: whichever comes up stands in its place, so a row of them is not one thing over and over.</summary>
+        public List<PropDef> Also;
 
         // What is to be drawn this frame.
         public const int Most = 250;
@@ -88,8 +90,8 @@ namespace StarGyre
                 k.a = lit;
                 v.Add(p); n.Add(pn[i]); c.Add(k);
                 m.Add(move != null ? move(p) : Vector4.zero);
-                t.Add(from + i);
             }
+            foreach (int i in one.triangles) t.Add(from + i);        // rocks share their corners
             UnityEngine.Object.Destroy(one);
             return this;
         }
@@ -288,6 +290,86 @@ namespace StarGyre
             Old();
             Space();
             Creatures();
+            Generated();
+        }
+
+        // ---------------------------------------------------------------- the generated pieces (RSG-T351)
+
+        /// <summary>
+        /// A prop out of <see cref="Pieces"/>, one for each of those named; they take the name of an older shape and its place. size is its
+        /// longest side, foot half its width at size 1; lie tips it over, in degrees, and it is let down till it rests.
+        /// </summary>
+        static void Gen(string name, string kind, int[] which, float size, float foot, Color[] paints, Surface skin = Surface.Plate, float tile = 2.4f, float shade = 1f, bool native = false, bool grows = false, bool square = false, float sink = 0.06f, float min = 0.8f, float max = 1.4f, float lie = 0f, bool hangs = false, float grime = 0.4f)
+        {
+            if (Pieces.Count(kind) == 0) return;        // the older shape will do
+            PropDef first = null;
+            foreach (int w in which)
+            {
+                var d = new PropDef { Name = first == null ? name : name + "_" + (char)('a' + w), Foot = foot, High = Mathf.Lerp(size, foot * 1.2f, Mathf.Abs(Mathf.Sin(lie * Mathf.Deg2Rad))), Sink = sink, Skin = skin, Tile = tile, Paints = paints, Native = native, Grows = grows, Square = square, Min = min, Max = max };
+                Def(d, k => k.Add(C(shade, shade, shade), s =>
+                {
+                    if (hangs) { s.Reach(kind, w, 1, V(0f, -0.1f, 0f), V(0f, size, 0f)); return; }
+                    var m = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(lie, w * 77f, 0f), Vector3.one * size);
+                    float low = Pieces.Low(kind, w, 1, m);
+                    s.Piece(kind, w, 1, Matrix4x4.Translate(Vector3.down * low) * m);
+                }, crease: 0.7f, grime: grime));
+                if (first == null) { first = d; first.Also = new List<PropDef>(); }
+                else first.Also.Add(d);
+            }
+        }
+
+        static void Generated()
+        {
+            Color[] steel = { C(0.36f, 0.37f, 0.38f), C(0.3f, 0.24f, 0.18f), C(0.24f, 0.28f, 0.28f) }, rust = { C(0.34f, 0.2f, 0.13f), C(0.27f, 0.21f, 0.17f), C(0.22f, 0.23f, 0.24f) };
+            Color[] burnt = { C(0.2f, 0.19f, 0.19f), C(0.26f, 0.2f, 0.17f), C(0.17f, 0.19f, 0.22f) }, bark = { C(0.24f, 0.18f, 0.12f), C(0.2f, 0.17f, 0.13f) }, hoods = { C(0.44f, 0.34f, 0.3f), C(0.4f, 0.38f, 0.32f), C(0.32f, 0.3f, 0.38f) };
+            Color[] pale = { Bone, Bone * 0.8f }, cars = { C(0.3f, 0.14f, 0.1f), C(0.16f, 0.22f, 0.28f), C(0.32f, 0.3f, 0.25f), C(0.2f, 0.2f, 0.21f) }, iced = { C(0.4f, 0.46f, 0.5f), C(0.32f, 0.36f, 0.38f) };
+            // Stone, crystal and what grows.
+            Gen("stalagmite", "dripstone", new[] { 3, 5, 6, 9 }, 3f, 0.75f, null, Surface.Rock, 3f, 1.08f, true, true, max: 1.7f, min: 0.6f, sink: 0.12f);
+            Gen("stalactite", "dripstone", new[] { 7, 8, 0, 1 }, 3.2f, 0.75f, null, Surface.Rock, 3f, 1.08f, true, true, max: 1.7f, min: 0.6f, sink: 0.12f, hangs: true);
+            Gen("crystal", "crystal_cluster", new[] { 0, 2, 3, 5, 6, 8 }, 2.3f, 0.75f, null, Surface.Ice, 3f, 1.25f, true, true, max: 1.8f, min: 0.6f, sink: 0.14f, grime: 0.2f);
+            Gen("staghorn", "coral", new[] { 0, 2 }, 1.8f, 0.6f, Corals, Surface.Sand, 1.6f, 1f, false, true, max: 1.7f, min: 0.7f, sink: 0.1f);
+            Gen("tubes", "coral", new[] { 6, 7 }, 1.7f, 0.5f, Corals, Surface.Sand, 1.6f, 1f, false, true, max: 1.7f, min: 0.7f, sink: 0.1f);
+            Gen("plates", "coral", new[] { 4, 5 }, 1.8f, 0.8f, Corals, Surface.Sand, 1.6f, 1f, false, true, max: 1.8f, min: 0.7f, sink: 0.1f);
+            Gen("caps", "fungus", new[] { 5, 7, 2, 3 }, 1.6f, 0.55f, hoods, Surface.Hide, 2f, 1f, false, true, max: 1.8f, min: 0.5f, sink: 0.08f);
+            Gen("pods", "fungus", new[] { 6, 8, 9 }, 1.5f, 0.45f, hoods, Surface.Hide, 2f, 1f, false, true, max: 1.6f, min: 0.6f, sink: 0.08f);
+            Gen("stump", "roots", new[] { 3 }, 1.7f, 0.75f, bark, Surface.Hide, 2f, 1f, false, true, max: 1.6f, sink: 0.14f);
+            Gen("rootball", "roots", new[] { 0, 1 }, 1.8f, 0.85f, bark, Surface.Hide, 2f, 1f, false, true, max: 1.6f, sink: 0.14f);
+            Gen("snag", "roots", new[] { 2, 7, 6 }, 4.4f, 0.55f, bark, Surface.Hide, 2f, 1f, false, true, max: 1.5f, sink: 0.14f);
+            Gen("log", "roots", new[] { 4, 5, 8 }, 3f, 1.2f, bark, Surface.Hide, 2f, 1f, false, true, max: 1.5f, sink: 0.16f, lie: 90f);
+            Gen("bones", "bones", new[] { 0, 2, 3, 4, 7 }, 1.4f, 0.65f, pale, Surface.Sand, 3f, 1f, false, true, max: 1.9f, sink: 0.12f);
+            Gen("ribs", "bones", new[] { 6, 9, 8 }, 3f, 0.6f, pale, Surface.Sand, 3f, 1f, false, true, max: 1.7f, sink: 0.2f);
+            // Works and yards.
+            Gen("genset", "machines", new[] { 0, 5 }, 2f, 0.95f, Machines, square: true);
+            Gen("engine", "machines", new[] { 3, 6, 2 }, 2f, 0.95f, Machines, square: true, max: 1.6f);
+            Gen("pumpset", "machines", new[] { 4 }, 2.1f, 1f, Machines, square: true);
+            Gen("valvetree", "machines", new[] { 7, 8 }, 2.4f, 0.65f, steel, square: true, max: 1.5f);
+            Gen("transformer", "machines", new[] { 1 }, 2.1f, 0.85f, steel, square: true, max: 1.6f);
+            Gen("gas", "cargo", new[] { 0, 2 }, 1.9f, 0.65f, steel, square: true);
+            Gen("reel", "cargo", new[] { 1 }, 1.9f, 0.9f, Plain, shade: 0.34f, square: true);
+            Gen("crate", "cargo", new[] { 3, 4, 6 }, 1.6f, 0.8f, Boxes, square: true);
+            Gen("canister", "cargo", new[] { 7, 8, 9 }, 1.5f, 0.45f, Drums, square: true);
+            Gen("orecart", "mine_gear", new[] { 0 }, 2f, 1f, rust, square: true);
+            Gen("minegear", "mine_gear", new[] { 4, 6, 7 }, 1.6f, 0.75f, rust, max: 1.5f);
+            Gen("girderfall", "girders", new[] { 0, 2, 3, 5, 6, 9 }, 5f, 1.6f, rust, grows: true, sink: 0.12f, lie: 82f, max: 1.5f);
+            Gen("torn", "wreck_parts", new[] { 1, 3, 4, 7, 0, 8 }, 2.4f, 1f, burnt, grows: true, sink: 0.16f, max: 1.9f);
+            // The sea's, the ice's, the city's and the laboratory's.
+            Gen("chain", "sea_salvage", new[] { 0 }, 2f, 0.95f, rust, grows: true);
+            Gen("buoy", "sea_salvage", new[] { 1 }, 3f, 0.75f, new[] { C(0.4f, 0.17f, 0.1f), C(0.38f, 0.32f, 0.14f) }, max: 1.5f);
+            Gen("capstan", "sea_salvage", new[] { 2, 4 }, 1.3f, 0.55f, rust);
+            Gen("anchor", "sea_salvage", new[] { 3 }, 3f, 0.9f, rust, grows: true, sink: 0.2f, lie: 62f, max: 1.7f);
+            Gen("propeller", "sea_salvage", new[] { 5 }, 2.6f, 1.1f, rust, grows: true, sink: 0.25f, lie: 24f, max: 1.7f);
+            Gen("relic", "frozen_relics", new[] { 0, 1 }, 2.8f, 1.3f, iced, grows: true, sink: 0.2f);
+            Gen("weathermast", "frozen_relics", new[] { 2, 4 }, 4f, 0.7f, iced, sink: 0.12f);
+            Gen("icedcrates", "frozen_relics", new[] { 3 }, 1.9f, 0.95f, iced, sink: 0.14f);
+            Gen("carwreck", "city_street", new[] { 0, 3 }, 3.4f, 1.5f, cars, grows: true, sink: 0.08f, min: 0.95f, max: 1.15f);
+            Gen("barrier", "city_street", new[] { 1 }, 2.4f, 1.1f, steel, square: true);
+            Gen("streetrubble", "city_street", new[] { 4, 8 }, 2.6f, 1.2f, new[] { C(0.3f, 0.29f, 0.28f), C(0.24f, 0.24f, 0.25f) }, Surface.Stone, 3f, grows: true, sink: 0.12f);
+            Gen("cooler", "city_street", new[] { 5 }, 1.8f, 0.85f, steel, square: true);
+            Gen("bins", "city_street", new[] { 7 }, 2f, 0.95f, new[] { C(0.17f, 0.24f, 0.21f), C(0.24f, 0.25f, 0.28f) }, square: true);
+            Gen("labarm", "lab_gear", new[] { 0 }, 2.2f, 0.75f, new[] { C(0.42f, 0.42f, 0.4f), C(0.42f, 0.3f, 0.12f) }, square: true, tile: 4f);
+            Gen("centrifuge", "lab_gear", new[] { 1, 5 }, 1.6f, 0.65f, steel, square: true, tile: 4f, shade: 1.2f);
+            Gen("labrack", "lab_gear", new[] { 2 }, 2.3f, 0.6f, steel, square: true, tile: 4f, shade: 1.2f);
+            Gen("trolley", "lab_gear", new[] { 4 }, 1.4f, 0.65f, steel, square: true, tile: 4f, shade: 1.3f);
         }
 
         // ---------------------------------------------------------------- works, yards, trenches
@@ -552,7 +634,7 @@ namespace StarGyre
                 .Add(C(1.1f, 1.08f, 1.05f), s => { float y = 0f; for (int i = 0; i < 6; i++) { float w = 0.62f - i * 0.085f, h = 0.17f - 0.012f * i; s.Lump(V(0.07f * (H(i, 1) - 0.5f), y + h * 0.82f, 0.07f * (H(i, 2) - 0.5f)), V(w, h, w * 0.85f), Quaternion.Euler(5f * (H(i, 3) - 0.5f), 360f * H(i, 4), 5f * (H(i, 5) - 0.5f)), 0.1f, 10, 6); y += h * 1.62f; } }, crease: 0.3f));
             Def(new PropDef { Name = "clinker", Foot = 1f, High = 0.9f, Sink = 0.12f, Skin = Surface.Rock, Tile = 2f, Paints = new[] { C(0.16f, 0.15f, 0.15f) }, Grows = true, Min = 0.7f, Max = 1.8f }, k => k
                 .Add(Bare, s => { for (int i = 0; i < 13; i++) { float u = i / 13f; s.Box(Polar(i * 2.4f, 0.9f * Mathf.Sqrt(1f - u), 0.1f + u * 0.55f), V(0.4f, 0.12f + 0.12f * H(i, 1), 0.34f), Quaternion.Euler(70f * (H(i, 2) - 0.5f), 360f * H(i, 3), 70f * (H(i, 4) - 0.5f))); } }, crease: 2f)
-                .Add(C(1f, 0.24f, 0.05f), s => { for (int i = 0; i < 4; i++) s.Lump(Polar(i * 1.9f, 0.42f, 0.16f), V(0.22f, 0.07f, 0.09f), Quaternion.Euler(0f, 80f * i, 0f), 0.2f, 6, 4); }, 0.3f));
+                .Add(C(1f, 0.24f, 0.05f), s => { for (int i = 0; i < 4; i++) s.Lump(Polar(i * 1.9f, 0.42f, 0.16f), V(0.22f, 0.07f, 0.09f), Quaternion.Euler(0f, 80f * i, 0f), 0.19f, 6, 4); }, 0.3f));
             Def(new PropDef { Name = "columns", Foot = 0.95f, High = 1.7f, Sink = 0.2f, Skin = Surface.Rock, Tile = 4f, Native = true, Grows = true, Min = 0.7f, Max = 1.5f }, k => k
                 .Add(C(1.05f, 1.05f, 1.05f), s => { for (int i = 0; i < 7; i++) { Vector3 f = i == 0 ? Vector3.zero : Polar((i - 1) * Mathf.PI / 3f + 0.52f, 0.62f, 0f); float h = 0.35f + 1.35f * (i == 0 ? 1f : H(i, 8)); s.Tube(new[] { f + Vector3.down * 0.2f, f + Vector3.up * (h - 0.04f), f + Vector3.up * h }, new[] { 0.35f, 0.35f, 0.3f }, 6); } }, grime: 0.5f, crease: 2f));
         }
@@ -597,14 +679,14 @@ namespace StarGyre
                 .Add(C(0.45f, 0.2f, 0.26f), s => { for (int i = 0; i < 4; i++) { Vector3 p = Polar(i * 1.7f, 0.45f, 0.9f + 0.6f * H(i, 1)); s.Turned(p, 8, (-0.1f, 0.04f), (0f, 0.13f), (0.16f, 0.16f), (0.32f, 0.08f), (0.4f, 0f)); } }, move: Sways(0.12f, 1.5f), grime: 0f));
             Def(new PropDef { Name = "log", Foot = 1.35f, High = 0.85f, Sink = 0.14f, Skin = Surface.Hide, Tile = 2f, Paints = Plain, Grows = true, Max = 1.6f }, k => k
                 .Add(C(0.24f, 0.18f, 0.12f), s => s.Tube(new[] { V(-1.7f, 0.4f, 0f), V(-0.8f, 0.42f, 0.08f), V(0.3f, 0.36f, 0.04f), V(1.6f, 0.3f, -0.14f) }, new[] { 0.42f, 0.38f, 0.35f, 0.29f }, 10).Tube(new[] { V(0.2f, 0.5f, 0f), V(0.5f, 0.95f, 0.2f), V(0.6f, 1.15f, 0.3f) }, new[] { 0.13f, 0.09f, 0.04f }, 6))
-                .Add(C(0.22f, 0.3f, 0.13f), s => { for (int i = 0; i < 5; i++) s.Lump(V(-1.3f + i * 0.6f, 0.68f, 0.05f), V(0.36f, 0.1f, 0.26f), Quaternion.identity, 0.2f, 8, 4); })
+                .Add(C(0.22f, 0.3f, 0.13f), s => { for (int i = 0; i < 5; i++) s.Lump(V(-1.3f + i * 0.6f, 0.68f, 0.05f), V(0.36f, 0.1f, 0.26f), Quaternion.identity, 0.19f, 8, 4); })
                 .Add(C(0.55f, 0.42f, 0.26f), s => { for (int i = 0; i < 5; i++) s.Lump(V(-1.1f + i * 0.33f, 0.45f + 0.1f * (i % 2), 0.42f), V(0.17f, 0.045f, 0.15f), Quaternion.Euler(12f, 0f, 0f), 0.06f, 9, 4); }, grime: 0f));
             Def(new PropDef { Name = "vines", Foot = 0.7f, High = 3.8f, Sink = 0.15f, Skin = Surface.Hide, Tile = 2f, Paints = Leaves, Grows = true, Min = 0.7f, Max = 1.6f, Rate = 0.8f, Swing = 1f }, k => k
                 .Add(C(0.17f, 0.17f, 0.09f), s => { for (int i = 0; i < 6; i++) { float len = 3.8f * (0.4f + 0.6f * H(i, 1)); s.Strand(8, 5, u => V((i - 2.5f) * 0.24f + 0.12f * Mathf.Sin(u * 5f + i), len * u - 0.1f, 0.12f * Mathf.Cos(u * 4f + i * 2f)), u => 0.045f * (1f - 0.6f * u)); } }, move: Sways(0.2f, 3.8f), grime: 0f)
                 .Add(leaf * 1.1f, s => { for (int i = 0; i < 6; i++) { float len = 3.8f * (0.4f + 0.6f * H(i, 1)); for (int j = 2; j < 9; j++) { float u = j / 9f, a = j * 2.2f + i; Vector3 p = V((i - 2.5f) * 0.24f + 0.12f * Mathf.Sin(u * 5f + i), len * u, 0.12f * Mathf.Cos(u * 4f + i * 2f)); s.Sheet(p, p + Polar(a - 0.5f, 0.13f, 0.1f), p + Polar(a, 0.28f, 0.2f), p + Polar(a + 0.5f, 0.13f, 0.1f)); } } }, move: Sways(0.2f, 3.8f), grime: 0f, crease: 2f));
             Def(new PropDef { Name = "wallfern", Foot = 0.5f, High = 0.9f, Sink = 0.08f, Skin = Surface.Hide, Tile = 2f, Paints = Leaves, Grows = true, Min = 0.8f, Max = 1.7f, Rate = 1.3f, Swing = 1f }, k => k
                 .Add(leaf, s => { for (int i = 0; i < 13; i++) { float a = i * 2.4f, h = 0.6f + 0.35f * H(i, 1); Vector3 f = Polar(a, 0.14f * H(i, 2), -0.05f), d = Polar(a, 1f, 0f); s.Leaf(f, f + d * 0.4f + Vector3.up * h * 0.8f, f + d * 0.9f + Vector3.up * h * 0.6f + Vector3.back * 0.25f, 0.2f); } }, move: Sways(0.08f, 0.9f), grime: 0.5f)
-                .Add(C(0.2f, 0.27f, 0.12f), s => s.Lump(Vector3.zero, V(0.5f, 0.14f, 0.6f), Quaternion.identity, 0.2f, 10, 5)));
+                .Add(C(0.2f, 0.27f, 0.12f), s => s.Lump(Vector3.zero, V(0.5f, 0.14f, 0.6f), Quaternion.identity, 0.19f, 10, 5)));
             Def(new PropDef { Name = "caps", Foot = 0.6f, High = 1.5f, Sink = 0.08f, Skin = Surface.Hide, Tile = 2f, Paints = new[] { C(1f, 1f, 1f), C(0.9f, 1.05f, 1.1f) }, Grows = true, Min = 0.6f, Max = 1.7f }, k => k
                 .Add(C(0.42f, 0.4f, 0.35f), s => { for (int i = 0; i < 6; i++) { float h = i == 0 ? 1.3f : 0.4f + 0.6f * H(i, 1); Vector3 f = Polar(i * 2.4f, i == 0 ? 0f : 0.25f + 0.07f * i, -0.05f); s.Tube(new[] { f, f + V(0.03f, h * 0.6f, 0f), f + V(0.05f, h, 0f) }, new[] { 0.1f, 0.06f, 0.065f }, 7); } })
                 .Add(C(0.44f, 0.34f, 0.3f), s => { for (int i = 0; i < 6; i++) { float h = i == 0 ? 1.3f : 0.4f + 0.6f * H(i, 1), w = i == 0 ? 0.55f : 0.22f + 0.14f * H(i, 2); Vector3 f = Polar(i * 2.4f, i == 0 ? 0f : 0.25f + 0.07f * i, -0.05f) + V(0.05f, h, 0f); s.Turned(f, 11, (-0.05f, w * 0.85f), (0f, w), (w * 0.3f, w * 0.78f), (w * 0.48f, w * 0.35f), (w * 0.52f, 0f)); } }, grime: 0f, crease: 0f)

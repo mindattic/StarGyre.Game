@@ -64,7 +64,8 @@ namespace StarGyre
         MaterialPropertyBlock block;
         static readonly int TintId = Shader.PropertyToID("_PropTint"), WayId = Shader.PropertyToID("_PropWay");
         float flown, nextAt, clock;
-        bool on;
+        bool on, listed;
+        int lent = -9;          // the frame another was last let feel about
 
         internal static Props Create(Railscape rail)
         {
@@ -84,6 +85,7 @@ namespace StarGyre
             job.C = null;
             traffic.Clear();
             stage = t.Stage;
+            listed = false;
             plain = PropsKind.Of(stage, out sky);
             ticks = 0;
             fillAt = 34f;
@@ -108,6 +110,7 @@ namespace StarGyre
         /// <summary>Runs after the scenery has moved.</summary>
         internal void Tick(float dt, float speed)
         {
+            if (!listed && rail.Active && rail.View != null) { listed = true; ground.List(rail, rail.View); }        // outcrops feel for their walls by it too
             if (!on) return;
             float share = Share;
             if (share <= 0.001f && clusters.Count == 0 && !traffic.Busy) { if (job.C != null) { Free(job.C); job.C = null; } return; }
@@ -118,8 +121,8 @@ namespace StarGyre
             traffic.Tick(dt, speed, sky, share);
             if (plain == null || scenic == null) return;
             ticks++;
-            if (ticks == 1) { ReadyKinds(); ground.List(rail, scenic); return; }
-            if (share <= 0.001f || !ground.Any || !Modelled() || ticks < Warm) return;
+            if (ticks == 1) { ReadyKinds(); return; }
+            if (share <= 0.001f || !ground.Any || !Modelled() || ticks < Warm || Time.frameCount - lent < 3) return;
             if (fillAt < Arrive) { Fill(share, speed * dt); return; }
             flown += speed * dt;
             if (job.C == null && flown >= nextAt)
@@ -131,6 +134,17 @@ namespace StarGyre
             if (job.C != null) { Step(true); if (job.C != null && job.Stage > 1) Step(true); }
             else if (ticks % 3 == 0) ground.Prepare();
         }
+
+        /// <summary>The place's surfaces about depth z, for something else to feel for (RSG-T353). Null while it is busy or not ready: ask again next
+        /// frame, and every frame for as long as it is wanted.</summary>
+        internal PropsGround Lend(float z, float reach)
+        {
+            if (!listed || !ground.Any || job.C != null) return null;
+            lent = Time.frameCount;
+            return ground.Come(z, reach, true) ? ground : null;
+        }
+        internal void Keep() => lent = Time.frameCount;
+        internal bool Lends => listed && ground.Any;
 
         static float Gap(float share) => Mathf.Lerp(Sparse, Close, share) * Random.Range(0.6f, 1.4f);
 
@@ -324,12 +338,14 @@ namespace StarGyre
                 PropsKind.Group g = groups[Random.Range(0, groups.Length)];
                 float area = 0f;
                 for (int i = 0; i < g.Of.Length; i++)
-                    for (int n = Random.Range(g.From[i], g.To[i] + 1); n > 0; n--) { wanted.Add(g.Of[i]); area += g.Of[i].Foot * g.Of[i].Foot * g.Of[i].Max * g.Of[i].Max; }
+                    for (int n = Random.Range(g.From[i], g.To[i] + 1); n > 0; n--) { wanted.Add(One(g.Of[i])); area += g.Of[i].Foot * g.Of[i].Foot * g.Of[i].Max * g.Of[i].Max; }
                 job.Spread = 1.7f * Mathf.Sqrt(area);
                 return wanted.Count > 0;
             }
             return false;
         }
+
+        static PropDef One(PropDef d) { int n = d.Also == null ? 0 : Random.Range(0, d.Also.Count + 1); return n == 0 ? d : d.Also[n - 1]; }
 
         static float Out(Vector3 p) => Mathf.Sqrt(p.x * p.x + p.y * p.y);
 

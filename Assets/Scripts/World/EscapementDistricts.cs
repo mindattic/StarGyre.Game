@@ -46,9 +46,9 @@ namespace StarGyre
             brass = Metal(t => Color.Lerp(t.Rock, new Color(0.8f, 0.55f, 0.2f), 0.35f) * 0.5f, 0.07f, 0.74f);
             pale = Metal(t => Color.Lerp(t.Rock, new Color(0.9f, 0.78f, 0.55f), 0.4f) * 0.56f, 0.08f, 0.8f);
             dark = Metal(t => Color.Lerp(t.Rock, t.Fog, 0.6f) * 0.36f, 0.06f, 0.5f);
-            blued = Metal(t => Color.Lerp(new Color(0.05f, 0.1f, 0.34f), t.Rock, 0.2f) * 0.85f, 0.12f, 0.9f);
+            blued = Metal(t => Color.Lerp(new Color(0.07f, 0.085f, 0.13f), t.Rock, 0.3f), 0.06f, 0.75f);
             steel = Metal(t => Color.Lerp(t.Rock, new Color(0.62f, 0.66f, 0.72f), 0.7f) * 0.5f, 0.07f, 0.88f);
-            ruby = Metal(t => new Color(0.52f, 0.02f, 0.07f), 0.42f, 0.95f);
+            ruby = Metal(t => new Color(0.3f, 0.09f, 0.05f), 0.1f, 0.8f);
             lamp = Shine(t => t.Accent * 1.15f);
             // Tempered steel, straw to purple as it was let down.
             spring = Metal(t => Color.Lerp(t.Rock, new Color(0.5f, 0.42f, 0.4f), 0.5f) * 0.44f, 0.06f, 0.84f);

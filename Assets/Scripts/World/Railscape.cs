@@ -68,6 +68,7 @@ namespace StarGyre
         Scenic scenic;
         Surrounds surrounds;     // the land, roof and fog outside the course (RSG-T174)
         Atmosphere atmosphere;   // specks, mist and shafts of light (RSG-T291)
+        internal Props Dressing => dressing;
         Props dressing;          // what makes a place lived in (RSG-T310)
         readonly System.Collections.Generic.Dictionary<Scenery, Scenic> scenics = new System.Collections.Generic.Dictionary<Scenery, Scenic>();
         readonly System.Collections.Generic.Dictionary<int, Scenic> places = new System.Collections.Generic.Dictionary<int, Scenic>();     // by stage (RSG-T253)
@@ -278,7 +279,7 @@ namespace StarGyre
             props = new Prop[PropCount];
             for (int i = 0; i < PropCount; i++)
             {
-                GameObject go = MeshKit.Make("Prop" + i, MeshKit.Ico(1f, 1, 0.3f, i % 6), Look.Lit(theme.Rock), transform);
+                GameObject go = MeshKit.Make("Prop" + i, Stones.Mesh(1f, 1, 0.3f, i % 6), Look.Lit(theme.Rock), transform);
                 props[i] = new Prop { T = go.transform, Filter = go.GetComponent<MeshFilter>(), Renderer = go.GetComponent<MeshRenderer>() };
                 go.SetActive(false);
             }
@@ -398,6 +399,7 @@ namespace StarGyre
             if (places.TryGetValue(stage, out Scenic s)) return s;
             var go = new GameObject("Stage " + stage);
             go.transform.SetParent(transform, false);
+            Stones.For(stage);
             s = Biomes.MakeOwn(stage, go);
             s.Init(this);
             return places[stage] = s;
@@ -518,7 +520,7 @@ namespace StarGyre
                     {
                         float c = Random.Range(2.8f, 5f);
                         scale = new Vector3(c * Random.Range(0.8f, 1.3f), c * Random.Range(0.5f, 0.8f), c * Random.Range(0.9f, 1.6f));
-                        mesh = MeshKit.Ico(1f, 1, 0.38f, i % 6);
+                        mesh = Stones.Mesh(1f, 1, 0.38f, i % 6);
                         mat = Skins.Of(Surface.Rock, Shade(theme.Rock * 0.62f, 0.22f), 9f);
                     }
                     else if (roll < 0.9f)
@@ -577,6 +579,7 @@ namespace StarGyre
                 Juice.I.Sway = new Vector3(-bendX * 0.3f, bendY * 0.4f, 0f) * theme.RailSwoop;
                 banking = true;
             }
+            if (AudioHub.I != null) AudioHub.I.Place.In(theme.Stage, scenic?.Here);
             crossing.Before(dt, speed);
             if (!Active) { crossing.After(dt, speed); surrounds.Tick(dt, speed); atmosphere.Tick(dt, speed); dressing.Tick(dt, speed); return; }
 

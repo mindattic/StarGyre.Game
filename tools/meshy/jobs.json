@@ -1,0 +1,471 @@
+[
+ {
+  "key": "rock_canyon",
+  "prompt": "Weathered sandstone canyon blocks and fallen slabs with bedding layers, split faces and undercut ledges. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    2,
+    8,
+    11,
+    45,
+    66,
+    92
+   ],
+   "use": "boulder, crag"
+  }
+ },
+ {
+  "key": "rock_asteroid",
+  "prompt": "Jagged asteroid fragments, fractured on several sides, with shallow old impact scars, solid all the way round. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    3,
+    5,
+    9,
+    14,
+    16,
+    32,
+    86,
+    97
+   ],
+   "use": "drifting rock"
+  }
+ },
+ {
+  "key": "rock_ice",
+  "prompt": "Broken glacier ice blocks and bergs, sharp conchoidal fractures, sheared planes, melted hollows. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    9,
+    15,
+    41,
+    42,
+    43,
+    50,
+    54
+   ],
+   "use": "ice"
+  }
+ },
+ {
+  "key": "rock_basalt",
+  "prompt": "Clusters of broken hexagonal basalt columns, some leaning, some snapped off, with loose column drums. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    26,
+    36,
+    39,
+    44,
+    46,
+    47,
+    50
+   ],
+   "use": "columns"
+  }
+ },
+ {
+  "key": "rock_lava",
+  "prompt": "Cooled lava clinker and volcanic bombs, ropey crust torn open, twisted and spiky, deep cracks. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    5,
+    10,
+    44,
+    46,
+    47,
+    67,
+    97
+   ],
+   "use": "lava bomb, gobbet"
+  }
+ },
+ {
+  "key": "rock_wet",
+  "prompt": "Sea stacks and tide worn boulders, rounded low down and broken above, with holes and ledges cut by water. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    7,
+    21,
+    23,
+    26,
+    27,
+    37,
+    87
+   ],
+   "use": "sea rock"
+  }
+ },
+ {
+  "key": "rock_slate",
+  "prompt": "Splintered dark slate and mine rubble, thin layered plates and pointed shards, freshly blasted. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    5,
+    18,
+    35,
+    38,
+    58,
+    68
+   ],
+   "use": "rubble"
+  }
+ },
+ {
+  "key": "rock_ruin",
+  "prompt": "Broken building rubble: concrete chunks with bent reinforcing bars, snapped beams, wall corners, column drums. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    4,
+    11,
+    13,
+    51,
+    68,
+    84,
+    89
+   ],
+   "use": "masonry rubble"
+  }
+ },
+ {
+  "key": "rock_cliff",
+  "prompt": "Tall natural cliff buttresses and rock spires, vertical fractures, overhangs and ledges, each taller than wide. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    2,
+    7,
+    16,
+    26,
+    27,
+    50,
+    92
+   ],
+   "use": "crag, stack"
+  }
+ },
+ {
+  "key": "crystal_cluster",
+  "prompt": "Overgrown quartz crystal clusters bursting out of rock, long hexagonal prisms at many angles with cut points, some broken. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    3,
+    12,
+    18,
+    38,
+    58,
+    91,
+    93
+   ],
+   "use": "Crystal growth"
+  }
+ },
+ {
+  "key": "dripstone",
+  "prompt": "Cave stalagmites and stalactites, wet flowstone curtains, joined pillars, each a natural irregular form. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    18,
+    35,
+    37,
+    38,
+    55,
+    57
+   ],
+   "use": "Dripstone growth"
+  }
+ },
+ {
+  "key": "coral",
+  "prompt": "Hard corals: branching staghorn, brain coral, plate coral, pillar coral, tube sponges, sea fan, each an intact colony. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    22,
+    24,
+    25,
+    27,
+    87
+   ],
+   "use": "coral props"
+  }
+ },
+ {
+  "key": "fungus",
+  "prompt": "Alien bracket fungus and giant mushrooms, layered shelves, split caps with gills, clustered stalks. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    31,
+    35,
+    48,
+    49,
+    74
+   ],
+   "use": "fungus props"
+  }
+ },
+ {
+  "key": "roots",
+  "prompt": "Dead tree trunks, torn root masses, broken boughs and stumps with deep bark. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    45,
+    48,
+    49
+   ],
+   "use": "log, stump, root"
+  }
+ },
+ {
+  "key": "bones",
+  "prompt": "Giant fossil bones of an unknown sea creature: vertebrae, broken ribs, a jaw section, a shoulder blade, pitted and worn. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    22,
+    25,
+    45,
+    48,
+    57,
+    96
+   ],
+   "use": "bone props"
+  }
+ },
+ {
+  "key": "girders",
+  "prompt": "Fallen and buckled steel girders, twisted lattice trusses, torn I beams with rivet plates and hanging cable. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    4,
+    6,
+    13,
+    17,
+    50,
+    66,
+    68,
+    84,
+    90
+   ],
+   "use": "Girder growth"
+  }
+ },
+ {
+  "key": "wreck_parts",
+  "prompt": "Burnt out spaceship wreckage: torn hull sections with bare ribs, a crushed engine, a snapped wing, buckled armour plates. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    6,
+    7,
+    14,
+    19,
+    20,
+    30,
+    62,
+    63,
+    66,
+    68,
+    88,
+    98
+   ],
+   "use": "Wreckage growth, dead ships"
+  }
+ },
+ {
+  "key": "machines",
+  "prompt": "Abandoned heavy industrial machines: pump, valve block, generator, compressor, gearbox housing, winch, transformer, dented and stripped. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    10,
+    17,
+    29,
+    64,
+    65,
+    67,
+    74,
+    79,
+    83
+   ],
+   "use": "works props"
+  }
+ },
+ {
+  "key": "cargo",
+  "prompt": "Science fiction cargo: reinforced crates, pressure drums, gas bottles in a rack, a cable reel, a broken pallet, dented and scraped. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    1,
+    17,
+    54,
+    61,
+    62,
+    69,
+    81
+   ],
+   "use": "yard props"
+  }
+ },
+ {
+  "key": "mine_gear",
+  "prompt": "Abandoned mining gear: ore cart, drill head, broken timber props, rail section, bucket, hoist wheel. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    5,
+    8,
+    38
+   ],
+   "use": "mine props"
+  }
+ },
+ {
+  "key": "sea_salvage",
+  "prompt": "Sunken harbour relics: anchor, mooring bollard, broken capstan, navigation buoy, propeller, iron chain heap, crusted and corroded. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    21,
+    23,
+    26,
+    27,
+    29,
+    81,
+    87
+   ],
+   "use": "drowned props"
+  }
+ },
+ {
+  "key": "frozen_relics",
+  "prompt": "Polar expedition relics half cased in ice: fuel sledge, antenna mast, broken tracked vehicle, survey drill, supply boxes. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    41,
+    43,
+    50
+   ],
+   "use": "ice props"
+  }
+ },
+ {
+  "key": "city_street",
+  "prompt": "Dead city street wreckage: crushed ground vehicles, a toppled street lamp, vending kiosk, traffic barrier, fallen air conditioning unit. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    65,
+    82,
+    83,
+    84,
+    85,
+    86
+   ],
+   "use": "city props"
+  }
+ },
+ {
+  "key": "lab_gear",
+  "prompt": "Abandoned laboratory equipment: cracked specimen tank, robotic arm, centrifuge, instrument rack, gas canisters. Ten completely separate pieces laid out in two rows on empty ground with wide gaps between them, none touching, every one a different shape and size. Serious realistic science fiction game asset, crisp broken edges, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    53,
+    54,
+    70
+   ],
+   "use": "lab props"
+  }
+ },
+ {
+  "key": "escapement",
+  "prompt": "A monumental precision clock escapement mechanism, heavy forged pallet fork, counterweights, bearings and mounting frame, gigantic engineering, austere. One single object, nothing around it. Serious realistic science fiction game asset, crisp detailed shapes, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 80000,
+  "meta": {
+   "stages": [
+    78
+   ],
+   "use": "replaces the toy-like lever arms of stage 78"
+  }
+ },
+ {
+  "key": "bearing_wreck",
+  "prompt": "A vast machined bearing cage section, broken open, with steel rollers and torn cage bars. One single object, nothing around it. Serious realistic science fiction game asset, crisp detailed shapes, no base plate, no text.",
+  "model": "meshy-7.5",
+  "textured": false,
+  "polycount": 60000,
+  "meta": {
+   "stages": [
+    71,
+    75,
+    77
+   ],
+   "use": "bearing race props"
+  }
+ }
+]
