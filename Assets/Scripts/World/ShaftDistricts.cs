@@ -276,7 +276,7 @@ namespace StarGyre
             }, glass, (r, e) =>
             {
                 int at = e % fine, one = e / fine;
-                if (at == 0 || at == fine - 1) return one % 4 == 0 ? 5 : 4;
+                if (at == 0 || at == fine - 1) return 4;
                 return at == 1 || at == fine - 2 ? 3 : Hash(one, 201) < 0.6f ? 1 : 0;
             }, 1f);
             await Slices.Breath;
