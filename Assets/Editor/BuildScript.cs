@@ -246,6 +246,10 @@ namespace StarGyre.EditorTools
             PlayerSettings.runInBackground = true;
             PlayerSettings.enableFrameTimingStats = true;      // the governor asks what the graphics card takes (Core/Quality.cs)
 
+            // The icon of every platform without its own; the Windows program gets its sizes one by one (ExeIcon.cs, RSG-T343).
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/icon-1024.png");
+            if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
