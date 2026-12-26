@@ -37,7 +37,7 @@ namespace StarGyre
         bool dying;
 
         protected override float Grade => 0.55f;
-        protected override float Uptime => 0.36f;
+        protected override float Uptime => 0.27f;
         public override float Z => 15f;
         protected override bool HullTurns => false;
 

@@ -28,7 +28,7 @@ namespace StarGyre
 
         public override bool HasSecond => true;
         protected override int SecondCore => 70;
-        protected override float SecondUptime => 0.36f;
+        protected override float SecondUptime => 0.12f;
 
         /// <summary>The corner of the tunnel a fist holds on by, and the drum its cable comes off: the rig's left is your right.</summary>
         static float Corner(int i) => (45f + 90f * i) * Mathf.Deg2Rad;

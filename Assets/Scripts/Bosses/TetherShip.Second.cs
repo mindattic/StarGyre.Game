@@ -27,7 +27,7 @@ namespace StarGyre
 
         public override bool HasSecond => true;
         protected override int SecondCore => 78;
-        protected override float SecondUptime => 0.33f;
+        protected override float SecondUptime => 0.15f;
 
         void BuildSecond()
         {

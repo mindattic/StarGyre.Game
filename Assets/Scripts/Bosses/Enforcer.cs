@@ -48,7 +48,7 @@ namespace StarGyre
         float lifted, liftUntil, lean;
         int fired;
 
-        protected override float Uptime => 0.36f;
+        protected override float Uptime => 0.29f;
         protected override bool HullTurns => false;
 
         static Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
