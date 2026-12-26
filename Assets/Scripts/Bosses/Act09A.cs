@@ -1934,9 +1934,7 @@ namespace StarGyre
             // A thin hot edge that ends in points, and the heat it drags behind it.
             var line = new Vector3[Mathf.Max(13, Mathf.CeilToInt(half * 14f) | 1)];
             for (int i = 0; i < line.Length; i++) { float x = i / (line.Length - 1f) * 2f - 1f; line[i] = new Vector3(Mathf.Cos(x * half), Mathf.Sin(x * half), 0.05f * x * x); }
-            var thick = new float[line.Length];
-            for (int i = 0; i < thick.Length; i++) thick[i] = 0.024f * Mathf.Pow(Mathf.Clamp01(1f - Mathf.Pow(Mathf.Abs(i / (thick.Length - 1f) * 2f - 1f), 5f)), 0.6f);
-            MeshKit.Child(c.blade, "Edge", MeshKit.Keep($"cleave edge {half:0.00}", () => new Sculpt().Tube(line, thick, 4).Done("cleave edge")), Look.Glow(new Color(1f, 0.55f, 0.3f), 1.5f), Vector3.zero, turn);
+            for (int i = 0; i < line.Length; i++) Blaze.Shot(c.blade, "Edge", new Color(1f, 0.42f, 0.16f), 0.05f * Mathf.Sqrt(1f - Mathf.Pow(Mathf.Abs(i / (line.Length - 1f) * 2f - 1f), 3f)) + 0.008f, 3f, 0.7f).localPosition = Quaternion.Euler(turn) * line[i];
             MeshKit.Child(c.blade, "Heat", MeshKit.Keep($"cleave heat {half:0.00}", () =>
             {
                 var v = new List<Vector3>(); var k = new List<Color>(); var u = new List<Vector2>(); var t = new List<int>();
@@ -1996,7 +1994,6 @@ namespace StarGyre
         {
             PortVolley v = New<PortVolley>(parent, "Port Volley", warn, 0.24f, false);
             v.shape = shape;
-            Mesh dart = Foundry.Lathe("port shell", 6, new Vector2(-0.35f, 0f), new Vector2(0f, 0.17f), new Vector2(1.9f, 0f));
             int each = 0;
             for (int i = 0; i < 8; i++) each += shape >> i & 1;
             for (int i = 0, n = 0; i < 8; i++)
@@ -2009,7 +2006,7 @@ namespace StarGyre
                     Vector3 from = muzzles.Count == 0 ? new Vector3(0f, 0f, 14f) : muzzles[0];
                     float best = float.MaxValue;
                     foreach (Vector3 m in muzzles) { float d = Mathf.Abs(Tunnel.Delta(Mathf.Atan2(m.y, m.x), (i + 0.2f + k * 0.3f) * Eighth)) + Random.value * 0.35f; if (d < best) { best = d; from = m; } }
-                    Transform t = MeshKit.Child(v.transform, "Shell", dart, Look.Glow(color, 2.2f), from, Vector3.zero).transform;
+                    Transform t = Blaze.Shot(v.transform, "Shell", color, 0.3f, 5f);
                     t.gameObject.SetActive(false);
                     v.shells.Add((t, from, to, k * 0.02f));
                 }

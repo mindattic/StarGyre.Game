@@ -222,7 +222,7 @@ namespace StarGyre
         readonly Transform root;
         readonly Color color;
         readonly Transform[] layers = new Transform[Shape.Length], heads, tails;
-        readonly Transform muzzle, spark, landing, splash;
+        readonly Transform muzzle, spark, landing, splash, rush;
         readonly float seed = Random.value * 80f;
 
         public SoftBeam(Transform on, Color c, int pulses)
@@ -234,6 +234,7 @@ namespace StarGyre
             for (int i = 0; i < layers.Length; i++) layers[i] = Card("Layer", Signals.Ribbon, root);
             heads = new Transform[pulses]; tails = new Transform[pulses];
             for (int i = 0; i < pulses; i++) { heads[i] = Card("Pulse", Signals.Bead, root); tails[i] = Card("Pulse tail", Signals.Tail, root); }
+            if (pulses > 0) rush = Blaze.Rush(root, c);
             muzzle = Card("Muzzle glow", Look.HaloCard, on); spark = Card("Muzzle core", Look.HaloCard, on);
             landing = Card("Landing glow", Look.HaloCard, on); splash = Card("Landing core", Look.HaloCard, on);
         }
@@ -271,6 +272,12 @@ namespace StarGyre
                 tails[i].localScale = new Vector3(wide * 2f * big, 1f, -way * Mathf.Min(3.6f * big, (way < 0f ? 1f - k : k) * length));
                 Tint(heads[i], Color.Lerp(color, Color.white, 0.7f) * (1.9f * shown));
                 Tint(tails[i], Color.Lerp(color, Color.white, 0.35f) * (1.2f * shown));
+            }
+            if (rush != null)
+            {
+                rush.localPosition = way < 0f ? new Vector3(0f, 0f, length) : Vector3.zero;
+                rush.localRotation = way < 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+                rush.localScale = new Vector3(wide * power, wide * power, length);
             }
             float beat = 0.85f + 0.3f * Mathf.PerlinNoise(t * 14f, 60f), other = 0.85f + 0.3f * Mathf.PerlinNoise(t * 11f, 75f);
             Flare(muzzle, cam, from, (0.8f + 2.4f * charge) * beat, Color.Lerp(color, Color.white, 0.1f) * (1.1f * charge));

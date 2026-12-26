@@ -563,7 +563,7 @@ namespace StarGyre
             links = new Transform[Strands, n];
             for (int s = 0; s < Strands; s++)
                 for (int i = 0; i < n; i++)
-                    links[s, i] = MeshKit.Child(transform, "Spark", MeshKit.Octa(0.5f, 0.5f, 0.5f), Look.Glow(s % 2 == 0 ? light : white, s % 2 == 0 ? 2.6f : 2f), Vector3.zero, Vector3.zero).transform;
+                    links[s, i] = Blaze.Beam(transform, "Spark", s % 2 == 0 ? light : white);
             Throw();
         }
 
@@ -590,10 +590,10 @@ namespace StarGyre
                     if (i > 0)
                     {
                         Transform l = links[s, i - 1];
-                        l.localPosition = (from + to) * 0.5f;
+                        l.localPosition = from;
                         l.localRotation = Quaternion.LookRotation(to - from, Vector3.back);
-                        float w = Random.Range(0.012f, 0.034f);
-                        l.localScale = new Vector3(w, w, (to - from).magnitude * 1.4f);
+                        float w = Random.Range(0.005f, 0.012f);
+                        l.localScale = new Vector3(w, w, (to - from).magnitude * 1.2f);
                     }
                     from = to;
                 }

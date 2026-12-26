@@ -81,6 +81,7 @@ namespace StarGyre
             // than the glowing one in places, so the glow shows through its gaps.
             coreR = MeshKit.Child(model, "Core", MeshKit.Ico(radius * 0.92f, 1, 0f), Look.Glow(Molten, 2.6f), Vector3.zero, Vector3.zero).GetComponent<MeshRenderer>();
             crustR = MeshKit.Child(model, "Crust", MeshKit.Ico(radius, 1, 0.38f, Random.Range(0, 6)), Look.Lit(Crust, 0.15f), Vector3.zero, Random.rotation.eulerAngles).GetComponent<MeshRenderer>();
+            Blaze.Shot(transform, "Fire", Molten, radius * 0.6f, 5f, 1.6f);
             if (big)
                 MeshKit.Child(model, "Plate", MeshKit.Ico(radius * 0.55f, 0, 0.3f, 2), Look.Lit(Crust), new Vector3(radius * 0.6f, 0.2f, 0f), Vector3.zero);
 

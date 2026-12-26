@@ -32,7 +32,7 @@ namespace StarGyre
         sealed class Bolt
         {
             public Transform T;
-            public MeshRenderer R;
+           
             public Vector3 Pos, Dir;
             public float Left;
             public Ship Target;
@@ -58,17 +58,16 @@ namespace StarGyre
                 Respawn(s, Random.Range(10f, 180f));
             }
             bolts = new Bolt[BoltCount];
-            Mesh boltMesh = MeshKit.Octa(0.11f, 0.11f, 1.9f);
             for (int i = 0; i < BoltCount; i++)
             {
-                GameObject go = MeshKit.Make("Bolt", boltMesh, Look.Glow(Crimson, 3f), transform);
+                GameObject go = Blaze.Shot(transform, "Bolt", Crimson, 0.13f, 8f, 0f).gameObject;
                 go.SetActive(false);
-                bolts[i] = new Bolt { T = go.transform, R = go.GetComponent<MeshRenderer>() };
+                bolts[i] = new Bolt { T = go.transform };
             }
             beams = new Transform[2];
             for (int i = 0; i < beams.Length; i++)
             {
-                beams[i] = MeshKit.Make("Beam", MeshKit.Box(new Vector3(0.5f, 0.5f, 1f)), Look.Glow(i == 0 ? Crimson : Azure, 3.5f), transform).transform;
+                beams[i] = Blaze.Beam(transform, "Beam", i == 0 ? Crimson : Azure);
                 beams[i].gameObject.SetActive(false);
             }
         }
@@ -228,10 +227,10 @@ namespace StarGyre
                 Vector3 a = from.T.localPosition, c = to.T.localPosition;
                 Vector3 d = c - a;
                 if (d.sqrMagnitude < 1f) { beams[i].gameObject.SetActive(false); continue; }
-                beams[i].localPosition = (a + c) * 0.5f;
+                beams[i].localPosition = a;
                 beams[i].localRotation = Quaternion.LookRotation(d.normalized);
                 float w = 0.3f + Mathf.PerlinNoise(Time.time * 9f, i) * 0.4f;
-                beams[i].localScale = new Vector3(w, w, d.magnitude);
+                beams[i].localScale = new Vector3(w * 0.25f, w * 0.25f, d.magnitude);
             }
 
             // Far-off ships dying, and the rumble of it.
@@ -273,7 +272,7 @@ namespace StarGyre
             b.Dir = d / dist;
             b.Left = dist / 110f;
             b.Target = target;
-            b.R.sharedMaterial = Look.Glow(s.Side == 0 ? Crimson : Azure, 3f);
+            Blaze.Recolour(b.T, s.Side == 0 ? Crimson : Azure);
             b.T.gameObject.SetActive(true);
         }
     }

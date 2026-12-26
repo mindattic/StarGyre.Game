@@ -1034,7 +1034,7 @@ namespace StarGyre
             int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 1.7f));
             var l = new Line { P = new Vector3[n + 1], L = new Transform[n] };
             for (int i = 0; i <= n; i++) l.P[i] = Vector3.Lerp(a, b, i / (float)n);
-            for (int i = 0; i < n; i++) l.L[i] = MeshKit.Child(transform, "Bolt", MeshKit.Octa(0.5f, 0.5f, 0.5f), Look.Glow(lines.Count % 2 == 0 ? color : Color.Lerp(color, Color.white, 0.6f), 3f), Vector3.zero, Vector3.zero).transform;
+            for (int i = 0; i < n; i++) l.L[i] = Blaze.Beam(transform, "Bolt", lines.Count % 2 == 0 ? color : Color.Lerp(color, Color.white, 0.6f));
             lines.Add(l);
         }
 
@@ -1061,10 +1061,10 @@ namespace StarGyre
                 {
                     Vector3 to = l.P[i + 1] + (i + 1 < l.L.Length ? Random.insideUnitSphere * loose : Vector3.zero), d = to - from;
                     if (l.L[i].gameObject.activeSelf != width > 0f) l.L[i].gameObject.SetActive(width > 0f);
-                    l.L[i].localPosition = (from + to) * 0.5f;
+                    l.L[i].localPosition = from;
                     if (d.sqrMagnitude > 1e-4f) l.L[i].localRotation = Quaternion.LookRotation(d, Vector3.back);
                     float w = width * Random.Range(0.6f, 1.3f);
-                    l.L[i].localScale = new Vector3(w, w, d.magnitude * 1.45f);
+                    l.L[i].localScale = new Vector3(w * 0.5f, w * 0.5f, d.magnitude * 1.2f);
                     from = to;
                 }
             }

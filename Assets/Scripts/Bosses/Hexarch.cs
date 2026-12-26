@@ -659,10 +659,8 @@ namespace StarGyre
         {
             HexBeams b = New<HexBeams>(parent, "Six Beams", 1.2f, times * On + (times - 1) * Off, false);
             b.from = from; b.rate = rate; b.owner = owner; b.source = source; b.color = color;
-            Mesh beam = Foundry.Lathe("hex beam", 10, new Vector2(0f, 0f), new Vector2(0f, 0.6f), new Vector2(0.02f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-            Mesh ring = Foundry.Lathe("hex beam ring", 6, new Vector2(-0.5f, 0.7f), new Vector2(0f, 1f), new Vector2(0.5f, 0.7f));
-            for (int i = 0; i < 6; i++) b.beams[i] = MeshKit.Child(b.transform, "Beam", beam, Look.Glow(color, 2.3f), Vector3.zero, Vector3.zero).transform;
-            for (int k = 0; k < b.rings.Length; k++) b.rings[k] = MeshKit.Child(b.transform, "Pulse", ring, Look.Glow(new Color(0.8f, 0.75f, 1f), 1.9f), Vector3.zero, Vector3.zero).transform;
+            for (int i = 0; i < 6; i++) b.beams[i] = Blaze.Beam(b.transform, "Beam", color);
+            for (int k = 0; k < b.rings.Length; k++) b.rings[k] = Blaze.Shot(b.transform, "Pulse", color, 0.5f, 3f, 0.4f);
             b.Draw(0f);
             return b;
         }

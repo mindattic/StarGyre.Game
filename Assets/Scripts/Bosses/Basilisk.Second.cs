@@ -459,10 +459,9 @@ namespace StarGyre
             FlankFire f = New<FlankFire>(parent, "Flank Fire", warn, beat * (beats.Length - 1) + Burn, false);
             f.beats = (int[])beats.Clone(); f.from = from; f.beat = beat; f.port = port; f.color = color;
             for (int i = 0; i < Slots; i++) f.marks[i] = Mark(f.transform, from + (i + 0.5f) * Slot, Slot * 0.46f);
-            Mesh dart = Foundry.Lathe("port shell", 6, new Vector2(-0.35f, 0f), new Vector2(0f, 0.17f), new Vector2(1.9f, 0f));
             for (int i = 0; i < f.shells.Length; i++)
             {
-                f.shells[i] = MeshKit.Child(f.transform, "Shell", dart, Look.Glow(color, 2.2f), Vector3.zero, Vector3.zero).transform;
+                f.shells[i] = Blaze.Shot(f.transform, "Shell", color, 0.3f, 5f);
                 f.shells[i].gameObject.SetActive(false);
             }
             f.Draw(0f);

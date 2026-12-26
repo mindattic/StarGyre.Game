@@ -154,7 +154,13 @@ namespace StarGyre
         }
 
         /// <summary>The burning light of an enemy shot, flying along the node's forward. Add it after anything is welded.</summary>
-        public static Transform Bolt(Transform on, Vector3 at, float size) => MeshKit.Child(on, "Bolt", Signals.BoltMesh, Signals.Bolt, at, Vector3.zero, size).transform;
+        public static Transform Bolt(Transform on, Vector3 at, float size) 
+        {
+            Transform t = Blaze.Shot(on, "Bolt", Look.EnemyShot, 0.32f, 5f);
+            t.localPosition = at;
+            t.localScale = Vector3.one * size;
+            return t;
+        }
     }
 
     /// <summary>

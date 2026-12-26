@@ -1360,7 +1360,7 @@ namespace StarGyre
             {
                 bool red = i % 2 == 0;
                 // Drawn out to a point behind.
-                Transform t = Forms.Put(live.transform, "Tracer", new Sculpt().Tube(new[] { new Vector3(0f, 0f, 1.1f), new Vector3(0f, 0f, 0.6f), new Vector3(0f, 0f, -4.6f) }, new[] { 0f, 0.26f, 0f }, 5), Look.Glow(red ? new Color(1f, 0.24f, 0.1f) : new Color(0.22f, 0.6f, 1f), 2.1f));
+                Transform t = Blaze.Shot(live.transform, "Tracer", red ? new Color(1f, 0.24f, 0.1f) : new Color(0.22f, 0.6f, 1f), 0.26f, 9f, 0.3f);
                 t.gameObject.SetActive(false);
                 live.tracers.Add(new Tracer { T = t });
             }
@@ -1480,7 +1480,7 @@ namespace StarGyre
                 s.Rod(new Vector3(0f, 0f, -0.32f), new Vector3(0f, 0f, -0.4f), 0.026f, 6, 0f);
             });
             Act01A.Weld(shell, "shell-fins", Skins.Grown(Surface.Plate, Yard.Dark * 1.4f, 0.7f, 0.06f), s => { for (int k = 0; k < 4; k++) { float a = k * Mathf.PI * 0.5f; s.Box(Yard.At(a, 0.15f, 0.24f), new Vector3(0.1f, 0.02f, 0.16f), Forge.Turn(a * Mathf.Rad2Deg)); } });
-            Act01A.Weld(shell, "shell-tail-" + c, Look.Glow(Fire[c], 1.2f), s => s.Tube(new[] { new Vector3(0f, 0f, 0.26f), new Vector3(0f, 0f, 0.4f), new Vector3(0f, 0f, 0.95f) }, new[] { 0.07f, 0.055f, 0f }, 6));
+            Blaze.Shot(shell, "Fire", Fire[c], 0.1f, 5f).localPosition = new Vector3(0f, 0f, 0.3f);
             return shell;
         }
     }
@@ -1614,7 +1614,7 @@ namespace StarGyre
         const float X = -11.5f;
         Transform pair;
         readonly Transform[] turrets = new Transform[2], arms = new Transform[4];
-        readonly MeshRenderer[] beams = new MeshRenderer[2];
+        readonly Transform[,] beams = new Transform[2, 2];
         readonly float[] fire = { 0.5f, 1.1f }, shot = new float[2];
         float z = 150f;
 
@@ -1643,7 +1643,13 @@ namespace StarGyre
                 Transform g = turrets[e] = Smith.Node(p, "Turret", new Vector3(e == 0 ? -8.6f : -5.4f, e == 0 ? 1.2f : -2.6f, e == 0 ? 9f : -11.5f));
                 Forms.Put(p, "Barbette", new Sculpt().Lathe(new[] { new Vector2(2.3f, -4f), new Vector2(2.1f, 0f), new Vector2(0f, 0.1f) }, 10, g.localPosition, Quaternion.identity), Yard.Plate(Yard.Iron, 2.2f));
                 Forms.Put(g, "Gunhouse", new Sculpt().Box(new Vector3(0f, 0.8f, 0f), new Vector3(3.4f, 1.5f, 3.4f)).Box(new Vector3(0f, 1.2f, 1.4f), new Vector3(2.8f, 0.9f, 1.4f), Quaternion.Euler(24f, 0f, 0f)).Rod(new Vector3(-0.7f, 0.9f, 1.4f), new Vector3(-0.7f, 0.9f, 6.4f), 0.26f).Rod(new Vector3(0.7f, 0.9f, 1.4f), new Vector3(0.7f, 0.9f, 6.4f), 0.26f), Yard.Plate((e == 0 ? Yard.RedPaint : Yard.BluePaint) * 0.9f, 2f));
-                beams[e] = Forms.Put(g, "Fire", new Sculpt().Tube(new[] { new Vector3(-0.7f, 0.9f, 6.4f), new Vector3(-0.7f, 0.9f, 8f), new Vector3(-0.7f, 0.9f, 60f) }, new[] { 0.1f, 0.3f, 0f }, 5).Tube(new[] { new Vector3(0.7f, 0.9f, 6.4f), new Vector3(0.7f, 0.9f, 8f), new Vector3(0.7f, 0.9f, 60f) }, new[] { 0.1f, 0.3f, 0f }, 5), Look.Glow(e == 0 ? new Color(1f, 0.25f, 0.1f) : new Color(0.25f, 0.6f, 1f), 1.9f)).GetComponent<MeshRenderer>();
+                for (int b = 0; b < 2; b++)
+                {
+                    Transform l = beams[e, b] = Blaze.Beam(g, "Fire", e == 0 ? new Color(1f, 0.45f, 0.2f) : new Color(0.4f, 0.75f, 1f));
+                    l.localPosition = new Vector3(b * 1.4f - 0.7f, 0.9f, 6.4f);
+                    l.localScale = new Vector3(0.22f, 0.22f, 54f);
+                    l.gameObject.SetActive(false);
+                }
             }
             // The wreckage they are cut out of: sprung frames and a slab of armour along the seam, lamps clamped to it.
             var scrap = new Sculpt(); var lamps = new Sculpt();
@@ -1685,7 +1691,7 @@ namespace StarGyre
                     fire[e] = 1.15f + 0.4f * e; shot[e] = 0.14f;
                     if (z < 90f && z > -10f) { AudioHub.I.Play(Sfx.Boom, 0.4f, 0.7f + 0.2f * e); Vfx.I.Wake(turrets[e].TransformPoint(new Vector3(0f, 0.9f, 7f)), e == 0 ? new Color(1f, 0.45f, 0.2f) : new Color(0.4f, 0.75f, 1f), 3f); }
                 }
-                beams[e].enabled = shot[e] > 0f;
+                for (int b = 0; b < 2; b++) beams[e, b].gameObject.SetActive(shot[e] > 0f);
             }
             if (z < -45f) Destroy(gameObject);
         }

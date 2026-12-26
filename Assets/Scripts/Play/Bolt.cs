@@ -15,7 +15,6 @@ namespace StarGyre
         Color color;
         MeshRenderer mark;
         readonly Transform[] links = new Transform[All];
-        readonly MeshRenderer[] linkR = new MeshRenderer[All];
         readonly Vector3[] at = new Vector3[Joints + 1];
         static Mesh markMesh;
         float reroll;
@@ -30,12 +29,10 @@ namespace StarGyre
             b.color = color;
             if (markMesh == null) markMesh = MeshKit.Arc(0.86f, 1.14f, -Half, Half * 2f, 10, 0.02f);
             b.mark = MeshKit.Child(go.transform, "Mark", markMesh, Look.Glow(Look.Danger, 1.6f), new Vector3(0f, 0f, 0.4f), new Vector3(0f, 0f, b.angle * Mathf.Rad2Deg), Tunnel.RingRadius).GetComponent<MeshRenderer>();
-            Mesh box = MeshKit.Box(Vector3.one);
             for (int i = 0; i < All; i++)
             {
-                b.links[i] = MeshKit.Make("Link", box, Look.Glow(color, 5f), go.transform).transform;
-                b.linkR[i] = b.links[i].GetComponent<MeshRenderer>();
-                b.linkR[i].enabled = false;
+                b.links[i] = Blaze.Beam(go.transform, "Link", color);
+                b.links[i].gameObject.SetActive(false);
             }
             return b;
         }
@@ -70,11 +67,11 @@ namespace StarGyre
 
         void Link(int i, Vector3 from, Vector3 to, float width, bool on)
         {
-            linkR[i].enabled = on;
+            links[i].gameObject.SetActive(on);
             Vector3 d = to - from;
-            links[i].position = (from + to) * 0.5f;
+            links[i].position = from;
             if (d.sqrMagnitude > 1e-6f) links[i].rotation = Quaternion.LookRotation(d);
-            links[i].localScale = new Vector3(width, width, d.magnitude * 1.04f);
+            links[i].localScale = new Vector3(width * 0.5f, width * 0.5f, d.magnitude * 1.2f);
         }
 
         public override void Tick(float dt, Game game)

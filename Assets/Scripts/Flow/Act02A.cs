@@ -544,7 +544,7 @@ namespace StarGyre
                 Transform t = new GameObject("Round").transform;
                 t.SetParent(go.transform, false);
                 Color c = i % 2 == 0 ? new Color(1f, 0.32f, 0.16f) : new Color(0.25f, 0.6f, 1f);
-                MeshKit.Child(t, "Streak", MeshKit.Pyramid(5, 0.42f, 9f), Look.Glow(c, 2.4f), Vector3.zero, new Vector3(-90f, 0f, 0f));
+                Blaze.Shot(t, "Streak", c, 0.4f, 9f, 0.4f);
                 t.gameObject.SetActive(false);
                 w.rounds[i] = new Round { T = t };
             }
@@ -823,14 +823,7 @@ namespace StarGyre
                 Transform t = new GameObject("Shot").transform;
                 t.SetParent(transform, false);
                 t.position = v.From[i];
-                Quaternion back = Quaternion.FromToRotation(Vector3.up, (v.From[i] - v.To[i]).normalized);
-                Act01A.Weld(t, "broadside-shell", Skins.Of(Surface.Plate, new Color(0.34f, 0.2f, 0.19f), 1.6f, 0.2f), s =>
-                {
-                    s.Lump(Vector3.zero, Vector3.one * Shot, Quaternion.identity, 0.02f, 10, 7);
-                    for (int k = 0; k < 10; k++) { float q = k * Tunnel.TwoPi / 10f; s.Box(new Vector3(Mathf.Cos(q), 0f, Mathf.Sin(q)) * Shot * 0.97f, new Vector3(0.24f, 0.4f, 0.5f), Quaternion.Euler(0f, -q * Mathf.Rad2Deg, 0f)); }
-                }).transform.localRotation = back * Quaternion.Euler(24f, 40f * i, 0f);
-                MeshKit.Child(t, "Glow", MeshKit.Ico(Shot * 0.62f, 1), Look.Glow(Hot, 1.9f), new Vector3(0f, 0f, -Shot * 0.5f), Vector3.zero);
-                MeshKit.Child(t, "Tail", MeshKit.Pyramid(6, Shot * 0.62f, 9f), Look.Glow(Hot, 1.2f), Vector3.zero, Vector3.zero).transform.localRotation = back;
+                Blaze.Shot(t, "Shell", Hot, Shot * 0.62f, 5f, 2f);
                 v.Ball[i] = t;
                 if (i % 2 == 0) Vfx.I.Fireball(v.From[i], 1.1f, new Color(1f, 0.62f, 0.25f));
             }

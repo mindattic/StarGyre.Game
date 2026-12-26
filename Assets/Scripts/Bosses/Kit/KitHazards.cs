@@ -55,7 +55,7 @@ namespace StarGyre
             go.transform.SetParent(parent, false);
             var o = go.AddComponent<ReturnOrb>();
             o.Angle = Tunnel.Wrap(angle); o.z = z; o.speed = speed; o.need = Mathf.Max(1, hits); o.color = color; o.home = home; o.arrived = arrived;
-            o.orb = MeshKit.Child(go.transform, "Orb", Signals.BoltMesh, Signals.BoltOf(color), Vector3.zero, new Vector3(0f, 180f, 0f), 1.8f).transform;      // a ball of burning light, its tail behind it
+            o.orb = Blaze.Shot(go.transform, "Orb", color, 0.62f, 4f, 1.6f);
             Signals.Tint(Signals.Light(go.transform, "Halo", Look.HaloCard, new Vector3(0f, 0f, 0.4f), 4f), color * 1.2f);
             o.transform.position = Tunnel.Point(o.Angle, z);
             return o;
@@ -85,8 +85,7 @@ namespace StarGyre
             AudioHub.I.Play(Sfx.Hit, 0.4f, 1f + 0.8f * hits / need);
             if (hits < need) return true;
             Returning = true;
-            orb.GetComponent<MeshRenderer>().sharedMaterial = Signals.BoltOf(Color.white);
-            orb.localRotation = Quaternion.identity;        // home again, and its tail turned about
+            Blaze.Recolour(orb, Color.white);
             AudioHub.I.Play(Sfx.PowerUp, 0.6f, 1.4f);
             return true;
         }

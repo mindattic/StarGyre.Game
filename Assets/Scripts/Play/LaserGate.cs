@@ -19,7 +19,7 @@ namespace StarGyre
         float[] angles;
         Transform pivot;
         Transform[] beams;
-        MeshRenderer[] beamR, lampR;
+        MeshRenderer[] lampR;
 
         /// <summary>
         /// count: lasers (1-6), spread evenly from start (radians); speed: how fast it comes; turn: how fast the gate
@@ -52,7 +52,6 @@ namespace StarGyre
         {
             int n = angles.Length;
             beams = new Transform[n];
-            beamR = new MeshRenderer[n];
             var rig = new Works(Place.Stuff(Kin.Truss));
             rig.Wedge(Works.Dark, 0f, Tunnel.TwoPi, Outer + 0.03f, Outer + 0.13f, -0.16f, -0.02f);
             lampR = new MeshRenderer[n];
@@ -60,7 +59,6 @@ namespace StarGyre
             for (int i = 0; i < n; i++)
             {
                 float a = angles[i];
-                Quaternion along = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg - 90f);   // local Y points outward
                 // An emitter on the ring: its carriage, a barrel pointing in, and a coil round it.
                 Vector3 way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
                 float deg = a * Mathf.Rad2Deg;
@@ -69,12 +67,10 @@ namespace StarGyre
                 GameObject lamp = MeshKit.Make("Lamp", MeshKit.Box(new Vector3(0.08f, 0.06f, 0.08f)), Look.Glow(LampColor, 3f), pivot);
                 lamp.transform.localPosition = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (Outer + 0.1f) + new Vector3(0f, 0f, -0.25f);
                 lampR[i] = lamp.GetComponent<MeshRenderer>();
-                GameObject beam = MeshKit.Make("Laser", MeshKit.Box(Vector3.one), Look.Glow(BeamColor, 3.5f), pivot);
-                beam.transform.localPosition = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * mid;
-                beam.transform.localRotation = along;
-                beam.transform.localScale = new Vector3(0.05f, len, 0.05f);
-                beams[i] = beam.transform;
-                beamR[i] = beam.GetComponent<MeshRenderer>();
+                beams[i] = Blaze.Beam(pivot, "Laser", BeamColor);
+                beams[i].localPosition = way * (mid - len * 0.5f);
+                beams[i].localRotation = Quaternion.LookRotation(way, Vector3.forward);
+                beams[i].localScale = new Vector3(0.01f, 0.01f, len * 1.15f);
             }
             rig.Done("Emitters", pivot);
             new Works(Place.Stuff(Kin.Plate)).Frame(Place.Reach, Place.Open).Done("Frame", transform);
@@ -105,11 +101,8 @@ namespace StarGyre
             bool warn = !lit && t > period - period * (1f - duty) * 0.35f;
             for (int i = 0; i < beams.Length; i++)
             {
-                float w = lit ? 0.16f : 0.035f;
-                Vector3 s = beams[i].localScale;
-                beams[i].localScale = new Vector3(w, s.y, w);
-                float glow = lit ? 1f : 0.22f;
-                Look.Fade(beamR[i], BeamColor * 3.5f, Color.black, Mathf.Min(0.999f, f * glow));
+                float w = lit ? 0.055f : 0.004f;
+                beams[i].localScale = new Vector3(w, w, beams[i].localScale.z);
                 float lamp = warn ? (Mathf.Repeat(Time.time * 14f, 1f) < 0.5f ? 1f : 0.15f) : (lit ? 1f : 0.3f);
                 Look.Fade(lampR[i], LampColor * 3f, Color.black, Mathf.Min(0.999f, f * lamp));
             }

@@ -185,6 +185,9 @@ namespace StarGyre
             return m;
         }
 
+        /// <summary>For particles that each show one of the four small clouds of the sheet (RSG-T332). <see cref="Cloud"/> is for cards only: on a particle it fills the whole square.</summary>
+        public static Material Puffs(Color c) => StillCloud(c, true);
+
         static Material StillCloud(Color c, bool glowing)
         {
             Material m = Smoke();

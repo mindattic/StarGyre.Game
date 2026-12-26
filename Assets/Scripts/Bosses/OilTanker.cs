@@ -624,8 +624,7 @@ namespace StarGyre
             model = Slipway.Joint(transform, "Model");
             if (kind == Kind.Cannonball)
             {
-                Slipway.Bit(model, "Shell", Slipway.Turned("lob shell", 12, -0.55f, 0f, -0.5f, 0.42f, -0.2f, 0.55f, 0.3f, 0.5f, 0.62f, 0.26f, 0.72f, 0f), Skins.Of(Surface.Plate, new Color(0.2f, 0.19f, 0.19f), 0.8f, 0.03f));
-                Slipway.Bit(model, "Band", Slipway.Turned("lob band", 12, -0.26f, 0.5f, -0.22f, 0.6f, 0f, 0.6f, 0.04f, 0.5f), Look.Glow(Fire, 1.8f));
+                Blaze.Shot(model, "Shell", Fire, 0.55f, 5f, 1.8f);
             }
             else
             {

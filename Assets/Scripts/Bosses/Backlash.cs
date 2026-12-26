@@ -655,11 +655,9 @@ namespace StarGyre
             s.ship = ship; s.boom = boom; s.angle = Tunnel.Wrap(angle); s.back = back; s.from = ship.MuzzleOf(boom);
             Color c = back ? new Color(1f, 0.24f, 0.06f) : new Color(0.1f, 0.9f, 0.75f);
             s.shell = Smith.Node(s.transform, "Shell", Vector3.zero);
-            MeshKit.Child(s.shell, "Jacket", Turned("reverse shell", 10, -0.8f, 0f, -0.8f, 0.2f, -0.1f, 0.3f, 0.5f, 0.24f, 1f, 0.05f, 1f, 0f), Look.Glow(c, 1.8f), Vector3.zero, Vector3.zero);
-            MeshKit.Child(s.shell, "Band", Turned("reverse shell band", 10, -0.12f, 0.29f, -0.08f, 0.36f, 0.08f, 0.36f, 0.12f, 0.29f), Look.Glow(Color.Lerp(c, Color.white, 0.7f), 2f), Vector3.zero, Vector3.zero);
+            Blaze.Shot(s.shell, "Fire", c, 0.34f, 5f, 1.4f);
             s.flash = MeshKit.Child(s.transform, "Flash", Look.HaloCard, Look.Halo(c, 1.6f), Vector3.zero, Vector3.zero, 1f).transform;
-            Mesh shard = Turned("reverse shard", 5, -0.5f, 0f, 0f, 0.07f, 0.6f, 0f);
-            for (int i = 0; i < Shards; i++) s.shards[i] = MeshKit.Child(s.transform, "Shard", shard, Look.Glow(Color.Lerp(c, Color.white, 0.3f), 2f), Vector3.zero, Vector3.zero).transform;
+            for (int i = 0; i < Shards; i++) s.shards[i] = Blaze.Shot(s.transform, "Shard", c, 0.11f, 5f, 0.5f);
             s.mark = Mark(s.transform, s.angle, Half);
             s.Draw(0f);
             return s;

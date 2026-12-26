@@ -140,7 +140,7 @@ namespace StarGyre
             BuildYoke();
             for (int s = 0; s < 2; s++) { BuildProng(s); BuildGun(s); }
             for (int i = 0; i < 4; i++) BuildVane(i);
-            for (int i = 0; i < arcs.Length; i++) arcs[i] = Smith.Bit(transform, "Arc", MeshKit.Octa(0.06f, 0.5f, 0.06f), Look.Glow(Ice, 2.2f));
+            for (int i = 0; i < arcs.Length; i++) arcs[i] = Blaze.Beam(transform, "Arc", Ice);
             frame = Bones.Hang(ship, 0.7f, 0.6f);
             frame.Breath = 0.18f; frame.Roll = 1.3f;
             Guard(core = new Timed(1.4f), Core);
@@ -312,7 +312,7 @@ namespace StarGyre
         void Heat(Color c, float glow)
         {
             foreach (MeshRenderer v in veins) if (v != null) v.sharedMaterial = Look.Glow(c, glow);
-            foreach (Transform a in arcs) a.GetComponent<MeshRenderer>().sharedMaterial = Look.Glow(c, 2.2f);
+            foreach (Transform a in arcs) Blaze.Recolour(a, c);
         }
 
         protected override IEnumerator HalfTime()
@@ -368,9 +368,9 @@ namespace StarGyre
                 if (!on) continue;
                 Vector3 next = Vector3.Lerp(from, to, (i + 1f) / arcs.Length);
                 if (i < arcs.Length - 1) next += new Vector3(0f, Random.Range(-0.8f, 0.8f), Random.Range(-0.4f, 0.4f));
-                arcs[i].position = (was + next) * 0.5f;
-                arcs[i].rotation = Quaternion.FromToRotation(Vector3.up, next - was);
-                arcs[i].localScale = new Vector3(1f, (next - was).magnitude * 1.1f, 1f);
+                arcs[i].position = was;
+                arcs[i].rotation = Quaternion.LookRotation(next - was);
+                arcs[i].localScale = new Vector3(0.06f, 0.06f, (next - was).magnitude * 1.2f);
                 was = next;
             }
         }
@@ -1538,7 +1538,7 @@ namespace StarGyre
     public sealed class AirColumn : Standing
     {
         const float Wide = 1.2f, Wing = 1.35f, Chip = 0.3f;       // half the column, half the ship, and the largest of the rock, metres
-        static Mesh gust, thin;
+        static Mesh gust;
         System.Func<Vector3> muzzle;
         float angle;
         Transform line, outer, inner, thread;
@@ -1549,11 +1549,11 @@ namespace StarGyre
         {
             AirColumn c = New<AirColumn>(parent, "Air Column", warn, hold, true);
             c.angle = Tunnel.Wrap(angle); c.muzzle = muzzle;
-            if (gust == null) { gust = Gust(); thin = MeshKit.Prism(8, 1f, 1f); }
+            if (gust == null) gust = Gust();
             c.line = Smith.Node(c.transform, "Line");
             c.outer = MeshKit.Child(c.line, "Gust", gust, Look.Halo(color, 1.5f), Vector3.zero, Vector3.zero).transform;
             c.inner = MeshKit.Child(c.line, "Gust", gust, Look.Halo(Color.white, 1.3f), Vector3.zero, Vector3.zero).transform;
-            c.thread = MeshKit.Child(c.line, "Thread", thin, Look.Glow(color, 1.5f), new Vector3(0f, 0f, 0.5f), Vector3.zero).transform;
+            c.thread = Blaze.Beam(c.line, "Thread", color);
             Material rock = Skins.Of(Surface.Rock, new Color(0.3f, 0.26f, 0.36f), 1f, 0.1f);
             for (int i = 0; i < c.chips.Length; i++) c.chips[i] = MeshKit.Child(c.transform, "Rock", MeshKit.Octa(0.13f, 0.2f, 0.1f), rock, Vector3.zero, Vector3.zero).transform;
             c.mark = Mark(c.transform, angle, Wide / Tunnel.RingRadius);

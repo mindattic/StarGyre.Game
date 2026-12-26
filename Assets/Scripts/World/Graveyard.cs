@@ -138,11 +138,10 @@ namespace StarGyre
                 PlaceTurret(i, Random.Range(10f, FarMax), true);
             }
 
-            Mesh boltMesh = MeshKit.Octa(0.1f, 0.1f, 1.45f);
             bolts = new Bolt[BoltCount];
             for (int i = 0; i < BoltCount; i++)
             {
-                GameObject go = MeshKit.Make("Bolt", boltMesh, Look.Glow(i % 2 == 0 ? Crimson : Azure, 3f), transform);
+                GameObject go = Blaze.Shot(transform, "Bolt", i % 2 == 0 ? Crimson : Azure, 0.12f, 7f, 0f).gameObject;
                 go.SetActive(false);
                 bolts[i] = new Bolt { T = go.transform };
             }

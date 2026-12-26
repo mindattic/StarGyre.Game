@@ -614,12 +614,11 @@ namespace StarGyre
             c.muzzles = muzzles; c.first = first; c.way = way; c.quiet = quiet; c.gap = gap; c.color = color; c.fire = fire;
             c.faint = Look.Glow(color * 0.4f, 0.5f); c.bright = Look.Glow(color, 1.3f);
             Mesh ray = Foundry.Lathe("reckoner ray", 6, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-            Mesh slug = Foundry.Lathe("reckoner slug", 10, new Vector2(-1f, 0f), new Vector2(-0.6f, 0.3f), new Vector2(0.4f, 0.8f), new Vector2(0.8f, 0.6f), new Vector2(1f, 0f));
             for (int k = 0; k < Bays; k++)
             {
                 if (c.IsQuiet(k)) continue;
                 c.rays[k] = MeshKit.Child(c.transform, "Ray", ray, c.faint, Vector3.zero, Vector3.zero).transform;
-                c.slugs[k] = MeshKit.Child(c.transform, "Slug", slug, Look.Glow(color, 2.6f), Vector3.zero, Vector3.zero).transform;
+                c.slugs[k] = Blaze.Shot(c.transform, "Slug", color, 0.52f, 4f, 1.6f);
             }
             c.Draw(0f);
             return c;
@@ -698,10 +697,8 @@ namespace StarGyre
         {
             SiegeBeam s = New<SiegeBeam>(parent, "Siege Beam", warn, hold, false);
             s.muzzle = muzzle; s.from = from; s.rate = rate; s.color = color;
-            Mesh tube = Foundry.Lathe("siege beam", 12, new Vector2(0f, 0f), new Vector2(0f, 0.4f), new Vector2(0.06f, 0.7f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-            Mesh pulse = Foundry.Lathe("siege pulse", 12, new Vector2(-0.5f, 0.7f), new Vector2(0f, 1f), new Vector2(0.5f, 0.7f));
-            s.beam = MeshKit.Child(s.transform, "Beam", tube, Look.Glow(color, 2.2f), Vector3.zero, Vector3.zero).transform;
-            for (int k = 0; k < s.pulses.Length; k++) s.pulses[k] = MeshKit.Child(s.transform, "Pulse", pulse, Look.Glow(new Color(1f, 0.75f, 0.4f), 2.4f), Vector3.zero, Vector3.zero).transform;
+            s.beam = Blaze.Beam(s.transform, "Beam", color);
+            for (int k = 0; k < s.pulses.Length; k++) s.pulses[k] = Blaze.Shot(s.transform, "Pulse", new Color(1f, 0.6f, 0.25f), 0.6f, 3f, 0.6f);
             s.Draw(0f);
             return s;
         }
@@ -737,7 +734,7 @@ namespace StarGyre
             {
                 float u = Mathf.Repeat(Age * 1.9f + k / (float)pulses.Length, 1f), r = w * Mathf.Lerp(0.8f, 1.08f, u);
                 pulses[k].SetPositionAndRotation(a + d * u, beam.rotation);
-                pulses[k].localScale = new Vector3(r, r, 0.3f);
+                pulses[k].localScale = Vector3.one * r;
             }
             if (Random.value < dt * 40f) Effects.I.Sparks(Target, color, 2);
         }

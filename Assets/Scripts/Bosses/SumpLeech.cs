@@ -382,8 +382,7 @@ namespace StarGyre
                 r.transform.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
                 r.enabled = false;
             }
-            Mesh gout = Foundry.Lathe("slick gout", 8, new Vector2(-1.6f, 0f), new Vector2(-0.6f, 0.26f), new Vector2(0.2f, 0.5f), new Vector2(0.7f, 0.36f), new Vector2(0.9f, 0f));
-            for (int i = 0; i < p.Gouts.Length; i++) p.Gouts[i] = MeshKit.Child(transform, "Gout", gout, Look.Glow(Coolant, 0.7f), from, Vector3.zero, 0.4f).transform;
+            for (int i = 0; i < p.Gouts.Length; i++) p.Gouts[i] = Blaze.Shot(transform, "Gout", Coolant, 0.5f, 3f);
             patches.Add(p);
         }
 

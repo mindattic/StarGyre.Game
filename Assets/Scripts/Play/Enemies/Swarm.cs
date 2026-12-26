@@ -30,7 +30,10 @@ namespace StarGyre
             for (int s = -1; s <= 1; s += 2)
                 Kitbash.Of("NightAye_WingTip").Fit(0.8f).Pivot(0f, -1f, 0f).Mirror(s < 0).Paint(Livery.Blue, Color.white, 0f).Put(root, new Vector3(s * 0.1f, 0f, -0.2f), new Vector3(0f, 0f, s * -72f));
             // Its flame doesn't move, so that the whole of it is a couple of meshes.
-            MeshKit.Child(root, "Flame", MeshKit.Pyramid(5, 0.13f, 0.9f), Look.Glow(Teal, 2f), new Vector3(0f, 0f, -0.6f), new Vector3(-90f, 0f, 0f));
+            Transform flame = Blaze.Rush(root, Teal);
+            flame.localPosition = new Vector3(0f, 0f, -0.6f);
+            flame.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            flame.localScale = new Vector3(0.1f, 0.1f, 0.9f);
             FoeArt.Weld(root);
         }
 

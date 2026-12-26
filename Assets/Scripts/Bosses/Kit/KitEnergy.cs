@@ -91,58 +91,23 @@ namespace StarGyre
     {
         const int Surges = 4;
         float angle, half, wide;
-        Transform tube, line;
-        MeshRenderer mark, body;
-        // Not solid, it is light: a wide glow, the column itself, and its hot middle, with a glare where it lands.
-        static readonly Vector3[] Shape = { new Vector3(3.8f, 0.3f, 0f), new Vector3(2.7f, 1.05f, 0.05f), new Vector3(1.1f, 2.1f, 0.85f) };
-        readonly MeshRenderer[] layers = new MeshRenderer[3], glare = new MeshRenderer[2], pulse = new MeshRenderer[Surges];
-        readonly Transform[] surge = new Transform[Surges];
-        Color color;
-        static Mesh tubeMesh;
+        Transform line, fire;
+        MeshRenderer mark;
 
         public static Downpour Create(Transform parent, Vector3 from, float angle, float half, float warn, float hold, bool solid, Color color)
         {
             Downpour d = New<Downpour>(parent, "Column", warn, hold, solid);
-            d.angle = Tunnel.Wrap(angle); d.half = half; d.wide = Mathf.Sin(half) * Tunnel.RingRadius; d.color = color;
+            d.angle = Tunnel.Wrap(angle); d.half = half; d.wide = Mathf.Sin(half) * Tunnel.RingRadius;
             Vector3 to = Tunnel.Ring(angle) + new Vector3(0f, 0f, -1f), way = to - from;
             Transform line = d.line = new GameObject("Line").transform;
             line.SetParent(d.transform, false);
             line.localPosition = from;
             line.localRotation = Quaternion.LookRotation(way);
             line.localScale = new Vector3(1f, 1f, way.magnitude);
-            for (int i = 0; i < d.layers.Length; i++) d.layers[i] = Signals.Light(line, "Light", Signals.Flare);
-            for (int i = 0; i < d.glare.Length; i++) d.glare[i] = Signals.Light(d.transform, "Glare", Look.HaloCard, to);
-            if (solid)
-            {
-                if (tubeMesh == null) tubeMesh = Tube();
-                d.tube = MeshKit.Child(line, "Tube", tubeMesh, Look.Lit(color * 0.7f, 0.5f), Vector3.zero, Vector3.zero).transform;
-                d.body = d.tube.GetComponent<MeshRenderer>();
-                Mesh collar = Shipwright.Turned("kit surge", 16, -1f, 0.97f, -0.5f, 1.04f, 0.2f, 1.06f, 1f, 0.98f);
-                for (int i = 0; i < Surges; i++) d.surge[i] = MeshKit.Child(d.tube, "Surge", collar, Look.Glow(Color.Lerp(color, Color.white, 0.45f), 1.1f), Vector3.zero, Vector3.zero).transform;
-            }
-            else for (int i = 0; i < Surges; i++) d.pulse[i] = Signals.Light(d.transform, "Surge", Look.HaloCard);
+            d.fire = Blaze.Beam(line, "Column", color);
             d.mark = Mark(d.transform, angle, half);
             d.Draw(0f);
             return d;
-        }
-
-        /// <summary>From the origin along z to 1, widening from a quarter to 1, closed at the far end.</summary>
-        static Mesh Tube()
-        {
-            const int N = 12;
-            var v = new List<Vector3>(); var t = new List<int>();
-            for (int i = 0; i < N; i++)
-            {
-                float a = i * Tunnel.TwoPi / N, b = (i + 1) * Tunnel.TwoPi / N;
-                Vector3 p = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f), q = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f);
-                int n = v.Count;
-                v.Add(p * 0.25f); v.Add(q * 0.25f); v.Add(q + Vector3.forward); v.Add(p + Vector3.forward);
-                v.Add(p + Vector3.forward); v.Add(q + Vector3.forward); v.Add(Vector3.forward * 1.02f);
-                t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3, n + 4, n + 5, n + 6 });
-            }
-            var m = new Mesh { name = "column" };
-            m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
-            return m;
         }
 
         // All else it is drawn with is shared, so only the mark is this one's own.
@@ -154,42 +119,8 @@ namespace StarGyre
         protected override void Draw(float dt)
         {
             float w = Age < WarnTime ? (Blink ? 0.06f : 0.02f) : Live ? Mathf.Lerp(0.5f, 1f, (Age - WarnTime) / 0.06f) * (1f + 0.03f * Mathf.Sin(Age * 40f)) : 1f - Mathf.Clamp01(Left01 * (IsSolid ? 2f : 1f));
-            bool come = Age >= WarnTime;
-            // The warning is a thread of light, not the thing itself: only what has come down is solid.
-            Vector3 eye = line.InverseTransformPoint(Signals.Eye), from = line.position, to = glare[0].transform.position;
-            Quaternion face = Quaternion.Euler(0f, 0f, Mathf.Atan2(eye.y, eye.x) * Mathf.Rad2Deg - 90f), turn = Juice.I.Cam.transform.rotation;
-            for (int i = 0; i < layers.Length; i++)
-            {
-                layers[i].enabled = w > 0.005f && (come ? !IsSolid : i > 0);
-                if (!layers[i].enabled) continue;
-                Vector3 s = Shape[i];
-                layers[i].transform.localRotation = face;
-                layers[i].transform.localScale = new Vector3(wide * w * s.x * (0.95f + 0.1f * Mathf.PerlinNoise(Age * 13f, i * 7f)), 1f, 1f);
-                Signals.Tint(layers[i], Color.Lerp(color, Color.white, s.z) * (s.y * (0.8f + 0.4f * Mathf.PerlinNoise(Age * 17f, 20f + i * 7f)) * (come ? Mathf.Min(1f, w * 1.5f) : 0.9f)));
-            }
-            for (int i = 0; i < glare.Length; i++)
-            {
-                glare[i].enabled = come && !IsSolid && w > 0.01f;
-                glare[i].transform.rotation = turn;
-                glare[i].transform.localScale = Vector3.one * (wide * w * (i == 0 ? 3.4f : 1.5f));
-                Signals.Tint(glare[i], Color.Lerp(color, Color.white, i * 0.8f) * (0.8f + 0.7f * i));
-            }
-            for (int i = 0; i < Surges; i++)
-            {
-                float k = Mathf.Repeat(Age * 1.8f + i / (float)Surges, 1f), r = Mathf.Lerp(0.25f, 1f, k);
-                if (IsSolid)
-                {
-                    surge[i].localPosition = new Vector3(0f, 0f, k * 0.97f);
-                    surge[i].localScale = new Vector3(r, r, 0.03f);
-                    continue;
-                }
-                pulse[i].enabled = come && w > 0.01f;
-                pulse[i].transform.localPosition = Vector3.Lerp(from, to, k);
-                pulse[i].transform.rotation = turn;
-                pulse[i].transform.localScale = Vector3.one * (wide * w * r * 2.4f);
-                Signals.Tint(pulse[i], Color.Lerp(color, Color.white, 0.45f) * (0.9f * Mathf.Clamp01(k * 6f)));
-            }
-            if (IsSolid) { tube.localScale = new Vector3(wide * w, wide * w, 1f); body.enabled = come; foreach (Transform t in surge) t.gameObject.SetActive(come); }
+            fire.gameObject.SetActive(w > 0.005f);
+            fire.localScale = new Vector3(wide * w * 0.75f, wide * w * 0.75f, 1f);
             mark.enabled = Age < WarnTime && Blink;
             if (Live && Random.value < 0.5f) Effects.I.Sparks(Tunnel.Ring(angle + Random.Range(-half, half)), Color.white, 1);
         }

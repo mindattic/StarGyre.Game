@@ -20,7 +20,7 @@ namespace StarGyre
             var b = go.AddComponent<PlasmaBall>();
             if (gas == null)
             {
-                gas = Look.Cloud(new Color(0.8f, 1.15f, 1.7f, 1f), true);
+                gas = Look.Puffs(new Color(0.8f, 1.15f, 1.7f, 1f));
                 gas.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 1;
                 light = Look.Particle(1.9f);
                 glow = Look.Particle(1f);

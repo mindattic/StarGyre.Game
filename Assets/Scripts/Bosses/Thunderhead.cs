@@ -88,8 +88,7 @@ namespace StarGyre
                 float a = k * Tunnel.TwoPi / 6f;
                 Lamp(Core.T, Foundry.Rod("drake vessel" + k, 6, 0.13f, 0.05f, Forge.Polar(a, 0.6f), Forge.Polar(a + 0.25f, 1.05f, -0.12f), Forge.Polar(a + 0.6f, 1.5f, 0.35f)), Vector3.zero);
             }
-            Mesh link = MeshKit.Box(Vector3.one);
-            for (int i = 0; i < arc.Length; i++) { arc[i] = Bit(transform, "Arc", link, Look.Glow(White, 3.5f)); arc[i].gameObject.SetActive(false); }
+            for (int i = 0; i < arc.Length; i++) { arc[i] = Blaze.Beam(transform, "Arc", White); arc[i].gameObject.SetActive(false); }
         }
 
         void BuildTrunk()
@@ -375,9 +374,9 @@ namespace StarGyre
                 arc[i].gameObject.SetActive(on);
                 if (!on) continue;
                 Vector3 to = Vector3.Lerp(start, end, (i + 1f) / arc.Length) + (i == arc.Length - 1 ? Vector3.zero : Random.insideUnitSphere * 0.45f), d = to - was;
-                arc[i].position = (was + to) * 0.5f;
+                arc[i].position = was;
                 if (d.sqrMagnitude > 0.0001f) arc[i].rotation = Quaternion.LookRotation(d);
-                arc[i].localScale = P(0.07f, 0.07f, d.magnitude);
+                arc[i].localScale = P(0.04f, 0.04f, d.magnitude * 1.2f);
                 was = to;
             }
         }

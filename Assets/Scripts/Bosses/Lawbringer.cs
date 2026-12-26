@@ -653,10 +653,8 @@ namespace StarGyre
             // Each gun starts on its own side.
             bool swap = (Tunnel.Ring(from + Keys[0].y).x > Tunnel.Ring(from - Keys[0].y).x) != (gunA.position.x > gunB.position.x);
             s.sign[0] = swap ? -1f : 1f; s.sign[1] = -s.sign[0];
-            Mesh beam = Foundry.Lathe("law beam", 10, new Vector2(0f, 0f), new Vector2(0f, 0.6f), new Vector2(0.02f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-            Mesh ring = Foundry.Lathe("law beam ring", 10, new Vector2(-0.5f, 0.7f), new Vector2(0f, 1f), new Vector2(0.5f, 0.7f));
-            for (int i = 0; i < 2; i++) s.beams[i] = MeshKit.Child(s.transform, "Beam", beam, Look.Glow(s.colors[i], 2.4f), Vector3.zero, Vector3.zero).transform;
-            for (int k = 0; k < s.rings.Length; k++) s.rings[k] = MeshKit.Child(s.transform, "Pulse", ring, Look.Glow(new Color(0.8f, 0.85f, 1f), 2f), Vector3.zero, Vector3.zero).transform;
+            for (int i = 0; i < 2; i++) s.beams[i] = Blaze.Beam(s.transform, "Beam", s.colors[i]);
+            for (int k = 0; k < s.rings.Length; k++) s.rings[k] = Blaze.Shot(s.transform, "Pulse", s.colors[k * 2 / s.rings.Length], 0.5f, 3f, 0.4f);
             s.Draw(0f);
             return s;
         }

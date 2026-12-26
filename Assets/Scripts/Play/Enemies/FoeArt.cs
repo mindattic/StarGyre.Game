@@ -52,8 +52,9 @@ namespace StarGyre
         public static void Jet(Transform on, Vector3 at, float wide, float length, Color color)
         {
             Transform t = Joint(on, JetName, at);
-            GameObject f = MeshKit.Child(t, "Flame", MeshKit.Pyramid(7, 0.5f, 1f), Look.Glow(color, 1.8f), Vector3.zero, new Vector3(-90f, 0f, 0f));
-            f.transform.localScale = new Vector3(wide, length, wide);
+            Transform f = Blaze.Rush(t, color);
+            f.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            f.localScale = new Vector3(wide * 0.32f, wide * 0.32f, length);
         }
 
         /// <summary>Weld what never moves, leaving the named joints, lamps and flames free. Call it last.</summary>
