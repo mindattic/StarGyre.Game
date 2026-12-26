@@ -15,7 +15,7 @@ namespace StarGyre
     {
         public static Menu I { get; private set; }
 
-        enum Page { Main, NewGame, Load, Campaigns, Levels, Options, Display, Graphics, Controls, Credits, MusicCredits, Confirm, Pause, End, Dock, Fit, Strip, Ships, Route }
+        enum Page { Main, NewGame, Load, Campaigns, Levels, Options, Display, Graphics, Controls, MenuKeys, Credits, MusicCredits, Confirm, Pause, End, Dock, Fit, Strip, Ships, Route }
 
         sealed class Item
         {
@@ -28,6 +28,7 @@ namespace StarGyre
             public float Fill = -1f;        // a slider, 0 to 1
             public bool Off, Done;
             public float Gap;               // space above it
+            public int Act = -1;            // one of the Controls, with its keys and buttons beside it (RSG-T339)
         }
 
         readonly List<Item> items = new List<Item>();
@@ -73,7 +74,7 @@ namespace StarGyre
             AudioHub.I.Play(Sfx.Back, 0.35f);
         }
 
-        static readonly Page[] toured = { Page.Main, Page.NewGame, Page.Load, Page.Campaigns, Page.Levels, Page.Options, Page.Controls, Page.Credits, Page.MusicCredits, Page.Display, Page.Graphics };
+        static readonly Page[] toured = { Page.Main, Page.NewGame, Page.Load, Page.Campaigns, Page.Levels, Page.Options, Page.Controls, Page.Credits, Page.MusicCredits, Page.Display, Page.Graphics, Page.MenuKeys };
         internal static int TourPages => toured.Length;
 
         /// <summary>The card of one campaign, for the long tour (RSG-T194).</summary>
@@ -110,37 +111,26 @@ namespace StarGyre
 
             int dy = 0, dx = 0, turn = 0;
             bool go = false, esc = false;
-            Keyboard kb = Keyboard.current;
-            if (kb != null)
-            {
-                if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) dy--;
-                if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) dy++;
-                if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) dx--;
-                if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) dx++;
-                if (kb.pageUpKey.wasPressedThisFrame) turn--;
-                if (kb.pageDownKey.wasPressedThisFrame) turn++;
-                go |= kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame;
-                esc |= kb.escapeKey.wasPressedThisFrame;
-            }
-            Gamepad pad = Gamepad.current;
-            if (pad != null)
-            {
-                if (pad.dpad.up.wasPressedThisFrame || pad.leftStick.up.wasPressedThisFrame) dy--;
-                if (pad.dpad.down.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame) dy++;
-                if (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame) dx--;
-                if (pad.dpad.right.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame) dx++;
-                if (pad.leftShoulder.wasPressedThisFrame) turn--;
-                if (pad.rightShoulder.wasPressedThisFrame) turn++;
-                go |= pad.buttonSouth.wasPressedThisFrame;      // not Start: it would also pause the new run (RSG-T75)
-                if (pad.buttonEast.wasPressedThisFrame) { esc = true; if (page == Page.Pause) { g.SetPaused(false); return; } }
-            }
+            if (Controls.Listening) return;
+            if (Controls.Pressed(Controls.Act.Up)) dy--;
+            if (Controls.Pressed(Controls.Act.Down)) dy++;
+            if (Controls.Pressed(Controls.Act.Less)) dx--;
+            if (Controls.Pressed(Controls.Act.More)) dx++;
+            if (Controls.Pressed(Controls.Act.Prior)) turn--;
+            if (Controls.Pressed(Controls.Act.Next)) turn++;
+            esc = Controls.Pressed(Controls.Act.Back);
+            bool pauses = Controls.Pressed(Controls.Act.Pause);
+            go = Controls.Pressed(Controls.Act.Accept) && !(pauses && page == Page.Main);      // or it would also pause the new run (RSG-T75)
+            // What pauses also takes the pause off again, and Game sees to that.
+            if (esc && !pauses && page == Page.Pause && back.Count == 0) { g.SetPaused(false); return; }
             if (esc && back.Count > 0) { Back(); return; }
             if (dy != 0) Step(dy, true);
             if (page == Page.Route && turn != 0) { TurnAct(turn); return; }
             if (page == Page.Levels && (dx != 0 || turn != 0)) { TurnAct(dx != 0 ? dx : turn); return; }
             if (items.Count == 0) return;
             Item it = items[sel];
-            if (dx != 0 && it.Nudge != null) { it.Nudge(dx); AudioHub.I.Play(Sfx.MenuMove, 0.35f); }
+            if (dx != 0 && it.Act >= 0) { column = (column + dx + Controls.Slots) % Controls.Slots; AudioHub.I.Play(Sfx.MenuMove, 0.35f); }
+            else if (dx != 0 && it.Nudge != null) { it.Nudge(dx); AudioHub.I.Play(Sfx.MenuMove, 0.35f); }
             else if (go) Choose(it);
         }
 
@@ -254,9 +244,10 @@ namespace StarGyre
 
                 case Page.Options:
                     TuningData d = Tuning.D;
-                    Slider("Music", () => d.music, v => d.music = v);
-                    Slider("Effects", () => d.effects, v => d.effects = v);
-                    Slider("Radio", () => d.voices, v => d.voices = v);
+                    Slider("Master", () => d.loudness, v => d.loudness = v);
+                    Slider("Sound effects", () => d.soundEffects, v => d.soundEffects = v);
+                    Slider("Music", () => d.songs, v => d.songs = v);
+                    Slider("Voice", () => d.speech, v => d.speech = v);
                     Slider("Screen shake", () => d.shakeScale, v => d.shakeScale = v, 2f);
                     items[items.Count - 1].Gap = 14f;
                     Add("Display", () => Open(Page.Display)).Gap = 14f;
@@ -311,6 +302,10 @@ namespace StarGyre
                     break;
 
                 case Page.Controls:
+                case Page.MenuKeys:
+                    FillControls();
+                    break;
+
                 case Page.MusicCredits:
                     Add("Back", Back);
                     break;
@@ -391,7 +386,7 @@ namespace StarGyre
                 string sub = Sub(g);
                 if (sub != null) Ui.Text(new Rect(m, 134f, w - m * 2f, 26f), sub, 16, Ui.Dim, TextAnchor.UpperLeft, FontStyle.Normal);
                 Ui.Fill(new Rect(m, 172f, 44f, 2f), Ui.Accent);
-                top = page == Page.Credits && items.Count > 1 ? h - 160f : page == Page.Controls || page == Page.Credits || page == Page.MusicCredits ? h - 118f : 208f;
+                top = page == Page.Credits && items.Count > 1 ? h - 160f : page == Page.Credits || page == Page.MusicCredits ? h - 118f : Keyed ? 244f : 208f;
             }
 
             float gaps = 0f;
@@ -404,6 +399,7 @@ namespace StarGyre
             bool two = page == Page.Graphics;
             int half = (items.Count - 1) / 2;
             float colW = Mathf.Min(460f, (w - m * 2f - 48f) * 0.5f);
+            if (Keyed) { listW = Mathf.Min(1040f, w - m * 2f); ControlsHead(m, 206f, listW); }
             if (two) rowH = Mathf.Min(42f, (h - 70f - top - 28f) / (half + 2));
             for (int i = 0; i < items.Count; i++)
             {
@@ -415,7 +411,8 @@ namespace StarGyre
                     int k = back ? half : (i - 1) % half;
                     rows[i] = new Rect(!back && i > half ? m + colW + 48f : m, top + rowH + 14f + k * rowH + (back ? 14f : 0f), colW, rowH);
                 }
-                Row(items[i], rows[i], i == sel, t);
+                if (items[i].Act >= 0) ControlRow(items[i], rows[i], i == sel, t);
+                else Row(items[i], rows[i], i == sel, t);
                 y += rowH;
                 if (items[i].Off || TunerOverlay.Visible) continue;
                 if (moved && rows[i].Contains(e.mousePosition) && sel != i) sel = i;
@@ -427,7 +424,7 @@ namespace StarGyre
             float dx = m + listW + Mathf.Max(48f, w * 0.06f);
             var right = new Rect(dx, 208f, Mathf.Min(500f, w - dx - m), h - 300f);
             if (g.Docked && page != Page.Route) right.width = Mathf.Min(right.width, 340f);      // she lies there to be looked at
-            if (!two && right.width > 200f || page == Page.Controls || page == Page.Credits || page == Page.MusicCredits) Detail(g, right, m, w, h);
+            if (!two && right.width > 200f && !Keyed || page == Page.Credits || page == Page.MusicCredits) Detail(g, right, m, w, h);
             Foot(m, w, h);
             GUI.enabled = true;
         }
@@ -436,6 +433,8 @@ namespace StarGyre
         {
             Item it = items[i];
             sel = i;
+            if (Controls.Listening) return;
+            if (it.Act >= 0) column = ColumnAt(rows[i], at.x);
             if (it.Set != null) { it.Set(Along(rows[i], at.x)); return; }
             queued = () => { if (sel < items.Count) Choose(items[sel]); };
         }
@@ -478,6 +477,7 @@ namespace StarGyre
                 case Page.Display: return "DISPLAY";
                 case Page.Graphics: return "GRAPHICS";
                 case Page.Controls: return "CONTROLS";
+                case Page.MenuKeys: return "MENU CONTROLS";
                 case Page.Credits: return "CREDITS";
                 case Page.MusicCredits: return "MUSIC";
                 case Page.Pause: return "PAUSED";
@@ -567,57 +567,48 @@ namespace StarGyre
                     break;
                 }
 
-                case Page.Controls:
-                {
-                    string[,] c = {
-                        { "", "Keyboard", "Controller", "Touch" },
-                        { "Orbit the ring", "A  D  or arrows", "Left stick, d-pad", "Hold left or right" },
-                        { "Fire", "Enter", "Right trigger", "Automatic" },
-                        { "Barrel roll", "Space", "Left trigger", "Swipe across" },
-                        { "Pause", "Esc", "Start", "Pause button" },
-                        { "Insert coin", "Q", "Y", "" } };
-                    float wide = Mathf.Min(960f, w - m * 2f), col = wide / 4f, y = 208f;
-                    for (int i = 0; i < 6; i++)
-                    {
-                        for (int k = 0; k < 4; k++)
-                            Ui.Text(new Rect(m + k * col, y, col - 12f, 40f), Words.Of(c[i, k]), i == 0 ? 13 : 17, i == 0 ? Ui.Accent : k == 0 ? Ui.White : Ui.Dim, TextAnchor.MiddleLeft, k == 0 || i == 0 ? FontStyle.Bold : FontStyle.Normal);
-                        y += i == 0 ? 36f : 46f;
-                        Ui.Fill(new Rect(m, y - 3f, wide, 1f), Ui.Line);
-                    }
-                    break;
-                }
-
                 case Page.MusicCredits:
                 {
                     // Every piece with its maker and licence, as the licences ask; one that plays in several places is named once.
                     var all = Songbook.Songs.GroupBy(s => s.title + s.artist).Select(s => s.First()).OrderBy(s => s.artist).ThenBy(s => s.title).ToList();
                     int columns = w > 1000f ? 2 : 1, rows = Mathf.CeilToInt(all.Count / (float)columns);
                     float line = Mathf.Min(24f, (h - 340f) / Mathf.Max(1, rows)), across = (w - m * 2f) / columns;
-                    Ui.Text(new Rect(m, 172f, w - m * 2f, 28f), Words.Of("Shortened and levelled for the game"), 14, Ui.Dim, TextAnchor.MiddleLeft);
+                    Ui.Text(new Rect(m, 178f, w - m * 2f, 28f), Words.Of("Shortened and levelled for the game") + "     CC-BY: creativecommons.org/licenses/by/4.0,  /by/3.0     CC0: creativecommons.org/publicdomain/zero/1.0", 14, Ui.Dim, TextAnchor.MiddleLeft);
                     for (int i = 0; i < all.Count; i++)
-                        Ui.Text(new Rect(m + i / rows * across, 208f + i % rows * line, across - 14f, line), all[i].title + "  -  " + all[i].artist + "  -  " + all[i].licence, Mathf.Clamp((int)(line * 0.62f), 9, 15), Ui.White, TextAnchor.MiddleLeft);
+                        Ui.Text(new Rect(m + i / rows * across, 214f + i % rows * line, across - 14f, line), all[i].title + "  -  " + all[i].artist + "  -  " + all[i].licence, Mathf.Clamp((int)(line * 0.62f), 9, 15), Ui.White, TextAnchor.MiddleLeft);
                     break;
                 }
 
                 case Page.Credits:
                 {
+                    // Everything in the build that somebody made, and what it was made with (RSG-T341).
                     string[,] c = {
-                        { "Design, story and code", "MindAttic" },
-                        { "Built with", "Claude by Anthropic" },
+                        { "Design and direction", "MindAttic" },
+                        { "Story, code and translations", "MindAttic, with Claude by Anthropic" },
+                        { "Ships, ship parts and insects", "Ultimate Spaceships Creator by Ebal Studios" },
+                        { "Space station parts", "Space Stations Creator by Ebal Studios" },
+                        { "Worlds, creatures and effects", "Made for this game, in code" },
+                        { "Enemy sprites and surfaces", "Drawn for this game with Python, NumPy and Pillow" },
                         { "Character portraits", "Made with Midjourney" },
-                        { "Warship models", "Ebal Studios" },
+                        { "Sound effects", "Made for this game, synthesised in code" },
+                        { "Music", "Eleven composers, each named under Music" },
+                        { "Voices", "Made with ElevenLabs" },
+                        { "Ocean waves", "FFT-Ocean by Ivan Pensionerov, MIT licence" },
+                        { "Fluid", "StableFluids by Keijiro Takahashi, Unlicense" },
                         { "Typeface", "Rajdhani by Indian Type Foundry, SIL Open Font License" },
                         { "Korean typeface", "IBM Plex Sans KR by IBM, SIL Open Font License" },
-                        { "Ocean waves", "FFT-Ocean by Ivan Pensionerov, MIT licence" },
-                        { "Fluid", "StableFluids by Keijiro Takahashi" },
-                        { "Voices", "Made with ElevenLabs" },
-                        { "Engine", "Unity" } };
-                    float y = 206f, wide = Mathf.Min(760f, w - m * 2f), step = Mathf.Min(42f, (h - 176f - y) / c.GetLength(0));      // clear of the buttons below
-                    for (int i = 0; i < c.GetLength(0); i++)
+                        { "Engine", "Unity, with its Universal Render Pipeline" },
+                        { "Input and fast code", "Unity Input System, Burst and Collections" },
+                        { "Audio tools", "FFmpeg" },
+                        { "Development tools", "Claude Code, Python, .NET and Git" } };
+                    int n = c.GetLength(0), columns = w > 1000f ? 2 : 1, high = Mathf.CeilToInt(n / (float)columns);
+                    float across = (w - m * 2f) / columns, step = Mathf.Min(38f, (h - 176f - 200f) / high), name = Mathf.Min(214f, across * 0.4f);      // clear of the buttons below
+                    int size = Mathf.Clamp((int)(step * 0.45f), 10, 14);
+                    for (int i = 0; i < n; i++)
                     {
-                        Ui.Text(new Rect(m, y, 250f, 34f), Words.Of(c[i, 0]), 16, Ui.Dim, TextAnchor.MiddleLeft, FontStyle.Normal);
-                        Ui.Text(new Rect(m + 260f, y, wide - 260f, 34f), Words.Of(c[i, 1]), 17, Ui.White, TextAnchor.MiddleLeft);
-                        y += step;
+                        float x = m + i / high * across, y = 200f + i % high * step;
+                        Ui.Text(new Rect(x, y, name, step), Words.Of(c[i, 0]), size - 1, Ui.Dim, TextAnchor.MiddleLeft, FontStyle.Normal);
+                        Ui.Text(new Rect(x + name + 10f, y, across - name - 28f, step), Words.Of(c[i, 1]), size, Ui.White, TextAnchor.MiddleLeft);
                     }
                     break;
                 }
@@ -655,14 +646,20 @@ namespace StarGyre
             if (GameInput.I.TouchUi)
             {
                 // No Esc on a phone: the way back is on the screen.
-                if (back.Count > 0 && page != Page.Options && page != Page.Display && page != Page.Graphics && page != Page.Controls && page != Page.Credits && page != Page.MusicCredits && page != Page.Confirm && Ui.Button(new Rect(w - m - 120f, h - 74f, 120f, 46f), Words.Of("Back"), 18)) queued = Back;
+                if (back.Count > 0 && page != Page.Options && page != Page.Display && page != Page.Graphics && !Keyed && page != Page.Credits && page != Page.MusicCredits && page != Page.Confirm && Ui.Button(new Rect(w - m - 120f, h - 74f, 120f, 46f), Words.Of("Back"), 18)) queued = Back;
                 return;
             }
             const string gap = "      ";
-            string hint = Words.Of("Up / Down  choose") + gap + Words.Of("Enter  select");
-            if (page == Page.Levels) hint += gap + Words.Of("Left / Right  campaign");
-            else if (page == Page.Options || page == Page.Display || page == Page.Graphics) hint = Words.Of("Up / Down  choose") + gap + Words.Of("Left / Right  change");
-            if (back.Count > 0 || page == Page.Pause) hint += gap + Words.Of("Esc  back");
+            string Key(Controls.Act a) => Controls.NameOf(a);
+            string updown = Key(Controls.Act.Up) + " / " + Key(Controls.Act.Down) + "  ", sides = Key(Controls.Act.Less) + " / " + Key(Controls.Act.More) + "  ";
+            string hint = updown + Words.Of("choose");
+            if (page == Page.Options || page == Page.Display || page == Page.Graphics) hint += gap + sides + Words.Of("change");
+            else
+            {
+                hint += gap + Key(Controls.Act.Accept) + "  " + Words.Of(Keyed ? "change" : "select");
+                if (page == Page.Levels) hint += gap + sides + Words.Of("campaign");
+            }
+            if (back.Count > 0 || page == Page.Pause) hint += gap + Key(Controls.Act.Back) + "  " + Words.Of("back");
             Ui.Text(page == Page.Main ? new Rect(at.x, at.y, at.width - 200f, at.height) : at, hint, 13, Ui.Faint, TextAnchor.UpperLeft, FontStyle.Normal);
             if (page == Page.Main) Ui.Text(at, Words.Of("Best {0}", Hud.Num(Game.I.HiScore)), 13, Ui.Faint, TextAnchor.UpperRight, FontStyle.Normal);
         }

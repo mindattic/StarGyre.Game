@@ -79,7 +79,7 @@ GLOSSARY = {
 }
 
 # String literals in the two files of screens that nobody translates.
-NOT_WORDS = {'STAR GYRE', 'none', 'MindAttic', 'Ebal Studios', 'Unity', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'Esc', 'ISOBEL', 'KESTREL', 'LANNER', 'SAKER', 'HARRIER'}
+NOT_WORDS = {'FFmpeg', 'CC-BY: creativecommons.org/licenses/by/{0}.{1},  /by/{2}.{3}     CC{4}: creativecommons.org/publicdomain/zero/{5}.{6}', 'STAR GYRE', 'none', 'MindAttic', 'Ebal Studios', 'Unity', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'Esc', 'ISOBEL', 'KESTREL', 'LANNER', 'SAKER', 'HARRIER'}
 
 
 class Source:
@@ -190,12 +190,17 @@ def keys(src):
                 else 'menu text' if part in ('Sub', 'Detail', 'Foot') else 'menu row value' if part == 'Switch' or t in ('Empty', 'Stage {0}', 'Frame rate|Screen') else 'menu row'
             add(t, kind, 'menu: ' + (page or part))
     # The rendezvous and the map of the way down (RSG-T193): their pages, what is sold, and the forks.
-    for rel, page in (('UI/Menu.Voyage.cs', 'rendezvous and route'), ('Flow/Loadout.cs', 'rendezvous'), ('Flow/Route.cs', 'route')):
+    for rel, page in (('UI/Menu.Voyage.cs', 'rendezvous and route'), ('Flow/Loadout.cs', 'rendezvous'), ('Flow/Route.cs', 'route'),
+                      ('UI/Menu.Controls.cs', 'controls')):
         text = re.sub(r'Family = ' + LIT, '', uncomment(src.text(S + rel)))
         for m in re.finditer(LIT, text):
             t = said(m.group(0))
             if t in NOT_WORDS or not worded(re.sub(r'\{\d\}', '', t)): continue
             add(bare(t), 'menu note' if t.endswith('.') else 'menu row', 'menu: ' + page)
+    # What keys and buttons are called, and what the page says of a choice it can't take (RSG-T339).
+    keys = uncomment(src.text(S + 'Core/Controls.cs'))
+    for m in re.findall(r'Words\.Of\((' + LIT + r')\)|Refused = (' + LIT + ')', keys): add(bare(said(m[0] or m[-1])), 'menu text', 'menu: controls')
+    for t in ('D-pad {0}', 'Left stick {0}', 'Right stick {0}', 'up', 'down', 'left', 'right'): add(t, 'menu text', 'menu: controls')
     quality = uncomment(src.text(S + 'Core/Quality.cs'))
     names = [said(x) for x in re.findall(LIT, re.search(r'names = \{(.*?)\}', quality).group(1))]
     for n in names: add(n, 'menu row value', 'menu: Graphics, Quality', note='graphics quality')
@@ -270,7 +275,7 @@ def check(src, lang, all_keys):
         if k not in by: say.append('extra: no such key')
         for form in v.split('||'):
             if sorted(re.findall(r'\{\d\}', form)) != sorted(re.findall(r'\{\d\}', k)): say.append('{n} differ')
-            if re.search(r'[{}]', re.sub(r'\{\d\}', '', form)): say.append('stray bracket')
+            if re.search(r'[{}]', re.sub(r'\{(\d|roll|fire|coin)\}', '', form)): say.append('stray bracket')
             most = by.get(k, {}).get('maxKo' if lang == 'ko' else 'max', 9999)
             if len(form) > most: say.append('too long: %d of %d' % (len(form), most))
         if '|' in k and '|' in v.replace('||', ''): say.append('only what is after the bar')
