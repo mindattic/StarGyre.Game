@@ -650,7 +650,7 @@ namespace StarGyre
             l.Add(new SatelliteStep());
             l.Add(new WaveStep(new WaveSpec { Pattern = "GDDGDDGDDGDDGDDG", Streams = 2, SpinTurns = -1.2f, DiveEvery = 2.5f, FireEvery = 3.0f, TimeLimit = 24f }));
             l.Add(new WaveStep(new WaveSpec { Pattern = "WWGWWGWWGWWGWWGWWG", Streams = 3, SpinTurns = 1.5f, TwoRings = true, DiveEvery = 2.1f, FireEvery = 2.7f, TimeLimit = 26f }));
-            l.Add(new BannerStep("", "Barrel roll: flick, LT or Space - across the tunnel", 2.6f));
+            l.Add(new BannerStep("", "Barrel roll: {roll} - across the tunnel", 2.6f));
             l.Add(new WallStep(new Color(0.35f, 0.45f, 0.65f)).Barrier(0.5f, 30f).Barrier(2.6f, 32f));
             l.Add(new WaveStep(new WaveSpec { Pattern = "BDDDBDDDBDDDBDDD", Streams = 4, SpinTurns = -1.1f, TwoRings = true, DiveEvery = 2.0f, FireEvery = 2.6f, TimeLimit = 26f }));
             l.Add(new BossStep(() => new GameObject("Relay Warden").AddComponent<RelayWarden>()));

@@ -8,10 +8,10 @@ namespace StarGyre
     /// <summary>
     /// One input layer for every medium (RSG-T8). Each frame it folds phone, controller and keyboard into the
     /// same few signals the game reads:
-    ///   rotate  - hold the left or right half of the phone screen, left stick / d-pad, A / D (and arrow keys)
-    ///   fire    - RT, Enter; on a phone it is automatic whenever something to shoot is on screen
-    ///   roll    - LT, Space; on a phone, a swipe toward the far side of the ring
-    ///   coin    - Q, Y: insert a quarter for an extra ship (RSG-T82)
+    ///   rotate  - hold the left or right half of the phone screen, or what Controls has for it (RSG-T339)
+    ///   fire    - on a phone it is automatic whenever something to shoot is on screen
+    ///   roll    - on a phone, a swipe toward the far side of the ring
+    ///   coin    - insert a quarter for an extra ship (RSG-T82)
     /// "Right" means counter-clockwise everywhere, which is screen-right while the ship sits at the bottom.
     /// The phone scheme (RSG-T53, the owner's call) replaced the slide, fire button, roll button and flick.
     /// </summary>
@@ -24,11 +24,8 @@ namespace StarGyre
         public float SlideRadians { get; private set; }   // direct angle change from a finger this frame
         public bool FireHeld { get; private set; }
         public bool RollPressed { get; private set; }
-        /// <summary>Enter / Space / A / Start - keyboard and controller only.</summary>
-        public bool ConfirmPressed { get; private set; }
         /// <summary>A touch began or the mouse clicked anywhere (menus use their own buttons for these).</summary>
         public bool TapPressed { get; private set; }
-        public bool BackPressed { get; private set; }
         public bool PausePressed { get; private set; }
         public bool TunerTogglePressed { get; private set; }
         public bool DevSkipPressed { get; private set; }
@@ -56,7 +53,6 @@ namespace StarGyre
         const float SwipeWindow = 0.35f;    // seconds a swipe may take
         const float SwipeDistance = 0.07f;  // of the screen's short side
         const float SwipeAim = 0.35f;       // cosine: how squarely it must point across the ring
-        bool leftTriggerWasDown;
         int lastTouchCount;
 
         void Awake()
@@ -71,40 +67,24 @@ namespace StarGyre
             LayoutButtons();
 
             float axis = 0f;
-            bool fire = false, roll = false, confirm = false, back = false, pause = false, tuner = false, skip = false, coin = false;
+            bool fire = false, roll = false, pause = false, tuner = false, skip = false, coin = false;
             string rollSource = "";
 
+            Controls.Tick();
+            axis = Controls.Value(Controls.Act.Right) - Controls.Value(Controls.Act.Left);
+            fire = Controls.Held(Controls.Act.Fire);
+            if (Controls.Pressed(Controls.Act.Roll)) { roll = true; rollSource = "Button"; }
+            pause = Controls.Pressed(Controls.Act.Pause);
+            coin = Controls.Pressed(Controls.Act.Coin);
+            // The tester's own, unless the player has given them something to do.
             Keyboard kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && !Controls.Listening)
             {
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) axis -= 1f;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) axis += 1f;
-                if (kb.enterKey.isPressed || kb.numpadEnterKey.isPressed) fire = true;
-                if (kb.spaceKey.wasPressedThisFrame) { roll = true; rollSource = "Space"; }
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) confirm = true;
-                if (kb.escapeKey.wasPressedThisFrame) { pause = true; back = true; }
-                if (kb.f1Key.wasPressedThisFrame) tuner = true;
-                if (kb.f2Key.wasPressedThisFrame) skip = true;
-                if (kb.qKey.wasPressedThisFrame) coin = true;
+                tuner = kb.f1Key.wasPressedThisFrame && !Controls.Taken("f1");
+                skip = kb.f2Key.wasPressedThisFrame && !Controls.Taken("f2");
             }
-
             Gamepad pad = Gamepad.current;
-            if (pad != null)
-            {
-                float stick = pad.leftStick.ReadValue().x;
-                if (Mathf.Abs(stick) < 0.18f) stick = 0f;
-                axis += stick;
-                axis += pad.dpad.ReadValue().x;
-                if (pad.rightTrigger.ReadValue() > 0.35f) fire = true;
-                float lt = pad.leftTrigger.ReadValue();
-                if (!leftTriggerWasDown && lt > 0.5f) { roll = true; rollSource = "LT"; leftTriggerWasDown = true; }
-                else if (leftTriggerWasDown && lt < 0.3f) leftTriggerWasDown = false;
-                if (pad.buttonSouth.wasPressedThisFrame) confirm = true;
-                if (pad.buttonEast.wasPressedThisFrame) back = true;
-                if (pad.startButton.wasPressedThisFrame) { pause = true; confirm = true; }
-                if (pad.selectButton.wasPressedThisFrame) tuner = true;
-                if (pad.buttonNorth.wasPressedThisFrame) coin = true;
-            }
+            if (pad != null && !Controls.Listening && pad.selectButton.wasPressedThisFrame && !Controls.Taken("select")) tuner = true;
 
             bool tap = false;
             Mouse mouse = Mouse.current;
@@ -183,9 +163,7 @@ namespace StarGyre
             FireHeld = fire || fireTouch;
             RollPressed = roll;
             if (roll) LastRollSource = rollSource;
-            ConfirmPressed = confirm;
             TapPressed = tap;
-            BackPressed = back;
             PausePressed = pause && (!SelfTest.Active || SelfTest.Keyed);      // a key meant for another window doesn't stop a test
             TunerTogglePressed = tuner;
             DevSkipPressed = skip;
