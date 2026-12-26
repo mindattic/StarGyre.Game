@@ -168,6 +168,16 @@ namespace StarGyre
         float SlotAngle(int slot) => Tunnel.Wrap(wheel + slot * Tunnel.TwoPi / Blades);
 
         /// <summary>Is there no blade in the ring before this angle?</summary>
+        private protected override bool Barred(float angle, float from, out Vector3 at)
+        {
+            at = default;
+            if (Form != 2 || Gap(angle)) return false;
+            Transform blade = blades[Mathf.RoundToInt(Mathf.Repeat(Tunnel.Delta(wheel, angle), Tunnel.TwoPi) / Tunnel.TwoPi * Blades) % Blades].T;
+            if (blade == null || from >= blade.position.z) return false;
+            at = blade.position;
+            return true;
+        }
+
         bool Gap(float angle)
         {
             int slot = Mathf.RoundToInt(Mathf.Repeat(Tunnel.Delta(wheel, angle), Tunnel.TwoPi) / Tunnel.TwoPi * Blades) % Blades;

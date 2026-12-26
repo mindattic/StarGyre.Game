@@ -18,6 +18,8 @@ namespace StarGyre
         const float GapAt = 4.5f * Tunnel.TwoPi / Count, GapTurn = 240.3f;
         const float Reload = 1.8f;
 
+        const float GapHalf = 0.42f;
+
         readonly Transform[] seats = new Transform[Batteries], lids = new Transform[Guns];
         readonly Skeleton.Hinge[] lid = new Skeleton.Hinge[Guns];
         readonly Part[] breeches = new Part[Guns];
@@ -35,6 +37,14 @@ namespace StarGyre
         protected override float SecondUptime => 0.44f;
 
         float Gap => Tunnel.Wrap(drum.At + GapAt);
+
+        private protected override bool Barred(float angle, float from, out Vector3 at)
+        {
+            at = default;
+            if (Form != 2 || wheel == null || Mathf.Abs(Tunnel.Delta(Gap, angle)) < GapHalf || from >= wheel.position.z) return false;
+            at = wheel.position + Forge.Polar(angle, seats[0] != null ? ((Vector2)(seats[0].position - wheel.position)).magnitude : 4f);
+            return true;
+        }
         float GunAngle(int i) => Tunnel.Wrap(drum.At + (i + 0.5f) * Tunnel.TwoPi / Batteries);
         bool AnyGun => System.Array.Exists(breeches, p => p.Alive);
 

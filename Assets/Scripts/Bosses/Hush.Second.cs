@@ -71,6 +71,12 @@ namespace StarGyre
 
         /// <summary>Where a leaf's middle is, round the ring.</summary>
         float LeafNow(int i) => LeafAt(i) + turned;
+        private protected override bool Barred(float angle, float from, out Vector3 at)
+        {
+            at = CentrePos + Forge.Polar(angle, Ball * 0.8f, -2f);
+            return Form == 2 && from < at.z && Behind(angle, 0f);
+        }
+
         /// <summary>Is there a plate between the core and this place?</summary>
         internal bool Behind(float angle, float room)
         {

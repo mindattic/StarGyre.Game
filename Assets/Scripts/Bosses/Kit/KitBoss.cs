@@ -213,7 +213,7 @@ namespace StarGyre
 
         /// <summary>
         /// Every weak point and lump has its own depth and its own place across the tunnel; the shot stops at the nearest. Where a lit one lies
-        /// ahead, nothing else on the boss stops it, armour, rings or a shut weak point: it goes through them and into the light (RSG-T338).
+        /// ahead nothing else on the boss stops it (RSG-T338), but for armour with an opening in it: that is shot through where it is open (Barred).
         /// </summary>
         public sealed override bool SweepShot(float angle, float prevZ, float z, int damage)
         {
@@ -221,6 +221,7 @@ namespace StarGyre
             if (Lure(angle, prevZ, out Vector3 spot, out float into, out Part bright))
             {
                 if (z < into) return false;
+                if (bright == null) { Deflect(new Vector3(spot.x, spot.y, into)); return true; }
                 Damage(bright, damage, new Vector3(spot.x, spot.y, into));
                 return true;
             }
@@ -266,9 +267,14 @@ namespace StarGyre
             if (Core != null && Open(Core) && Covers(PiecePos(body), body.Radius + 2f, angle) && from < Mathf.Max(PlaneOf(body), body.LastPlane) && PlaneOf(body) < plane - (to == null ? 0f : 2f))
             {
                 to = Core; at = SpotOf(Core); plane = PlaneOf(body);
+                if (Barred(angle, from, out Vector3 armour)) { to = null; at = armour; plane = armour.z; return true; }
             }
             return to != null;
         }
+
+        /// <summary>Does armour stand between the core and a shot from this angle that has come as far as this, and where does the shot strike it? For
+        /// bosses whose core lies behind a ring with a gap: through the open side shots go in, on the plates they stop.</summary>
+        private protected virtual bool Barred(float angle, float from, out Vector3 at) { at = default; return false; }
 
         /// <summary>A shot rings off armour.</summary>
         protected static void Deflect(Vector3 at)

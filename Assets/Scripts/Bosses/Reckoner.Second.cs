@@ -8,7 +8,7 @@ namespace StarGyre
     /// The Reckoner with its count run out (RSG-T313). It stops, winds itself back two whole turns, and the spring goes: the siege arm is thrown off, the cruiser
     /// it was clamped to falls away, and the escapement opens out toward you into an astrolabe, three rings one before another with a gap in
     /// each. The rings stand across every line from the lane to the reactor. When the three gaps come into line there is one place to shoot
-    /// from, and the reactor looks out through the same gaps; when it throws the rings down the lane one after another, it has nothing left
+    /// from, and the reactor looks out through the same gaps; a shot from anywhere else stops on the plates. When it throws the rings down the lane one after another, it has nothing left
     /// to hide behind until they come home.
     /// </summary>
     public sealed partial class Reckoner
@@ -23,6 +23,7 @@ namespace StarGyre
             public Transform T;
             /// <summary>Where its gap is, where it is going, and what is seen of it between two teeth.</summary>
             public float At, To, Shown, Next, Out, Jar;
+            public bool Home = true;
         }
 
         readonly Hoop[] hoops = new Hoop[Hoops];
@@ -30,11 +31,11 @@ namespace StarGyre
         Transform cruiser, rays, eye;
         HoopRun run;
         float runAt = -1f, windBack, lane, raysAt, raysUp, wobble = 1f, ratchet = 0.11f;
-        bool unwound, sight, launched, ringGone, freeze;
+        bool unwound, sight, ringGone, freeze;
 
         public override bool HasSecond => true;
         protected override int SecondCore => 100;
-        protected override float SecondUptime => 0.24f;
+        protected override float SecondUptime => 0.17f;
 
         // ---------------------------------------------------------------- the astrolabe
 
@@ -95,11 +96,43 @@ namespace StarGyre
 
         bool Away => runAt >= 0f;
 
+        /// <summary>The open side of a ring is wide enough here for a shot. One that has been thrown is in nobody's way.</summary>
+        bool Through(Hoop h, float angle) => !h.Home || h.Out < 0.5f || Mathf.Abs(Tunnel.Delta(h.Shown, angle)) < HoopGap - 0.06f;
+
+        /// <summary>The nearest place to the player from which there is an open way through all that stand; NaN while there is none.</summary>
+        float WayIn()
+        {
+            float from = PlayerReady ? G.Player.Angle : lane;
+            for (int k = 0; k <= 24; k++)
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float a = from + s * k * Mathf.PI / 24f;
+                    bool clear = true;
+                    foreach (Hoop h in hoops) clear &= Through(h, a);
+                    if (clear) return Tunnel.Wrap(a);
+                }
+            return float.NaN;
+        }
+
+        private protected override bool Barred(float angle, float from, out Vector3 at)
+        {
+            at = default;
+            if (Form != 2) return false;
+            // The nearest to you is the outermost.
+            for (int n = Hoops - 1; n >= 0; n--)
+            {
+                Hoop h = hoops[n];
+                if (Through(h, angle) || from >= h.T.position.z) continue;
+                at = h.T.position + Forge.Polar(angle, HoopR[n]);
+                return true;
+            }
+            return false;
+        }
+
         void PoseAstrolabe(float dt)
         {
             float t = FightTime;
             bool counting = Running(count) && !dying, looking = Running(siege) && !dying;
-            CoreOpen = !Turning && !dying && (sight || launched);
             heartSeat.localRotation = Quaternion.Euler(Mathf.Sin(t * 2.3f) * 9f, Mathf.Cos(t * 2.3f) * 9f, 0f);
             keel.Lean = P(-Tilt * raysUp + (dying ? 0f : 2f * Mathf.Sin(t * 0.6f)), 2.5f * Mathf.Sin(t * 0.47f), 0f);
             keel.Shift = Vector3.zero;
@@ -131,11 +164,11 @@ namespace StarGyre
             if (Away)
             {
                 runAt = run != null && !run.Dead ? run.Clock : runAt + dt * (dying ? 2f : 1f);
-                launched = runAt > HoopRun.Wind - FlyIn * 0.75f;
             }
             bool home = true;
-            for (int n = 0; n < Hoops; n++) home &= PoseHoop(n, dt, t, looking);
-            if (Away && home) { runAt = -1f; launched = false; run = null; }
+            for (int n = 0; n < Hoops; n++) home &= hoops[n].Home = PoseHoop(n, dt, t, looking);
+            CoreOpen = !Turning && !dying && !float.IsNaN(WayIn());
+            if (Away && home) { runAt = -1f; run = null; }
 
             for (int k = 0; k < Mounts; k++)
             {
@@ -211,7 +244,7 @@ namespace StarGyre
 
         protected override IEnumerator Metamorphosis()
         {
-            Guard(new When(p => CoreOpen, p => launched ? G.Player.Angle : lane), Core);
+            Guard(new When(p => CoreOpen, p => WayIn()), Core);
             slew.Damp = 0.8f;
             // It stops. For a moment nothing in it moves.
             AudioHub.I.Play(Sfx.Hit, 0.9f, 0.35f);
