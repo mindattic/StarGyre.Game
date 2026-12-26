@@ -355,7 +355,7 @@ namespace StarGyre
                     if (bb.min.z > ba.max.z || bb.max.z < ba.min.z) continue;
                     if (!b.Bent && !ba.Intersects(bb)) continue;
                     KeepUp(b.S);
-                    if (!Near(ba, b, rail)) continue;
+                    if (!Beside(ba, b, rail)) continue;
                     bool any = false;
                     Bounds cut = default;
                     Edges(a, b, rail, ref any, ref cut);
@@ -366,7 +366,7 @@ namespace StarGyre
         }
 
         /// <summary>Whether any patch of a body comes near a box: a wall as long as the lane is nowhere near most things in it.</summary>
-        static bool Near(Bounds box, Body b, Railscape rail)
+        static bool Beside(Bounds box, Body b, Railscape rail)
         {
             if (b.S.Box || b.S.Moving) return true;
             foreach (Bounds k in b.S.Chunks)
