@@ -5,7 +5,7 @@ namespace StarGyre
 {
     /// <summary>
     /// Stage 80, The Cogworks (RSG-T282): a timekeeping engine the size of a moon, old iron where the Escapement is watchmaker's work. The
-    /// Train is a mill on a giant's scale, wheels lying flat above and below you on shafts as thick as towers, with lit galleries for a
+    /// Train is a mill on a giant's scale, wheels in mesh lying flat above and below you on shafts as thick as towers, with lit galleries for a
     /// crew that never came. The Strike is where it says the hour: bells in their frames down both sides, green with age, and the hammers
     /// that go along them. The Hours is the face it has cut every one into, terraces of tablets scored in twelves, under a cold light,
     /// and the Reckoner is what counts them.
@@ -70,10 +70,12 @@ namespace StarGyre
             foreach (Hammer h in hammers) if (h.T.gameObject.activeInHierarchy) h.T.localRotation = Quaternion.Euler(0f, 0f, -18f * (1f - Blow(Mathf.Repeat(Clock / 4.8f - h.Late, 1f))));
         }
 
-        Transform Turning(Made m, Vector3 at, Quaternion lie, float rate, float start)
+        static Vector2 Way(float degrees) => new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
+
+        /// <summary>A wheel that turns on a piece, about its own z.</summary>
+        Transform On(Transform on, Made m, Vector3 at, Quaternion lie, float rate, float start)
         {
-            Item it = Stand(new Made { Name = m.Name }, new Vector3(0f, 0f, at.z));
-            Transform set = Joint(it.T, new Vector3(at.x, at.y, 0f)), t = Joint(set, Vector3.zero);
+            Transform set = Joint(on, at), t = Joint(set, Vector3.zero);
             set.localRotation = lie;
             Raised(m, t);
             rotors.Add(new Rotor { T = t, About = Vector3.forward, Rate = rate, Start = start });
@@ -82,11 +84,13 @@ namespace StarGyre
 
         // ---------------------------------------------------------------- the train
 
-        /// <summary>A mill wheel: cast rim and arms, a walkway bolted round it with its rail, and lamps.</summary>
+        /// <summary>A mill wheel, r where its teeth meet another's: cast rim and arms, castings bolted up, and lamps.</summary>
         Made Millwheel(float r, int teeth, int arms, int kind)
         {
             var c = new Cast();
-            Wheelwork.Wheel(c[iron], c[worn], r, teeth, 3.6f, arms, r * 0.075f, 0f, 0.2f);
+            float tooth = 2.2f * r / teeth;
+            Wheelwork.Wheel(c[iron], c[worn], r + tooth * 0.95f, teeth, 3.6f, arms, tooth * 2f, 0f, 0.2f);
+            r -= tooth;
             // Bolts where the rim's castings meet, a second ring half way out, and struts between the arms.
             for (int k = 0; k < arms; k++)
             {
@@ -129,25 +133,53 @@ namespace StarGyre
 
         async void Train()
         {
-            Made[] wheels = { Millwheel(33f, 66, 8, 0), Millwheel(29f, 58, 6, 1), Millwheel(24f, 48, 8, 2) };
+            // Every wheel is in mesh with another (RSG-T344): the two great ones of a level meet under the lane or over it, 44 teeth on 36, and
+            // each level hangs on the same two shafts, so that all of them keep the same time.
+            const float X = 26f, M = 0.65f;
+            const int n1 = 44, n2 = 36, bays = 3;
+            Made big = Millwheel(n1 * M, n1, 8, 0), less = Millwheel(n2 * M, n2, 6, 1);
             Made[] shafts = { Shaft(0), Shaft(1) };
             Quaternion flat = Quaternion.Euler(90f, 0f, 0f);
-            const int bays = 5;
             await Slices.Breath;
             for (int i = 0; i < bays; i++)
-                for (int s = -1; s <= 1; s += 2)
+            {
+                int s = i % 2 * 2 - 1;
+                Item it = Stand(new Made { Name = "Mill" }, new Vector3(0f, 0f, (i + 0.5f) * Span / bays));
+                foreach (float y in new[] { -21.5f, 22.5f, -34f })
                 {
-                    // On every shaft one wheel under your feet, one deeper, and one overhead; the teeth of the two sides cross beneath the lane.
-                    float z = (i + (s > 0 ? 0.5f : 0f)) * Span / bays, x = s * 30f;
-                    Turning(wheels[i % 2], new Vector3(x, s > 0 ? -20.5f : -25.5f, z), flat, 3.4f * s, 11f * i);
-                    Turning(wheels[2], new Vector3(x, s > 0 ? -34f : -31f, z), flat, -5f * s, 17f * i);
-                    Turning(wheels[(i + 1) % 2], new Vector3(x, s > 0 ? 25f : 20.5f, z), flat, -3f * s, 5f * i);
-                    Stand(shafts[i % 2], new Vector3(x, 0f, z));
+                    float way = s > 0 ? 180f : 0f, first = 11f * i + y;
+                    On(it.T, big, new Vector3(s * X, y, 0f), flat, 3.4f, first);
+                    On(it.T, less, new Vector3(-s * X, y, 0f), flat, -3.4f * n1 / n2, Wheelwork.Meshed(first, n1, n2, way));
                 }
-            // Upright ones beyond, half in the wall, that carry the motion from floor to floor.
-            Made edge = Millwheel(15f, 32, 6, 3);
+                for (int e = -1; e <= 1; e += 2) Raised(shafts[(i + (e > 0 ? 1 : 0)) % 2], Joint(it.T, new Vector3(e * X, 0f, 0f)));
+                await Slices.Breath;
+            }
+            // On the walls between them, trains of three on a bed plate that carry the motion from floor to floor.
+            Made one = Millwheel(20 * M, 20, 6, 3), two = Millwheel(14 * M, 14, 5, 2), three = Millwheel(10 * M, 10, 4, 3);
+            var bed = new Cast();
+            const float lower = -152f, upper = 28f;
+            Vector2 low = Way(lower) * (34 * M), high = Way(upper) * (30 * M);
+            foreach (Vector2 p in new[] { Vector2.zero, low, high })
+            {
+                bed[iron].Lathe(new[] { new Vector2(1.5f, -3f), new Vector2(1.5f, 7f), new Vector2(3f, 7.4f), new Vector2(3f, 10f) }, 16, new Vector3(p.x, p.y, 0f), Quaternion.Euler(90f, 0f, 0f));
+                bed[worn].Box(new Vector3(p.x, p.y, 8.6f), new Vector3(8f, 8f, 1.4f));
+            }
+            bed[black].Beam(new Vector3(low.x, low.y, 9f), new Vector3(0f, 0f, 9f), 5f).Beam(new Vector3(high.x, high.y, 9f), new Vector3(0f, 0f, 9f), 5f);
+            Made plate = bed.Done("wall bed");
             await Slices.Breath;
-            for (int i = 0; i < 8; i++) Turning(edge, new Vector3((i % 2 * 2 - 1) * 46f, 0f, (i + 0.25f) * Span / 8f), Quaternion.Euler(0f, 90f, 0f), 4f * (i % 2 * 2 - 1), 9f * i);
+            for (int i = 0; i < bays * 2; i++)
+            {
+                int s = i % 2 * 2 - 1;
+                Item it = Stand(new Made { Name = "Wall Train" }, new Vector3(0f, 0f, (i / 2 + 1f) * Span / bays));
+                // Its own z runs into the wall.
+                Transform wall = Joint(it.T, new Vector3(s * 47f, 1f, 0f));
+                wall.localRotation = Quaternion.Euler(0f, 90f * s, 0f);
+                Raised(plate, wall);
+                On(wall, one, Vector3.zero, Quaternion.identity, 7f, 9f * i);
+                float a = Wheelwork.Meshed(9f * i, 20, 14, lower), b = Wheelwork.Meshed(9f * i, 20, 10, upper);
+                On(wall, two, low, Quaternion.identity, -7f * 20 / 14f, a);
+                On(wall, three, high, Quaternion.identity, -14f, b);
+            }
             await Slices.Breath;
             for (int s = -1; s <= 1; s += 2)
                 Loft("Mill Wall", Span / 10f, 4, r => { float d = r == 0 ? 2.4f : 0f; return new[] { new Vector2(s * (56f - d), -40f), new Vector2(s * (56f - d), -14f), new Vector2(s * (52f - d), -12f), new Vector2(s * (52f - d), -9f), new Vector2(s * (56f - d), -8f), new Vector2(s * (56f - d), 40f) }; }, new[] { iron, worn }, (r, e) => e == 2 ? 1 : 0, s);
@@ -354,7 +386,7 @@ namespace StarGyre
 
         // ---------------------------------------------------------------- the way between
 
-        /// <summary>Through the middle of a ring gear, teeth inward all round the hole, set in an iron bulkhead with the pinion that turns it.</summary>
+        /// <summary>Through the middle of a ring gear, set in an iron bulkhead with the two pinions that turn it.</summary>
         async void RingGear()
         {
             Transform g = Node("Ring Gear", Vector3.zero);
@@ -364,29 +396,38 @@ namespace StarGyre
             await Slices.Breath;
             for (int i = 0; i < made.Length; i++) if (made[i] != null) MeshKit.Child(g, "Bulkhead", made[i], mats[i], Vector3.zero, Vector3.zero);
             var c = new Cast();
-            const int teeth = 40;
-            for (int k = 0; k < teeth; k++)
+            // The ring is toothed on its outside, and a pinion on either hand drives it.
+            const int n1 = 46, n2 = 14;
+            for (int s = -1; s <= 1; s += 2)
             {
+                var face = new Sculpt();
+                Wheelwork.Wheel(face, face, 24.05f, n1, 2.2f, 0, 2.1f, 0f, 0.18f, true);
+                Mesh rim = face.Done("ring gear");
+                Transform t = Joint(g, new Vector3(0f, 0f, s * 7.6f));
+                MeshKit.Child(t, "Ring", rim, worn, Vector3.zero, Vector3.zero);
+                rotors.Add(new Rotor { T = t, About = Vector3.forward, Rate = 5f, Start = 0f });
                 await Slices.Breath;
-                Quaternion q = Quaternion.Euler(0f, 0f, 360f * k / teeth);
-                Vector3 P(float r, float s, float z) => q * new Vector3(r, s, z);
-                for (int s = -1; s <= 1; s += 2)
+                for (int e = -1; e <= 1; e += 2)
                 {
-                    c[worn].Face(P(17.6f, -0.86f, s * 2.6f), P(17.6f, 0.86f, s * 2.6f), P(14.8f, 0.36f, s * 2.6f), P(14.8f, -0.36f, s * 2.6f), Vector3.forward * s);
-                    c[worn].Face(P(17.6f, s * 0.86f, -2.6f), P(17.6f, s * 0.86f, 2.6f), P(14.8f, s * 0.36f, 2.6f), P(14.8f, s * 0.36f, -2.6f), q * Vector3.up * s);
-                    if (k % 2 == 0) c[black].Box(P(19.4f, 0f, s * 4.2f), new Vector3(0.9f, 0.9f, 0.7f), q);
+                    float way = e > 0 ? 25f : 155f;
+                    Vector2 at = Way(way) * 30f;
+                    var pin = new Sculpt();
+                    Wheelwork.Wheel(pin, pin, 8.05f, n2, 2.6f, 5, 2.1f, 0f, 0.2f);
+                    Transform p = Joint(g, new Vector3(at.x, at.y, s * 7.6f));
+                    MeshKit.Child(p, "Pinion", pin.Done("pinion"), iron, Vector3.zero, Vector3.zero);
+                    rotors.Add(new Rotor { T = p, About = Vector3.forward, Rate = -5f * n1 / n2, Start = Wheelwork.Meshed(0f, n1, n2, way) });
                 }
-                c[worn].Face(P(14.8f, -0.36f, -2.6f), P(14.8f, 0.36f, -2.6f), P(14.8f, 0.36f, 2.6f), P(14.8f, -0.36f, 2.6f), q * Vector3.left);
+                await Slices.Breath;
             }
             for (int s = -1; s <= 1; s += 2)
             {
                 await Slices.Breath;
                 Quaternion q = Quaternion.Euler(s * 90f, 0f, 0f);
-                c[iron].Lathe(new[] { new Vector2(21f, 0f), new Vector2(21f, 1.6f), new Vector2(23.4f, 1.6f), new Vector2(23.8f, 0f) }, 48, new Vector3(0f, 0f, s * 4f), q);
+                c[iron].Lathe(new[] { new Vector2(18f, 0f), new Vector2(18f, 2.4f), new Vector2(20.6f, 2.4f), new Vector2(21f, 0f) }, 48, new Vector3(0f, 0f, s * 4f), q);
                 for (int e = -1; e <= 1; e += 2)
                 {
-                    Wheelwork.Turned(c[iron], 26, new Vector3(e * 30f, 13f, s * 5f), 5.6f, 1.6f, 0.2f);
-                    Wheelwork.Turned(c[worn], 20, new Vector3(e * 30f, 13f, s * 7f), 2.4f, 1.4f, 0.3f);
+                    Wheelwork.Turned(c[iron], 26, new Vector3(e * 27.19f, 12.68f, s * 5f), 4.4f, 1.2f, 0.2f);
+                    Wheelwork.Turned(c[worn], 20, new Vector3(e * 27.19f, 12.68f, s * 7.6f), 1.2f, 2.2f, 0.3f);
                     c[iron].Box(new Vector3(e * 30f, -12f, s * 5f), new Vector3(3f, 44f, 2.4f)).Box(new Vector3(e * 40f, 0f, s * 5f), new Vector3(3f, 90f, 2.4f));
                     c[lamp].Box(new Vector3(e * 26f, -3f, s * 4.6f), new Vector3(0.6f, 4f, 0.5f));
                 }

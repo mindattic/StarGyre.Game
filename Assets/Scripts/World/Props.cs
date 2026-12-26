@@ -36,6 +36,7 @@ namespace StarGyre
             internal Transform On;              // null: it rides with the rail itself
             internal Matrix4x4 In, Now;
             internal float Drift, Moved, Z, LastZ;
+            internal Vector3 Mid;              // its middle, in the same reckoning as its members
             internal bool Placed;
 
             /// <summary>Where a place in the group's own reckoning is now.</summary>
@@ -195,6 +196,7 @@ namespace StarGyre
                     }
                     if (size < 1f) { at.m00 *= size; at.m10 *= size; at.m20 *= size; at.m01 *= size; at.m11 *= size; at.m21 *= size; at.m02 *= size; at.m12 *= size; at.m22 *= size; }
                     m.Def.Draw(at, m.Tint, clock * m.Def.Rate + m.Late, m.Def.Swing, m.Place);
+                    if (m.Def.Wheels != null) foreach (PropDef.Wheel w in m.Def.Wheels) w.Def.Draw(at * w.Now(clock + m.Late), m.Tint, 0f, 0f, m.Place);
                 }
                 foreach (PropsLife.Critter k in c.Life) PropsLife.Go(k, c, rail, dt, clock, share, fade);
             }
@@ -220,7 +222,7 @@ namespace StarGyre
             {
                 if (!c.On.gameObject.activeInHierarchy) return false;
                 c.Now = c.On.localToWorldMatrix * c.In;
-                float z = c.Now.MultiplyPoint3x4(new Vector3(0f, 0f, c.Z)).z;
+                float z = c.Now.MultiplyPoint3x4(c.Mid).z;
                 bool jumped = c.Placed && Mathf.Abs(z - c.LastZ) > 60f;     // it has gone round to the far end
                 c.LastZ = z;
                 c.Placed = true;
@@ -297,12 +299,14 @@ namespace StarGyre
                 if (!ground.Look(new Vector3(0f, 0f, job.Z), way, Widest, out job.At, out job.Normal, out job.On, out bool holds) || !holds) continue;
                 float r = Out(job.At), up = job.Normal.y;
                 if (r < Clear + 0.6f) continue;
+                if (job.On.Moves && Mathf.Abs(job.At.y) < Clear + 4f) continue;       // it will be carried round, and must not come into the lane
                 if (kind.Any || up > 0.66f) job.Side = Side.Floor;
                 else if (up < -0.66f) job.Side = Side.Roof;
                 else if (Mathf.Abs(up) < 0.5f) job.Side = Side.Wall;
                 else continue;
                 job.C.Z = job.Z;
-                job.C.On = job.On.It?.T;
+                job.C.Mid = job.At;
+                job.C.On = job.On.It != null ? job.On.T : null;
                 job.C.Drift = job.On.It != null ? 0f : job.On.Drift;
                 if (job.On.It != null) job.C.In = ground.Onto(job.On);
                 job.Yaw = Mathf.Atan2(-job.At.x, -Mathf.Abs(job.At.x) * 0.8f - 4f) * Mathf.Rad2Deg;      // square things show their fronts to the rail

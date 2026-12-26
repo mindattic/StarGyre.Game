@@ -137,6 +137,15 @@ namespace StarGyre
             return g;
         }
 
+        /// <summary>A second wheel in mesh with one of n1 teeth at at, that way round from it (degrees from up toward the front), and turned by it (RSG-T344).</summary>
+        void Driven(Transform on, Vector3 at, float r, int n1, int n2, float way, float rate, Material body, Material trim)
+        {
+            float a = way * Mathf.Deg2Rad, r2 = r * n2 / n1;
+            Transform g = Cog(on, at + new Vector3(0f, Mathf.Cos(a), Mathf.Sin(a)) * (r + r2) * 1.01f, r2, n2, body, trim);
+            g.localRotation = Quaternion.Euler(Wheelwork.Meshed(0f, n1, n2, way), 0f, 0f);
+            Turn(g, Vector3.right, -rate * n1 / n2);
+        }
+
         // ================================================================ 77: the wheel
 
         static readonly Vector2[] HalfRim = { new Vector2(0f, 23f), new Vector2(5.4f, 23f), new Vector2(5.8f, 22.2f), new Vector2(8.2f, 22.2f), new Vector2(8.6f, 23f), new Vector2(11.6f, 23f), new Vector2(12f, 21.7f), new Vector2(20.4f, 21.7f), new Vector2(20.8f, 23.2f), new Vector2(26f, 23.2f), new Vector2(26.4f, 20f), new Vector2(30f, 20f), new Vector2(30.4f, 24f), new Vector2(42f, 26f) };
@@ -177,8 +186,10 @@ namespace StarGyre
                 // The wheels behind, seen through the holes, turning against this one.
                 float side = i % 2 * 2f - 1f;
                 Transform t = Node("Wheel Behind", Vector3.zero);
-                Transform g = Cog(t, new Vector3(side * (39f + 5f * (i / 2 % 2)), 9f * (Hash(i, 1) - 0.5f), 0f), 15f + 4f * Hash(i, 2), 30, i % 4 < 2 ? dark : rust, iron);
-                Turn(g, Vector3.right, (i / 2 % 2 * 2 - 1) * (34f + 16f * Hash(i, 3)));
+                var at = new Vector3(side * (39f + 5f * (i / 2 % 2)), 9f * (Hash(i, 1) - 0.5f), 0f);
+                float r = 15f + 4f * Hash(i, 2), rate = (i / 2 % 2 * 2 - 1) * (34f + 16f * Hash(i, 3));
+                Turn(Cog(t, at, r, 30, i % 4 < 2 ? dark : rust, iron), Vector3.right, rate);
+                Driven(t, at, r, 30, 16, 70f + 40f * Hash(i, 4), rate, iron, dark);
                 MeshRenderer back = Halo(t, new Vector3(side * 52f, 0f, 6f), new Vector2(46f, 40f));
                 Light(Stand(t, (i + 0.5f) * Span / 12f), back, 0.3f);
             }
@@ -454,9 +465,9 @@ namespace StarGyre
                 // Trains of gears let into the walls between the galleries.
                 float side = i % 2 * 2f - 1f;
                 Transform t = Node("Gear Train", Vector3.zero);
-                Transform a = Cog(t, new Vector3(side * 29.6f, 3f, 0f), 6.4f, 24, brass, dark), b = Cog(t, new Vector3(side * 29.8f, 4f, 9.4f), 3f, 11, iron, dark);
-                Turn(a, Vector3.right, side * 22f);
-                Turn(b, Vector3.right, -side * 22f * 24f / 11f);
+                var at = new Vector3(side * 29.6f, 3f, 0f);
+                Turn(Cog(t, at, 6.4f, 24, brass, dark), Vector3.right, side * 22f);
+                Driven(t, at, 6.4f, 24, 11, 84f, side * 22f, iron, dark);
                 Stand(t, (i + 0.35f) * Span / 6f);
             }
             Furnaces();

@@ -28,6 +28,19 @@ namespace StarGyre
         public float Rate, Swing;
         public Func<PropKit, PropKit> Model;
 
+        /// <summary>A wheel that turns in it: where, how it lies, how far round it starts and how fast it goes, in degrees.</summary>
+        public sealed class Wheel
+        {
+            public string Name;
+            public PropDef Def;
+            public Vector3 At;
+            public Quaternion Lie;
+            public float First, Rate;
+            // Seen along y these angles run the other way.
+            public Matrix4x4 Now(float t) => Matrix4x4.TRS(At, Lie * Quaternion.Euler(0f, -(First + Rate * t), 0f), Vector3.one);
+        }
+        public Wheel[] Wheels;
+
         // What is to be drawn this frame.
         public const int Most = 250;
         public Mesh Mesh;
@@ -108,6 +121,7 @@ namespace StarGyre
         static readonly Color[] Drums = { C(0.34f, 0.14f, 0.09f), C(0.13f, 0.21f, 0.3f), C(0.4f, 0.3f, 0.11f), C(0.24f, 0.25f, 0.24f), C(0.16f, 0.25f, 0.18f) };
         static readonly Color[] Boxes = { C(0.26f, 0.28f, 0.29f), C(0.31f, 0.27f, 0.18f), C(0.17f, 0.24f, 0.25f), C(0.33f, 0.19f, 0.12f) };
         static readonly Color[] Machines = { C(0.42f, 0.34f, 0.14f), C(0.25f, 0.29f, 0.31f), C(0.21f, 0.28f, 0.24f) };
+        static readonly Color[] Brasses = { C(0.42f, 0.31f, 0.14f), C(0.3f, 0.3f, 0.3f), C(0.36f, 0.22f, 0.12f) };
         static readonly Color[] Plain = { C(1f, 1f, 1f) };
         static readonly Color[] Leaves = { C(1f, 1f, 1f), C(0.8f, 0.95f, 0.7f), C(1.1f, 0.95f, 0.6f) };
         static readonly Color[] Corals = { C(0.55f, 0.26f, 0.22f), C(0.5f, 0.38f, 0.2f), C(0.36f, 0.24f, 0.42f), C(0.24f, 0.4f, 0.38f) };
@@ -163,6 +177,33 @@ namespace StarGyre
                 skins[(d.Skin, d.Tile)] = d.M;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Wheels in mesh, lying in the plane that turn sets square to y, off along their axles. Each is given by its teeth, the wheel it is
+        /// driven by, and the way from that one's middle to its own; the first, driven by none (-1), by its place.
+        /// </summary>
+        static PropDef.Wheel[] Train(Quaternion turn, float off, params (int teeth, int by, float x, float z)[] all)
+        {
+            var made = new PropDef.Wheel[all.Length];
+            var at = new Vector2[all.Length];
+            var first = new float[all.Length];
+            for (int i = 0; i < all.Length; i++)
+            {
+                var (n, by, x, z) = all[i];
+                float rate = 26f;
+                if (by < 0) at[i] = new Vector2(x, z);
+                else
+                {
+                    Vector2 way = new Vector2(x, z).normalized;
+                    int m = all[by].teeth;
+                    at[i] = at[by] + way * ((n + m) * 0.05f);
+                    first[i] = Wheelwork.Meshed(first[by], m, n, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
+                    rate = made[by].Rate * -m / n;
+                }
+                made[i] = new PropDef.Wheel { Name = "wheel" + n, At = turn * V(at[i].x, 0f, at[i].y) + (turn * Vector3.up) * off, Lie = turn, Rate = rate, First = first[i] };
+            }
+            return made;
         }
 
         // ---------------------------------------------------------------- shapes used again and again
@@ -407,21 +448,57 @@ namespace StarGyre
             Def(new PropDef { Name = "striplight", Foot = 0.9f, High = 0.6f, Sink = 0.03f, Paints = new[] { C(0.4f, 0.42f, 0.44f) }, Square = true, Max = 1.6f }, k => k
                 .Add(Paint, s => s.Box(V(0f, 0.36f, 0f), V(2f, 0.12f, 0.34f)).Rod(V(-0.7f, 0f, 0f), V(-0.7f, 0.34f, 0f), 0.025f, 5).Rod(V(0.7f, 0f, 0f), V(0.7f, 0.34f, 0f), 0.025f, 5), grime: 0f)
                 .Add(White, s => s.Rod(V(-0.92f, 0.46f, 0.08f), V(0.92f, 0.46f, 0.08f), 0.045f, 6).Rod(V(-0.92f, 0.46f, -0.08f), V(0.92f, 0.46f, -0.08f), 0.045f, 6), 0.7f));
-            Def(new PropDef { Name = "cog", Foot = 0.9f, High = 0.5f, Sink = 0.04f, Paints = new[] { C(0.42f, 0.31f, 0.14f), C(0.3f, 0.3f, 0.3f), C(0.36f, 0.22f, 0.12f) }, Max = 1.7f, Grows = true }, k => k
-                .Add(Paint, s => { for (int i = 0; i < 18; i++) { float a = i * Tunnel.TwoPi / 18f; s.Box(Polar(a, 0.98f, 0.17f), V(0.2f, 0.24f, 0.15f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f)); } for (int i = 0; i < 5; i++) { float a = i * Tunnel.TwoPi / 5f; s.Beam(Polar(a, 0.15f, 0.17f), Polar(a, 0.8f, 0.17f), 0.16f); } s.Hoop(V(0f, 0.17f, 0f), Vector3.right, Vector3.forward, 0.82f, 0.13f, 24, 5).Turned(Vector3.zero, 12, (0f, 0.24f), (0.4f, 0.22f), (0.42f, 0.12f)); }));
-            Def(new PropDef { Name = "cogs", Foot = 1f, High = 1.5f, Paints = new[] { C(0.42f, 0.31f, 0.14f), C(0.3f, 0.3f, 0.3f) }, Max = 1.4f }, k => k
-                .Add(Paint, s =>
-                {
-                    float y = 0f;
-                    for (int l = 0; l < 4; l++)
+            // Wheels never stand alone (RSG-T344): these are only ever drawn as part of a train that turns.
+            foreach (int teeth in new[] { 24, 18, 12 })
+            {
+                int n = teeth;
+                float root = n * 0.05f - 0.12f, tip = n * 0.05f + 0.09f;
+                Def(new PropDef { Name = "wheel" + n, Foot = tip, High = 0.3f, Paints = Plain }, k => k
+                    .Add(Paint, s =>
                     {
-                        float r = 0.95f - l * 0.17f, d = 0.2f + 0.05f * l; int n = 20 - l * 3; Vector3 c = V(0.06f * (H(l, 1) - 0.5f), y, 0.06f * (H(l, 2) - 0.5f));
-                        s.Turned(c, 20, (0.02f, r * 0.9f), (d - 0.02f, r * 0.9f));
-                        for (int i = 0; i < n; i++) { float a = (i + H(l, 3)) * Tunnel.TwoPi / n; s.Box(c + Polar(a, r * 0.96f, d * 0.5f), V(0.16f, d * 0.8f, r * 0.17f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f)); }
-                        y += d;
+                        s.Lathe(new[] { new Vector2(root * 0.78f, 0f), new Vector2(root, 0f), new Vector2(root, 0.22f), new Vector2(root * 0.78f, 0.22f), new Vector2(root * 0.78f, 0f) }, n * 2, Vector3.zero, Quaternion.identity);
+                        for (int i = 0; i < n; i++) { float a = i * Tunnel.TwoPi / n; s.Box(Polar(a, (root + tip) * 0.5f, 0.11f), V(tip - root + 0.03f, 0.2f, 0.14f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f)); }
+                        for (int i = 0; i < 5; i++) { float a = i * Tunnel.TwoPi / 5f; s.Box(Polar(a, root * 0.45f, 0.11f), V(root * 0.8f, 0.12f, 0.13f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f)); }
+                    }, grime: 0f)
+                    .Add(Iron * 1.8f, s => s.Turned(V(0f, -0.05f, 0f), 12, (0f, 0f), (0.001f, 0.17f), (0.3f, 0.17f), (0.34f, 0.12f), (0.341f, 0f)), grime: 0f));
+            }
+            // On a wall: a bed plate with three wheels in mesh, a strap across their shafts, and the motor that drives them.
+            Def(new PropDef { Name = "geartrain", Foot = 1.9f, High = 0.8f, Sink = 0.05f, Paints = Brasses, Square = true, Max = 1.4f,
+                Wheels = Train(Quaternion.identity, 0.3f, (24, -1, -0.45f, -0.45f), (18, 0, 0.82f, 0.57f), (12, 0, -0.5f, 0.866f)) }, k => k
+                .Add(Iron, s =>
+                {
+                    s.Box(V(0.05f, 0.06f, 0.2f), V(3.7f, 0.14f, 3.7f));
+                    for (int e = -1; e <= 1; e += 2) s.Box(V(0.05f + e * 1.82f, 0.13f, 0.2f), V(0.12f, 0.26f, 3.76f)).Box(V(0.05f, 0.13f, 0.2f + e * 1.82f), V(3.76f, 0.26f, 0.12f));
+                }, grime: 0f)
+                .Add(Iron * 1.7f, s =>
+                {
+                    Vector3 a = V(-0.45f, 0f, -0.45f), b = a + V(1.722f, 0f, 1.197f), c = a + V(-0.9f, 0f, 1.559f), up = V(0f, 0.68f, 0f);
+                    foreach (Vector3 p in new[] { a, b, c }) s.Rod(p, p + up, 0.085f, 8).Turned(p + V(0f, 0.08f, 0f), 12, (0f, 0.26f), (0.14f, 0.2f), (0.141f, 0f)).Turned(p + V(0f, 0.62f, 0f), 12, (0f, 0f), (0.001f, 0.2f), (0.12f, 0.17f), (0.121f, 0f));
+                    s.Beam(a + up, b + up, 0.13f).Beam(a + up, c + up, 0.13f);
+                    for (int i = 0; i < 4; i++) s.Rod(V(0.05f + (i % 2 * 2 - 1) * 1.6f, 0.1f, 0.2f + (i / 2 * 2 - 1) * 1.6f), V(0.05f + (i % 2 * 2 - 1) * 1.6f, 0.2f, 0.2f + (i / 2 * 2 - 1) * 1.6f), 0.09f, 6);
+                }, grime: 0f)
+                .Add(Paint * 0.6f, s => s.Box(V(1.35f, 0.3f, -1.05f), V(0.8f, 0.46f, 0.7f)).Rod(V(1.35f, 0.3f, -1.4f), V(1.35f, 0.3f, -1.72f), 0.12f, 8), grime: 0f)
+                .Add(Amber, s => s.Box(V(1.35f, 0.54f, -0.85f), V(0.12f, 0.05f, 0.12f)), 0.7f));
+            // On a floor: two wheels in mesh between their bearing frames, on a bed with the motor under them.
+            Def(new PropDef { Name = "geardrive", Foot = 1.9f, High = 3.3f, Paints = Brasses, Square = true, Max = 1.2f,
+                Wheels = Train(Quaternion.Euler(90f, 0f, 0f), -0.11f, (24, -1, -0.95f, -1.55f), (18, 0, 0.94f, -0.342f)) }, k => k
+                .Add(Iron, s => s.Box(V(0f, 0.1f, 0f), V(4f, 0.24f, 1.5f)).Box(V(0f, 0.26f, 0.62f), V(4f, 0.12f, 0.16f)).Box(V(0f, 0.26f, -0.62f), V(4f, 0.12f, 0.16f)))
+                .Add(Iron * 1.6f, s =>
+                {
+                    Vector3 a = V(-0.95f, 1.55f, 0f), b = a + V(1.974f, 0.718f, 0f);
+                    foreach (Vector3 p in new[] { a, b })
+                    {
+                        for (int e = -1; e <= 1; e += 2)
+                        {
+                            Vector3 z = V(0f, 0f, 0.5f * e);
+                            for (int l = -1; l <= 1; l += 2) s.Beam(V(p.x + l * 0.55f, 0.2f, 0f) + z, p + z, 0.13f);
+                            s.Beam(V(p.x - 0.36f, p.y * 0.42f, 0f) + z, V(p.x + 0.36f, p.y * 0.42f, 0f) + z, 0.09f).Rod(p + z * 0.8f, p + z * 1.25f, 0.2f, 10);
+                        }
+                        s.Rod(p - V(0f, 0f, 0.55f), p + V(0f, 0f, 0.55f), 0.08f, 8);
                     }
-                    s.Turned(V(0f, y, 0f), 10, (0f, 0.16f), (0.3f, 0.14f), (0.33f, 0.07f));
-                }));
+                })
+                .Add(Paint * 0.6f, s => s.Rod(V(1.05f, 0.62f, -0.34f), V(1.05f, 0.62f, 0.34f), 0.34f, 12).Box(V(1.05f, 0.3f, 0f), V(0.6f, 0.2f, 0.6f)))
+                .Add(Amber, s => s.Box(V(1.05f, 0.62f, 0.36f), V(0.12f, 0.12f, 0.04f)), 0.7f));
             Def(new PropDef { Name = "shafts", Foot = 1.3f, High = 1.3f, Paints = new[] { C(0.4f, 0.4f, 0.41f), C(0.4f, 0.32f, 0.17f) }, Square = true }, k => k
                 .Add(Paint, s => { for (int i = 0; i < 6; i++) { float y = 0.36f + (i / 2) * 0.38f, x = (i % 2 - 0.5f) * 0.55f; s.Tube(new[] { V(x, y, -1.5f), V(x, y, -1.1f), V(x, y, -1.08f), V(x, y, 0.7f), V(x, y, 0.72f), V(x, y, 1.5f) }, new[] { 0.08f, 0.08f, 0.13f, 0.13f, 0.09f, 0.09f }, 9); } })
                 .Add(Iron, s => { for (int e = -1; e <= 1; e += 2) { for (int a = -1; a <= 1; a += 2) s.Beam(V(a * 0.62f, 0f, e * 0.9f), V(a * 0.62f, 1.3f, e * 0.9f), 0.1f); for (int y = 0; y < 3; y++) s.Beam(V(-0.62f, 0.24f + y * 0.38f, e * 0.9f), V(0.62f, 0.24f + y * 0.38f, e * 0.9f), 0.08f); } }));

@@ -8,10 +8,16 @@ namespace StarGyre
         static Vector3 On(float a, float r, float z) => new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z);
 
         /// <summary>
-        /// A cut wheel: teeth tapering to a rounded point, a stepped rim, arms that narrow outward from the hub, and the hub's collar.
-        /// raked teeth lean over, as an escape wheel's do.
+        /// How far a wheel of n2 teeth must be turned for them to stand in the gaps of one of n1 teeth that is turned by first, with its
+        /// middle that way from the other's: in degrees, counted the same way round (RSG-T344). It then runs at -n1 / n2 of the first one's rate.
         /// </summary>
-        public static void Wheel(Sculpt rim, Sculpt works, float r, int teeth, float deep, int arms, float tall, float raked = 0f, float band = 0.17f)
+        public static float Meshed(float first, int n1, int n2, float way) => way + 180f - 360f / n2 * (0.5f + (first - way) * n1 / 360f);
+
+        /// <summary>
+        /// A cut wheel: teeth tapering to a rounded point, a stepped rim, arms that narrow outward from the hub, and the hub's collar.
+        /// raked teeth lean over, as an escape wheel's do. A ring has neither arms nor hub.
+        /// </summary>
+        public static void Wheel(Sculpt rim, Sculpt works, float r, int teeth, float deep, int arms, float tall, float raked = 0f, float band = 0.17f, bool ring = false)
         {
             float root = r - tall, inner = root * (1f - band), h = deep * 0.5f, w = Mathf.PI * 2f / teeth;
             for (int i = 0; i < teeth; i++)
@@ -40,6 +46,7 @@ namespace StarGyre
                 }
                 rim.Face(On(c + lean - half[2], r, -z), On(c + lean + half[2], r, -z), On(c + lean + half[2], r, z), On(c + lean - half[2], r, z), up);
             }
+            if (ring) return;
             float hub = r * 0.17f;
             for (int i = 0; i < arms; i++)
             {

@@ -350,7 +350,7 @@ namespace StarGyre
         }
     }
 
-    /// <summary>A train of wheels stuck fast and straining at it. Break the frame and they are loose, and spin off on their own.</summary>
+    /// <summary>A train of three wheels in mesh, turning in its frame. Break the frame and they are loose, and spin off on their own (RSG-T344).</summary>
     internal sealed class ClockGrowth : Growth
     {
         public override string Name => "Clockwork";
@@ -370,13 +370,14 @@ namespace StarGyre
             Bridge(c, V(17f, 0f), V(10.8f, 0f), 0.75f);
             int neck = c.Part("Frame", root, 5, true);
             Bridge(c, V(11f, 0f), V(5.4f, 0.5f * k), 0.4f);
-            Gear(c, neck, 3, V(8.1f, 0.05f * k, -0.05f), 1.25f, 14, v);
-            Gear(c, neck, 2, V(5.9f, 0.62f * k, 0.12f), 0.85f, 10, v + 1);
-            Gear(c, root, 99, V(11.7f, -0.8f * k, 0.1f), 1.8f, 20, v + 2);      // out of the ship's reach; it turns on
+            // Teeth of one size, each pair as far apart as their two radii.
+            Gear(c, neck, 3, V(8.55f, 0.05f * k), 1.26f, 14, 0);
+            Gear(c, neck, 2, V(6.33f, 0.4f * k), 0.9f, 10, 0);
+            Gear(c, root, 99, V(11.7f, -0.4f * k), 1.8f, 20, 0);      // out of the ship's reach; it turns on
             c.All[c.All.Count - 1].part.Holds = true;
         }
 
-        // Two side plates and the pillars between them.
+        // Two side plates, and pillars between them where no wheel turns.
         static void Bridge(Cut c, Vector3 a, Vector3 b, float half)
         {
             for (int k = -1; k <= 1; k += 2)
@@ -384,7 +385,7 @@ namespace StarGyre
                 Vector3 z = V(0f, 0f, 0.62f * k);
                 c.On(1).Wedge(a + z, b + z, half, half * 0.6f, 0.08f, 0.08f);
             }
-            for (int i = 0; i < 5; i++) { Vector3 p = Vector3.Lerp(a, b, (i + 0.4f) / 5f) + V(0f, half * 0.5f * (i % 2 == 0 ? 1f : -1f)); c.On(2).Rod(p + V(0f, 0f, -0.78f), p + V(0f, 0f, 0.78f), 0.11f, 8); }
+            for (int i = 0; i < 5; i++) { Vector3 p = Vector3.Lerp(a, b, (i + 0.4f) / 5f) + V(0f, half * 0.5f * (i % 2 == 0 ? 1f : -1f)); if (p.x < 14f) continue; c.On(2).Rod(p + V(0f, 0f, -0.78f), p + V(0f, 0f, 0.78f), 0.11f, 8); }
         }
 
         static void Gear(Cut c, int on, int hp, Vector3 at, float r, int teeth, int seed)
@@ -392,20 +393,24 @@ namespace StarGyre
             c.Part("Wheel", on, hp, false, false, at);
             c.On(0).Cog(r, teeth, 0.28f);
             for (int i = 0; i < 5; i++) { float a = i * Tunnel.TwoPi / 5f + seed; c.On(0).Beam(Vector3.zero, Forge.Polar(a, r * 0.86f), 0.16f); }
-            c.On(2).Rod(V(0f, 0f, -0.45f), V(0f, 0f, 0.45f), r * 0.2f, 10).Rod(V(0f, 0f, -0.2f), V(0f, 0f, 0.2f), r * 0.3f, 10);
+            c.On(2).Rod(V(0f, 0f, -0.74f), V(0f, 0f, 0.74f), r * 0.16f, 10).Rod(V(0f, 0f, -0.2f), V(0f, 0f, 0.2f), r * 0.3f, 10);
         }
 
         public override void Chips(Outcrop o, Vector3 at, int n) => Metal(o, at, n);
         public override void Live(Outcrop o, Outcrop.Limb l, float dt, Game g)
         {
-            // It ticks, and slips back; once the frame is gone the wheel on the wall runs free.
+            // Once the frame is gone the wheel on the wall runs free.
+            float big = 24f * (Time.time + l.Phase) + (l.Cut ? l.CutAge * 420f : 0f), k = 0f;
+            for (int i = 2; i < l.Parts.Length; i++)
+                if (l.Parts[i].Shape.Pivot.x > 11f) { k = l.Parts[i].Shape.Pivot.y < 0f ? 1f : -1f; break; }
+            float to = Mathf.Atan2(0.45f * k, -3.15f) * Mathf.Rad2Deg, on = Mathf.Atan2(0.35f * k, -2.22f) * Mathf.Rad2Deg;
+            float middle = Wheelwork.Meshed(big, 20, 14, to), small = Wheelwork.Meshed(middle, 14, 10, on);
             for (int i = 2; i < l.Parts.Length; i++)
             {
                 Outcrop.Part p = l.Parts[i];
                 if (p.Gone) continue;
-                float way = i == 3 ? -1f : 1f;
-                float turn = l.Cut ? l.CutAge * 420f : 5f * Mathf.Abs(Mathf.Sin(Time.time * 4f + l.Phase));
-                p.T.localRotation = Forge.Turn(way * turn * (i == 4 ? 0.7f : 1f));
+                float x = p.Shape.Pivot.x;
+                p.T.localRotation = Forge.Turn(x > 11f ? big : x > 7.5f ? middle : small);
             }
         }
         public override void Broke(Outcrop o, Outcrop.Limb l, Outcrop.Part p, List<Outcrop.Part> all, Vector3 at)

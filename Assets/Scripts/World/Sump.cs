@@ -436,12 +436,19 @@ namespace StarGyre
             return Standing(c.Done("low girder"), true);
         }
 
-        /// <summary>What was lost: wheels, shafts, valves and pipe sunk in the silt at whatever angle they came to rest.</summary>
+        /// <summary>What was lost: shafts, valves and pipe sunk in the silt at whatever angle they came to rest.</summary>
         Made Heap(int kind)
         {
             var c = new Cast();
             Quaternion lean = Quaternion.Euler(20f + 14f * kind, 50f * kind - 60f, 12f);
-            if (kind == 0) Cog(c[rust], new Vector3(1f, Pool + 3.4f, 0f), lean, 6.2f, 22, 1.4f, 5);
+            // A length of main pipe with its flanges, standing where it was dropped.
+            void Flange(Material m, Vector3 at, Quaternion q, float r, float thick) => c[m].Lathe(new[] { new Vector2(r * 0.55f, -thick), new Vector2(r, -thick), new Vector2(r, thick), new Vector2(r * 0.55f, thick), new Vector2(r * 0.55f, -thick) }, 18, at, q);
+            if (kind == 0)
+            {
+                Vector3 mid = new Vector3(1f, Pool + 2.2f, 0f), d = lean * Vector3.up * 5f;
+                Pipe(c, rust, 2.1f, mid - d, mid + d);
+                for (int e = -1; e <= 1; e++) Flange(plate, mid + d * e * 0.96f, lean, 2.9f, 0.4f);
+            }
             else if (kind == 1)
             {
                 // A shaft with its couplings, one end in the silt.
@@ -449,12 +456,17 @@ namespace StarGyre
                 var b = new Vector3(5f, Pool + 8f, 5f);
                 c[plate].Tube(new[] { a, b }, new[] { 0.9f, 0.9f }, 12);
                 for (int i = 1; i < 5; i++) { Vector3 m = Vector3.Lerp(a, b, i / 5f), d = (b - a).normalized; c[rust].Tube(new[] { m - d * 0.5f, m + d * 0.5f }, new[] { 1.7f, 1.7f }, 12); }
-                Cog(c[rust], b, Quaternion.LookRotation(b - a), 3.4f, 16, 1.1f, 4);
+                Flange(rust, b, Quaternion.FromToRotation(Vector3.up, b - a), 2.6f, 0.5f);
             }
             else if (kind == 2)
             {
-                Cog(c[plate], new Vector3(-1f, Pool + 1.6f, -2f), Quaternion.Euler(74f, 0f, 10f), 4.4f, 18, 1.1f, 6);
-                Cog(c[rust], new Vector3(3.6f, Pool + 3.6f, 3.4f), Quaternion.Euler(8f, 76f, 0f), 4.8f, 20, 1.2f, 5);
+                Quaternion low = Quaternion.Euler(82f, 24f, 0f), high = Quaternion.Euler(58f, -50f, 0f);
+                foreach (var (at, q, r, m) in new[] { (new Vector3(-1f, Pool + 1.4f, -2f), low, 1.6f, plate), (new Vector3(2.6f, Pool + 3f, 2.4f), high, 1.3f, rust) })
+                {
+                    Vector3 d = q * Vector3.up * 5.4f;
+                    Pipe(c, m, r, at - d, at + d);
+                    for (int e = -1; e <= 1; e += 2) Flange(iron, at + d * e * 0.95f, q, r * 1.45f, 0.35f);
+                }
             }
             else
             {
@@ -469,7 +481,7 @@ namespace StarGyre
             {
                 var at = new Vector3(-4f + 9f * Hash(i, kind + 70), Pool + 0.7f + 1.4f * Hash(i, kind + 74), 12f * (Hash(i, kind + 78) - 0.5f));
                 Quaternion q = Quaternion.Euler(80f * Hash(i, kind + 82), 360f * Hash(i, kind + 86), 60f * Hash(i, kind + 90));
-                if (i % 3 == 0) Cog(c[plate], at, q, 1.1f + 0.8f * Hash(i, kind + 94), 12, 0.5f, 4);
+                if (i % 3 == 0) Flange(plate, at, q, 1.1f + 0.8f * Hash(i, kind + 94), 0.2f);
                 else c[i % 2 == 0 ? iron : rust].Box(at, new Vector3(0.3f, 2.6f + 2f * Hash(i, kind + 98), 1.1f), q).Box(at, new Vector3(1.2f, 2.6f, 0.25f), q);
             }
             for (int i = 0; i < 4; i++) c[silt].Lump(new Vector3(-3f + 2.6f * i, Pool + 0.6f, 5f * (Hash(i, kind + 102) - 0.5f)), new Vector3(3.6f, 1.5f, 4.2f), Quaternion.identity, 0.12f, 10, 6);
