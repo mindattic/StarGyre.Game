@@ -230,6 +230,25 @@ namespace StarGyre
                 doing = "its surfaces";
                 foreach (MeshRenderer r in place.GetComponentsInChildren<MeshRenderer>(true))
                     if (r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null && Solid.IsSolid(r.sharedMaterial) && meshes.Add(f.sharedMesh)) { Solid.Learn(f.sharedMesh); yield return null; }
+                // The card makes a pipeline for each kind of surface the first time it draws one, and stops everything while it does.
+                // So each kind is drawn once now, too small to see, one in a frame.
+                doing = "its first drawing";
+                var kinds = new HashSet<string>();
+                Camera eye = Camera.main;
+                if (eye != null)
+                    foreach (MeshRenderer r in place.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (r == null || !r.TryGetComponent(out MeshFilter f) || f.sharedMesh == null) continue;
+                        bool drew = false;
+                        foreach (Material m in r.sharedMaterials)
+                        {
+                            if (m == null || !kinds.Add(m.shader.name + m.renderQueue + "/" + f.sharedMesh.vertexAttributeCount + "/" + f.sharedMesh.GetVertexBufferStride(0) + "/" + r.shadowCastingMode + string.Join(",", m.shaderKeywords))) continue;
+                            Graphics.DrawMesh(f.sharedMesh, Matrix4x4.TRS(eye.transform.position + eye.transform.forward * 12f, Quaternion.identity, Vector3.one * 0.00001f), m, r.gameObject.layer, eye, 0, null, r.shadowCastingMode, r.receiveShadows);
+                            drew = true;
+                        }
+                        if (drew) { Slices.Share(0f); yield return null; }
+                    }
+                Debug.Log($"[StarGyre] first drawing: {kinds.Count} kinds of surface");
             }
             doing = "the land";
             rail.ReadyLand(t);
