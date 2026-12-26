@@ -347,90 +347,88 @@ namespace StarGyre
             bodies.Clear(); List(boss, null, true, boss); mine.AddRange(bodies);
             bodies.Clear(); List(rail, null); theirs.AddRange(bodies);
             bodies.Clear(); bodies.AddRange(was);
-            // First what comes near the boss at all, then piece by piece.
+            // Where every patch of either lies, once for each look; of the scenery only what comes near the boss at all.
             if (mine.Count == 0) return;
-            Bounds whole = mine[0].R.bounds;
-            foreach (Body a in mine) whole.Encapsulate(a.R.bounds);
-            theirs.RemoveAll(b =>
+            Bounds whole = Lies(mine[0], rail);
+            foreach (Body a in mine) whole.Encapsulate(Lies(a, rail));
+            var parts = new List<(Body Of, Bounds Box, List<Patch> On)>();
+            var places = new List<(Body Of, Bounds Box, List<Patch> On)>();
+            foreach (Body a in mine) { List<Patch> on = Patches(a, whole, rail, out Bounds box); if (on == null || on.Count > 0) parts.Add((a, box, on)); }
+            foreach (Body b in theirs)
             {
-                if (!b.R.gameObject.activeInHierarchy) return true;
-                Bounds bb = b.R.bounds;
-                if (bb.min.z > whole.max.z || bb.max.z < whole.min.z || !b.Bent && !whole.Intersects(bb)) return true;
-                return !Beside(whole, b, rail);
-            });
-            if (theirs.Count == 0) return;
-            foreach (Body a in mine)
-            {
-                Bounds ba = a.R.bounds;
-                foreach (Body b in theirs)
+                if (!b.R.gameObject.activeInHierarchy) continue;
+                Bounds lies = Lies(b, rail);
+                if (!whole.Intersects(lies)) continue;
+                KeepUp(b.S);
+                List<Patch> on = Patches(b, whole, rail, out Bounds box);
+                if (on == null || on.Count > 0) places.Add((b, box, on));
+            }
+            foreach (var a in parts)
+                foreach (var b in places)
                 {
-                    Bounds bb = b.R.bounds;
-                    if (bb.min.z > ba.max.z || bb.max.z < ba.min.z) continue;
-                    if (!b.Bent && !ba.Intersects(bb)) continue;
-                    KeepUp(b.S);
-                    if (!Beside(ba, b, rail)) continue;
+                    if (!a.Box.Intersects(b.Box)) continue;
                     bool any = false;
                     Bounds cut = default;
-                    Edges(a, b, rail, ref any, ref cut);
-                    Edges(b, a, rail, ref any, ref cut);
-                    if (any) tell(a.T, b.T, cut.size.magnitude, cut.center);
+                    Edges(a.Of, a.On, a.Box, b.Of, b.On, b.Box, rail, ref any, ref cut);
+                    Edges(b.Of, b.On, b.Box, a.Of, a.On, a.Box, rail, ref any, ref cut);
+                    if (any) tell(a.Of.T, b.Of.T, cut.size.magnitude, cut.center);
                 }
-            }
         }
 
-        /// <summary>Whether any patch of a body comes near a box: a wall as long as the lane is nowhere near most things in it.</summary>
-        static bool Beside(Bounds box, Body b, Railscape rail)
+        /// <summary>A run of a body's faces: which, where its middle is in the world, and how far it reaches from there.</summary>
+        struct Patch { public int C; public Vector3 At; public float Big; }
+
+        /// <summary>The box a body lies in as it is drawn, on the bending rail or off it.</summary>
+        static Bounds Lies(Body b, Railscape rail)
         {
-            if (b.S.Box || b.S.Moving) return true;
-            foreach (Bounds k in b.S.Chunks)
+            Bounds k = b.R.bounds;
+            if (!b.Bent) return k;
+            // The bend is worst at one end or the other, or at the ship, where there is none.
+            Vector3 p = rail.Bend(k.min.z), q = rail.Bend(k.max.z), lo = Vector3.Min(Vector3.Min(p, q), Vector3.zero), hi = Vector3.Max(Vector3.Max(p, q), Vector3.zero);
+            k.SetMinMax(k.min + lo, k.max + hi);
+            return k;
+        }
+
+        /// <summary>The patches of a body that come near a box, and the box they fill; none to list for what is only known by its outline.</summary>
+        static List<Patch> Patches(Body b, Bounds near, Railscape rail, out Bounds box)
+        {
+            box = Lies(b, rail);
+            if (b.S.Box) return null;
+            var on = new List<Patch>();
+            Matrix4x4 m = b.T.localToWorldMatrix;
+            for (int c = 0; c < b.S.Chunks.Length; c++)
             {
-                Vector3 w = b.T.TransformPoint(k.center);
+                Bounds k = b.S.Chunks[c];
+                Vector3 w = m.MultiplyPoint3x4(k.center), x = k.extents;
                 if (b.Bent) w += rail.Bend(w.z);
-                float big = b.T.TransformVector(k.extents).magnitude * 1.8f + 0.1f;
-                if (box.SqrDistance(w) <= big * big) return true;
+                float big = (m.GetColumn(0) * x.x).magnitude + (m.GetColumn(1) * x.y).magnitude + (m.GetColumn(2) * x.z).magnitude + 0.05f;
+                if (near.SqrDistance(w) > big * big) continue;
+                var own = new Bounds(w, Vector3.one * (2f * big));
+                if (on.Count == 0) box = own; else box.Encapsulate(own);
+                on.Add(new Patch { C = c, At = w, Big = big });
             }
-            return false;
+            return on;
         }
 
         static readonly List<int> beside = new List<int>();
 
-        static void Edges(Body from, Body onto, Railscape rail, ref bool any, ref Bounds cut)
+        static void Edges(Body from, List<Patch> of, Bounds here, Body onto, List<Patch> others, Bounds there, Railscape rail, ref bool any, ref Bounds cut)
         {
-            if (from.S.Box) return;
-            Bounds box = onto.S.Mesh.bounds;
-            Transform f = from.T, o = onto.T;
-            // Only the patches of the other that lie beside this one: a wall has thousands.
+            if (of == null) return;
             List<int> only = null;
-            if (!onto.S.Box)
+            if (others != null)
             {
                 only = beside;
                 only.Clear();
-                Bounds here = from.R.bounds;
-                if (from.Bent) { Vector3 p = rail.Bend(here.min.z), q = rail.Bend(here.max.z); here.min += Vector3.Min(p, q); here.max += Vector3.Max(p, q); }
-                for (int c = 0; c < onto.S.Chunks.Length; c++)
-                {
-                    Bounds k = onto.S.Chunks[c];
-                    Vector3 w = o.TransformPoint(k.center);
-                    if (onto.Bent) w += rail.Bend(w.z);
-                    float big = o.TransformVector(k.extents).magnitude * 1.8f + 0.1f;
-                    if (here.SqrDistance(w) > big * big) continue;
-                    if (only.Count == 0) box = k; else box.Encapsulate(k);
-                    only.Add(c);
-                }
+                foreach (Patch p in others) if (here.SqrDistance(p.At) <= p.Big * p.Big) only.Add(p.C);
                 if (only.Count == 0) return;
             }
-            int faces = from.S.T.Length / 3, skip = Mathf.Max(1, faces / 6000);
-            for (int c = 0; c < from.S.Chunks.Length; c++)
+            Transform o = onto.T;
+            int skip = Mathf.Max(1, from.S.T.Length / 3 / 6000);
+            foreach (Patch patch in of)
             {
-                // A chunk nowhere near the other's box is left out whole.
-                Bounds k = from.S.Chunks[c];
-                Vector3 mid = Across(from, onto, rail, k.center);
-                float big = f.TransformVector(k.extents).magnitude * 1.8f + 0.01f;
-                Vector3 s = o.lossyScale;
-                Bounds wide = box;
-                wide.Expand(2f * big / Mathf.Max(1e-4f, Mathf.Min(Mathf.Abs(s.x), Mathf.Min(Mathf.Abs(s.y), Mathf.Abs(s.z)))));
-                if (!wide.Contains(mid)) continue;
-                int start = c * PerChunk * 3, to = Mathf.Min(start + PerChunk * 3, from.S.T.Length);
+                if (there.SqrDistance(patch.At) > patch.Big * patch.Big) continue;
+                int start = patch.C * PerChunk * 3, to = Mathf.Min(start + PerChunk * 3, from.S.T.Length);
                 for (int i = start; i < to; i += 3 * skip)
                 {
                     Vector3 p0 = Across(from, onto, rail, from.S.V[from.S.T[i]]), p1 = Across(from, onto, rail, from.S.V[from.S.T[i + 1]]), p2 = Across(from, onto, rail, from.S.V[from.S.T[i + 2]]);
