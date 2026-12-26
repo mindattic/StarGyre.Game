@@ -79,7 +79,8 @@ namespace StarGyre
                 yield return Watch(boss, watch * 0.6f);
             }
             string name = boss != null ? boss.Title : "?";
-            Debug.Log($"[StarGyre] overlap {stage} {name} ({Time.realtimeSinceStartup:0} s in): {(clashes.Count == 0 ? "clear" : clashes.Count + " pairs")}, {dirty} of {looks} looks");
+            Debug.Log($"[StarGyre] overlap {stage} {name} ({Time.realtimeSinceStartup:0} s in): {(clashes.Count == 0 ? "clear" : clashes.Count + " pairs")}, {dirty} of {looks} looks; ms a look {string.Join("/", Solid.Cost.Select(c => (c * 1000.0 / System.Diagnostics.Stopwatch.Frequency / Mathf.Max(1, looks)).ToString("0")))}, counts {string.Join("/", Solid.Tally.Select(c => c / Mathf.Max(1, looks)))}");
+            System.Array.Clear(Solid.Cost, 0, 4); System.Array.Clear(Solid.Tally, 0, 5);
             foreach (var kv in clashes.OrderByDescending(k => k.Value.Looks * k.Value.Deep).Take(12))
                 Debug.Log($"[StarGyre] overlap {stage}: {kv.Key}, {kv.Value.Looks} looks, {kv.Value.Deep:0.0} m, at {kv.Value.At.x:0.0} {kv.Value.At.y:0.0} {kv.Value.At.z:0.0}, {kv.Value.When:0.0} s");
         }

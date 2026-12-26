@@ -130,7 +130,10 @@ namespace StarGyre
                 gone.Clear();
                 foreach (Mesh m in shapes.Keys) if (m == null) gone.Add(m);
                 foreach (Mesh m in gone) shapes.Remove(m);
+                int knew = shapes.Count;
+                float t0 = Time.realtimeSinceStartup;
                 List(rail, null);
+                if (Time.realtimeSinceStartup - t0 > 0.008f) Debug.Log($"[StarGyre] slow: scenery listed for hits in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms, {shapes.Count - knew} new shapes, {bodies.Count} bodies");
                 foreach (Forged f in Forged.All)
                 {
                     Hazard wall = f.GetComponentInParent<Hazard>();
@@ -292,7 +295,7 @@ namespace StarGyre
             return false;
         }
 
-        static bool Cast(Shape s, Vector3 o, Vector3 d, float boxed, ref float best, out Vector3 face, List<int> only = null)
+        static bool Cast(Shape s, Vector3 o, Vector3 d, float boxed, ref float best, out Vector3 face)
         {
             face = Vector3.zero;
             bool any = false;
@@ -304,10 +307,8 @@ namespace StarGyre
                 if (Slab(b, o, d, out float k, out Vector3 n) && k < best) { best = k; face = n; any = true; }
                 return any;
             }
-            int many = only != null ? only.Count : s.Chunks.Length;
-            for (int e = 0; e < many; e++)
+            for (int c = 0; c < s.Chunks.Length; c++)
             {
-                int c = only != null ? only[e] : e;
                 if (!Slab(s.Chunks[c], o, d, out _, out _)) continue;
                 int from = c * PerChunk * 3, to = Mathf.Min(from + PerChunk * 3, s.T.Length);
                 for (int i = from; i < to; i += 3)
@@ -344,39 +345,57 @@ namespace StarGyre
             var mine = new List<Body>();
             var theirs = new List<Body>();
             var was = new List<Body>(bodies);
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             bodies.Clear(); List(boss, null, true, boss); mine.AddRange(bodies);
+            long t1 = System.Diagnostics.Stopwatch.GetTimestamp();
             bodies.Clear(); List(rail, null); theirs.AddRange(bodies);
+            long t2 = System.Diagnostics.Stopwatch.GetTimestamp();
             bodies.Clear(); bodies.AddRange(was);
-            // Where every patch of either lies, once for each look; of the scenery only what comes near the boss at all.
+            // Where every face of either lies, once for each look, and only what comes near the other at all.
             if (mine.Count == 0) return;
             Bounds whole = Lies(mine[0], rail);
             foreach (Body a in mine) whole.Encapsulate(Lies(a, rail));
-            var parts = new List<(Body Of, Bounds Box, List<Patch> On)>();
-            var places = new List<(Body Of, Bounds Box, List<Patch> On)>();
-            foreach (Body a in mine) { List<Patch> on = Patches(a, whole, rail, out Bounds box); if (on == null || on.Count > 0) parts.Add((a, box, on)); }
+            var parts = new List<(Body Of, Bounds Box, List<Vector3> On)>();
+            var places = new List<(Body Of, Bounds Box, List<Vector3> On)>();
             foreach (Body b in theirs)
             {
-                if (!b.R.gameObject.activeInHierarchy) continue;
-                Bounds lies = Lies(b, rail);
-                if (!whole.Intersects(lies)) continue;
+                if (!b.R.gameObject.activeInHierarchy || !whole.Intersects(Lies(b, rail))) continue;
                 KeepUp(b.S);
-                List<Patch> on = Patches(b, whole, rail, out Bounds box);
-                if (on == null || on.Count > 0) places.Add((b, box, on));
+                List<Vector3> on = Faces(b, whole, rail, out Bounds box);
+                if (on.Count > 0) places.Add((b, box, on));
             }
+            if (places.Count > 0)
+            {
+                Bounds near = places[0].Box;
+                foreach (var b in places) near.Encapsulate(b.Box);
+                foreach (Body a in mine) { List<Vector3> on = Faces(a, near, rail, out Bounds box); if (on.Count > 0) parts.Add((a, box, on)); }
+            }
+            long t3 = System.Diagnostics.Stopwatch.GetTimestamp();
+            Cost[0] += t1 - t0; Cost[1] += t2 - t1; Cost[2] += t3 - t2;
+            Tally[0] += mine.Count; Tally[1] += theirs.Count; Tally[2] += parts.Count; Tally[3] += places.Count;
             foreach (var a in parts)
                 foreach (var b in places)
                 {
                     if (!a.Box.Intersects(b.Box)) continue;
+                    Tally[4]++;
                     bool any = false;
-                    Bounds cut = default;
-                    Edges(a.Of, a.On, a.Box, b.Of, b.On, b.Box, rail, ref any, ref cut);
-                    Edges(b.Of, b.On, b.Box, a.Of, a.On, a.Box, rail, ref any, ref cut);
+                    Bounds cut = default, shared = default;
+                    shared.SetMinMax(Vector3.Max(a.Box.min, b.Box.min) - Vector3.one * 0.01f, Vector3.Min(a.Box.max, b.Box.max) + Vector3.one * 0.01f);
+                    Within(a.On, shared, some);
+                    if (some.Count == 0) continue;
+                    Within(b.On, shared, others);
+                    if (others.Count == 0) continue;
+                    Edges(some, others, shared, ref any, ref cut);
+                    Edges(others, some, shared, ref any, ref cut);
                     if (any) tell(a.Of.T, b.Of.T, cut.size.magnitude, cut.center);
                 }
+            Cost[3] += System.Diagnostics.Stopwatch.GetTimestamp() - t3;
         }
 
-        /// <summary>A run of a body's faces: which, where its middle is in the world, and how far it reaches from there.</summary>
-        struct Patch { public int C; public Vector3 At; public float Big; }
+        /// <summary>What the looks have cost: listing the boss, listing the scenery, placing their faces, holding them together; and how many of each there were.</summary>
+        internal static readonly long[] Cost = new long[4], Tally = new long[5];
+
+        static readonly List<Vector3> some = new List<Vector3>(), others = new List<Vector3>();
 
         /// <summary>The box a body lies in as it is drawn, on the bending rail or off it.</summary>
         static Bounds Lies(Body b, Railscape rail)
@@ -389,70 +408,102 @@ namespace StarGyre
             return k;
         }
 
-        /// <summary>The patches of a body that come near a box, and the box they fill; none to list for what is only known by its outline.</summary>
-        static List<Patch> Patches(Body b, Bounds near, Railscape rail, out Bounds box)
+        /// <summary>The faces of a body that come near a box, where they are drawn in the world, and the box they fill. What is only known by its outline is a box a little inside it.</summary>
+        static List<Vector3> Faces(Body b, Bounds near, Railscape rail, out Bounds box)
         {
-            box = Lies(b, rail);
-            if (b.S.Box) return null;
-            var on = new List<Patch>();
+            box = default;
+            var on = new List<Vector3>();
             Matrix4x4 m = b.T.localToWorldMatrix;
-            for (int c = 0; c < b.S.Chunks.Length; c++)
+            Vector3 World(Vector3 v) { v = m.MultiplyPoint3x4(v); if (b.Bent) v += rail.Bend(v.z); return v; }
+            int n = b.S.Box ? 36 : b.S.T.Length;
+            Vector3 mid = b.S.Mesh.bounds.center, half = b.S.Mesh.bounds.extents * 0.62f;
+            Vector3 Corner(int i) { int c = BoxFaces[i]; return mid + Vector3.Scale(half, new Vector3((c & 1) * 2 - 1, (c >> 1 & 1) * 2 - 1, (c >> 2 & 1) * 2 - 1)); }
+            Vector3 lo = near.min, hi = near.max;
+            for (int i = 0; i + 2 < n; i += 3)
             {
-                Bounds k = b.S.Chunks[c];
-                Vector3 w = m.MultiplyPoint3x4(k.center), x = k.extents;
-                if (b.Bent) w += rail.Bend(w.z);
-                float big = (m.GetColumn(0) * x.x).magnitude + (m.GetColumn(1) * x.y).magnitude + (m.GetColumn(2) * x.z).magnitude + 0.05f;
-                if (near.SqrDistance(w) > big * big) continue;
-                var own = new Bounds(w, Vector3.one * (2f * big));
-                if (on.Count == 0) box = own; else box.Encapsulate(own);
-                on.Add(new Patch { C = c, At = w, Big = big });
+                Vector3 p = World(b.S.Box ? Corner(i) : b.S.V[b.S.T[i]]), q = World(b.S.Box ? Corner(i + 1) : b.S.V[b.S.T[i + 1]]), r = World(b.S.Box ? Corner(i + 2) : b.S.V[b.S.T[i + 2]]);
+                if (Clear(p, q, r, lo, hi)) continue;
+                if (on.Count == 0) box = new Bounds(p, Vector3.zero);
+                box.Encapsulate(p); box.Encapsulate(q); box.Encapsulate(r);
+                on.Add(p); on.Add(q); on.Add(r);
             }
             return on;
         }
 
-        static readonly List<int> beside = new List<int>();
+        /// <summary>A box as twelve faces: each corner's bits say which end of x, y and z it is at.</summary>
+        static readonly int[] BoxFaces = { 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5 };
 
-        static void Edges(Body from, List<Patch> of, Bounds here, Body onto, List<Patch> others, Bounds there, Railscape rail, ref bool any, ref Bounds cut)
+        /// <summary>Whether a face lies wholly to one side of a box.</summary>
+        static bool Clear(Vector3 a, Vector3 b, Vector3 c, Vector3 lo, Vector3 hi) =>
+            a.x < lo.x && b.x < lo.x && c.x < lo.x || a.x > hi.x && b.x > hi.x && c.x > hi.x || a.y < lo.y && b.y < lo.y && c.y < lo.y || a.y > hi.y && b.y > hi.y && c.y > hi.y
+            || a.z < lo.z && b.z < lo.z && c.z < lo.z || a.z > hi.z && b.z > hi.z && c.z > hi.z;
+
+        static void Within(List<Vector3> all, Bounds box, List<Vector3> into)
         {
-            if (of == null) return;
-            List<int> only = null;
-            if (others != null)
-            {
-                only = beside;
-                only.Clear();
-                foreach (Patch p in others) if (here.SqrDistance(p.At) <= p.Big * p.Big) only.Add(p.C);
-                if (only.Count == 0) return;
-            }
-            Transform o = onto.T;
-            int skip = Mathf.Max(1, from.S.T.Length / 3 / 6000);
-            foreach (Patch patch in of)
-            {
-                if (there.SqrDistance(patch.At) > patch.Big * patch.Big) continue;
-                int start = patch.C * PerChunk * 3, to = Mathf.Min(start + PerChunk * 3, from.S.T.Length);
-                for (int i = start; i < to; i += 3 * skip)
-                {
-                    Vector3 p0 = Across(from, onto, rail, from.S.V[from.S.T[i]]), p1 = Across(from, onto, rail, from.S.V[from.S.T[i + 1]]), p2 = Across(from, onto, rail, from.S.V[from.S.T[i + 2]]);
-                    if ((p0 - p1).sqrMagnitude < 1e-10f && (p0 - p2).sqrMagnitude < 1e-10f) continue;
-                    for (int j = 0; j < 2; j++)
-                    {
-                        Vector3 a = j == 0 ? p0 : p1, b = j == 0 ? p1 : p2;
-                        float t = 1f;
-                        if (!Cast(onto.S, a, b - a, 0.62f, ref t, out _, only)) continue;
-                        Vector3 w = o.TransformPoint(Vector3.Lerp(a, b, t));
-                        if (onto.Bent) w += rail.Bend(w.z);
-                        if (!any) { cut = new Bounds(w, Vector3.zero); any = true; } else cut.Encapsulate(w);
-                    }
-                }
-            }
+            into.Clear();
+            Vector3 lo = box.min, hi = box.max;
+            for (int i = 0; i < all.Count; i += 3)
+                if (!Clear(all[i], all[i + 1], all[i + 2], lo, hi)) { into.Add(all[i]); into.Add(all[i + 1]); into.Add(all[i + 2]); }
         }
 
-        /// <summary>A point of one body in the other's own space, as both are drawn.</summary>
-        static Vector3 Across(Body from, Body onto, Railscape rail, Vector3 v)
+        const int Cells = 16;
+        static readonly List<int>[] grid = new List<int>[Cells * Cells * Cells];
+
+        /// <summary>The edges of some faces against others, in the space they share: the others are sorted into a grid first, so each edge meets only what is beside it.</summary>
+        static void Edges(List<Vector3> of, List<Vector3> onto, Bounds shared, ref bool any, ref Bounds cut)
         {
-            Vector3 w = from.T.TransformPoint(v);
-            if (from.Bent) w += rail.Bend(w.z);
-            if (onto.Bent) w -= rail.Bend(w.z);
-            return onto.T.InverseTransformPoint(w);
+            Vector3 low = shared.min, size = shared.size;
+            Vector3 per = new Vector3(Cells / Mathf.Max(size.x, 0.001f), Cells / Mathf.Max(size.y, 0.001f), Cells / Mathf.Max(size.z, 0.001f));
+            Vector3Int Cell(Vector3 v)
+            {
+                v = Vector3.Scale(v - low, per);
+                return new Vector3Int((int)Mathf.Clamp(v.x, 0f, Cells - 1), (int)Mathf.Clamp(v.y, 0f, Cells - 1), (int)Mathf.Clamp(v.z, 0f, Cells - 1));
+            }
+            foreach (List<int> g in grid) g?.Clear();
+            for (int i = 0; i < onto.Count; i += 3)
+            {
+                Vector3Int a = Cell(Vector3.Min(onto[i], Vector3.Min(onto[i + 1], onto[i + 2]))), z = Cell(Vector3.Max(onto[i], Vector3.Max(onto[i + 1], onto[i + 2])));
+                for (int x = a.x; x <= z.x; x++) for (int y = a.y; y <= z.y; y++) for (int w = a.z; w <= z.z; w++) (grid[(x * Cells + y) * Cells + w] ??= new List<int>()).Add(i);
+            }
+            // A hull of a hundred thousand faces is felt out by a few thousand of them.
+            int step = 3 * Mathf.Max(1, of.Count / 3 / 4000);
+            for (int i = 0; i + 2 < of.Count; i += step)
+                for (int j = 0; j < 2; j++)
+                {
+                    Vector3 o = of[i + j], d = of[i + j + 1] - o;
+                    if (d.sqrMagnitude < 1e-10f) continue;
+                    Vector3Int a = Cell(Vector3.Min(o, o + d)), z = Cell(Vector3.Max(o, o + d));
+                    float t = 2f;
+                    for (int x = a.x; x <= z.x && t > 1f; x++) for (int y = a.y; y <= z.y && t > 1f; y++) for (int w = a.z; w <= z.z && t > 1f; w++)
+                    {
+                        List<int> here = grid[(x * Cells + y) * Cells + w];
+                        if (here == null) continue;
+                        foreach (int f in here) if (Through(o, d, onto[f], onto[f + 1], onto[f + 2], out t)) break;
+                    }
+                    if (t > 1f) continue;
+                    Vector3 at = o + d * t;
+                    if (!any) { cut = new Bounds(at, Vector3.zero); any = true; } else cut.Encapsulate(at);
+                }
+        }
+
+        /// <summary>Whether an edge goes through a face, and how far along; 2 when it doesn't.</summary>
+        static bool Through(Vector3 o, Vector3 d, Vector3 v, Vector3 b, Vector3 c, out float t)
+        {
+            t = 2f;
+            Vector3 e1 = b - v, e2 = c - v, h = Vector3.Cross(d, e2);
+            float det = Vector3.Dot(e1, h);
+            if (det > -1e-9f && det < 1e-9f) return false;
+            float inv = 1f / det;
+            Vector3 w = o - v;
+            float u = Vector3.Dot(w, h) * inv;
+            if (u < 0f || u > 1f) return false;
+            Vector3 q = Vector3.Cross(w, e1);
+            float r = Vector3.Dot(d, q) * inv;
+            if (r < 0f || u + r > 1f) return false;
+            float k = Vector3.Dot(e2, q) * inv;
+            if (k < 0f || k > 1f) return false;
+            t = k;
+            return true;
         }
 
         static bool Slab(Bounds b, Vector3 o, Vector3 d, out float enter, out Vector3 normal)
