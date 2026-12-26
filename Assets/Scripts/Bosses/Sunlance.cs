@@ -233,7 +233,7 @@ namespace StarGyre
             {
                 // Dark until its colour is called, and then alight from inside.
                 lit[k] = Mathf.MoveTowards(lit[k], !dying && (colour == k || called[k]) ? 1f : 0f, dt * 3f);
-                for (int n = 0; n < 3; n++) if (glass[k, n] != null) Look.Fade(glass[k, n], Hue[k] * 0.42f, Hue[k] * (0.05f + 1.5f * lit[k]), 0.999f);
+                for (int n = 0; n < 3; n++) if (glass[k, n] != null) Look.Fade(glass[k, n], Hue[k] * Mathf.Lerp(0.16f, 0.42f, lit[k]), Hue[k] * (0.02f + 1.6f * lit[k]), 0.999f);
             }
             turret.localRotation = Quaternion.Euler(0f, 0f, sight.At);
             collar.localRotation = Quaternion.Euler(0f, 0f, turn.At);
