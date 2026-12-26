@@ -13,6 +13,7 @@ namespace StarGyre
         Material soft;
         Transform fan;
         readonly List<MeshRenderer> panes = new List<MeshRenderer>(), edges = new List<MeshRenderer>();
+        readonly List<Transform> fires = new List<Transform>();
 
         /// <summary>apexZ: the depth the light comes from; at 0 it lies flat on the ring's plane.</summary>
         public static LightFan Create(Transform parent, float apexZ, float[] angles, float half, float rate, float warn, float hold, Color color)
@@ -25,6 +26,20 @@ namespace StarGyre
             Mesh pane = Pane(half, apexZ);
             foreach (float a in angles)
             {
+                // Fire rushing down it, or, where it lies flat, up through it.
+                int tongues = Mathf.Clamp(Mathf.RoundToInt(half * 10f), 1, 5);
+                for (int i = 0; i < tongues; i++)
+                {
+                    float at = a + half * ((i + 0.5f) / tongues * 2f - 1f), wide = half / tongues * Tunnel.RingRadius * 0.75f;
+                    Transform t = Blaze.Rush(f.fan, color, false);
+                    Vector3 to = Tunnel.Ring(at) * 1.3f, from = apexZ > 1f ? new Vector3(0f, 0f, apexZ) : Tunnel.Ring(at) + Vector3.forward * 7f;
+                    if (apexZ <= 1f) to = Tunnel.Ring(at) + Vector3.back * 3f;
+                    t.localPosition = from;
+                    t.localRotation = Quaternion.LookRotation(to - from);
+                    t.localScale = new Vector3(wide, wide, (to - from).magnitude);
+                    t.gameObject.SetActive(false);
+                    f.fires.Add(t);
+                }
                 f.panes.Add(MeshKit.Child(f.fan, "Light", pane, f.soft, Vector3.zero, new Vector3(0f, 0f, a * Mathf.Rad2Deg)).GetComponent<MeshRenderer>());
                 for (int s = -1; s <= 1; s += 2)
                 {
@@ -74,7 +89,8 @@ namespace StarGyre
         protected override void Draw(float dt)
         {
             fan.localRotation = Quaternion.Euler(0f, 0f, TurnAt(Age) * Mathf.Rad2Deg);
-            float b = Age < WarnTime ? (Blink ? 0.16f : 0.05f) : Live ? 0.62f + 0.12f * Mathf.Sin(Age * 30f) : 0.6f * (1f - Left01);
+            float b = Age < WarnTime ? (Blink ? 0.16f : 0.05f) : Live ? 0.3f + 0.06f * Mathf.Sin(Age * 30f) : 0.3f * (1f - Left01);
+            foreach (Transform t in fires) if (t.gameObject.activeSelf != Live) t.gameObject.SetActive(Live);
             foreach (MeshRenderer r in panes) Look.Fade(r, color, Color.black, b);
             float e = Age < WarnTime ? (Blink ? 0.6f : 0.25f) : Live ? 0.99f : 1f - Left01;
             for (int i = 0; i < edges.Count; i++) { edges[i].enabled = e > 0.02f; Signals.Tint(edges[i], (i % 2 == 0 ? color * 0.8f : Color.Lerp(color, Color.white, 0.6f) * 2.4f) * e); }

@@ -911,8 +911,9 @@ namespace StarGyre
                 plumes[i] = new GameObject("Plume").transform;
                 plumes[i].SetParent(on, false);
                 plumes[i].localPosition = new Vector3(x, -1.2f, -0.01f);
-                Forms.Put(plumes[i], "Flame", new Sculpt().Tube(new[] { new Vector3(0f, 0.02f, 0f), new Vector3(0f, -0.16f, 0f), new Vector3(0f, -0.5f, 0f), new Vector3(0f, -1.15f, 0f) }, new[] { 0.085f, 0.11f, 0.06f, 0f }, 8), Look.Glow(new Color(0.16f, 0.5f, 1f), 1.7f));
-                Forms.Put(plumes[i], "Heart", new Sculpt().Tube(new[] { new Vector3(0f, 0f, -0.06f), new Vector3(0f, -0.14f, -0.07f), new Vector3(0f, -0.6f, -0.03f) }, new[] { 0.05f, 0.06f, 0f }, 6), Look.Glow(new Color(0.8f, 0.95f, 1f), 2f));
+                Transform fire = Blaze.Rush(plumes[i], new Color(0.16f, 0.5f, 1f));
+                fire.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                fire.localScale = new Vector3(0.17f, 0.17f, 1.15f);
                 MeshKit.Child(on, "Gun", MeshKit.Octa(0.05f, 0.16f, 0.05f), Look.Glow(Bright, 1.8f), new Vector3((i * 2 - 1) * 0.62f, 1.22f, -0.05f), Vector3.zero);
             }
             // The canopy's frame, and who is in it: a helmet and shoulders in warmer light than all the rest.

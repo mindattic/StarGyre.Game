@@ -17,17 +17,18 @@ namespace StarGyre
         const float Inner = 0.8f, Outer = 1.24f, Step = 0.07f;
         readonly List<Vector2> flown = new List<Vector2>();     // (when, how far round)
         float start, way, rate, lag, life, from;
-        Weave sheet, lines, lip;
+        Weave sheet;
+        const int Fires = 18;
+        readonly Transform[] fires = new Transform[Fires];
 
         /// <summary>lag: seconds from its passing until the wall stands there; life: until the wall is gone again.</summary>
         public static Slipstream Create(Transform parent, float start, float way, float lag, float life, float seconds, float from, Color color)
         {
             Slipstream s = New<Slipstream>(parent, "Slipstream", 0.1f, seconds + 1f, true);
             s.start = start; s.way = way; s.lag = lag; s.life = life; s.from = from;
-            Color c = color; c.a = 0.4f;
+            Color c = color; c.a = 0.09f;       // only the air it heats: the wall is the fire in it
             s.sheet = new Weave(s.transform, "Sheet", Brine.Veil(c));
-            s.lines = new Weave(s.transform, "Lines", Look.Glow(color, 1.5f));
-            s.lip = new Weave(s.transform, "Lip", Look.Glow(Color.Lerp(color, Color.white, 0.25f), 1.9f));
+            for (int i = 0; i < Fires; i++) { s.fires[i] = Blaze.Rush(s.transform, color, false); s.fires[i].localScale = Vector3.zero; }
             s.flown.Add(Vector2.zero);
             return s;
         }
@@ -60,9 +61,9 @@ namespace StarGyre
 
         protected override void Draw(float dt)
         {
-            sheet.Clear(); lines.Clear(); lip.Clear();
+            sheet.Clear();
             float gone = Left01;
-            int n = Mathf.CeilToInt(life / Step);
+            int n = Mathf.CeilToInt(life / Step), lit = 0, every = Mathf.Max(1, Mathf.CeilToInt(n / (float)Fires));
             for (int i = 0; i < n && gone < 1f; i++)
             {
                 float t0 = i * Step, t1 = Mathf.Min(life, t0 + Step), left = Age - t0;
@@ -77,20 +78,22 @@ namespace StarGyre
                 float w0 = 0.1f * Tunnel.EaseOut(t0 / 0.35f), w1 = 0.1f * Tunnel.EaseOut(t1 / 0.35f);      // drawn out from its engines to its full width
                 for (int e = -1; e <= 1; e += 2)
                     sheet.Both(Tunnel.Point(a0, Near(t0), 1f + e * w0), Tunnel.Point(a1, Near(t1), 1f + e * w1), Tunnel.Point(a1, far1, 1f + e * w1), Tunnel.Point(a0, far0, 1f + e * w0));
-                // Bright threads along it, and a hard bright lip where it is cut off nearest you.
-                if (i % 2 == 0 && t0 > 0.3f)
-                    for (int k = 0; k < 3; k++)
-                    {
-                        float r = k == 0 ? 0.88f : k == 1 ? 1f : 1.12f, a = a0 + way * 0.004f, b = a0 - way * 0.011f, cut = Mathf.Lerp(Near(t0), far0, 0.55f + 0.45f * Forms.Hash(Mathf.RoundToInt(Round(Age - t0) * 40f), k));
-                        lines.Both(Tunnel.Point(a, Near(t0), r), Tunnel.Point(b, Near(t0), r), Tunnel.Point(b, cut, r), Tunnel.Point(a, cut, r));
-                    }
+                // Fire rushing along it, from the end nearest you (RSG-T342).
+                if (i % every == 0 && lit < Fires)
+                {
+                    // No two tongues alike: some on the inner side, some on the outer, and each licks out as far as it will.
+                    float side = 1f + w0 * 0.9f * (lit % 3 - 1), lick = 2.4f * Mathf.PerlinNoise(Age * 5f, lit * 3.7f);
+                    Vector3 near = Tunnel.Point(a0, Near(t0) - lick, side), far = Tunnel.Point(a0 + way * 0.03f * Mathf.Sin(Age * 7f + lit * 2f), far0, side);
+                    float thick = w0 * Tunnel.RingRadius * (0.8f + 0.35f * Mathf.PerlinNoise(Age * 6f, lit * 1.9f));
+                    fires[lit].localPosition = near;
+                    fires[lit].localRotation = Quaternion.LookRotation(far - near);
+                    fires[lit++].localScale = new Vector3(thick, thick, (far - near).magnitude);
+                }
                 float zn0 = Near(t0), zn1 = Near(t1);
-                for (int e = -1; e <= 1; e += 2) lip.Both(Tunnel.Point(a0, zn0, 1f + e * w0 * 1.2f), Tunnel.Point(a1, zn1, 1f + e * w1 * 1.2f), Tunnel.Point(a1, zn1, 1f + e * w1 * 1.42f), Tunnel.Point(a0, zn0, 1f + e * w0 * 1.42f));
                 sheet.Both(Tunnel.Point(a0, zn0, 1f - w0 * 1.2f), Tunnel.Point(a1, zn1, 1f - w1 * 1.2f), Tunnel.Point(a1, zn1, 1f + w1 * 1.2f), Tunnel.Point(a0, zn0, 1f + w0 * 1.2f));
-                // The head of the wall, where it is worst to be.
-                if (t0 < lag && t1 >= lag) for (int k = 0; k < 3; k++) lip.Both(Tunnel.Point(a1, 0f, 0.8f + k * 0.15f), Tunnel.Point(a1, 7f, 0.8f + k * 0.15f), Tunnel.Point(a1, 7f, 0.83f + k * 0.15f), Tunnel.Point(a1, 0f, 0.83f + k * 0.15f));
             }
-            sheet.Done(); lines.Done(); lip.Done();
+            for (; lit < Fires; lit++) fires[lit].localScale = Vector3.zero;
+            sheet.Done();
         }
     }
 
@@ -535,20 +538,17 @@ namespace StarGyre
     /// </summary>
     public sealed class HydraBeam : Standing
     {
-        const int Rings = 14, Sides = 8;
         System.Func<Vector3> from;
         float angle, half, wide, spray;
-        Weave core, sheath, arcs;
+        Transform beam, thread;
         MeshRenderer mark;
 
         public static HydraBeam Create(Transform parent, System.Func<Vector3> from, float angle, float half, float warn, float hold, Color color)
         {
             HydraBeam j = New<HydraBeam>(parent, "Hydra Beam", warn, hold, false);
             j.from = from; j.angle = Tunnel.Wrap(angle); j.half = half; j.wide = Mathf.Sin(half) * Tunnel.RingRadius;
-            Color veil = color; veil.a = 0.34f;
-            j.sheath = new Weave(j.transform, "Sheath", Brine.Veil(veil));
-            j.core = new Weave(j.transform, "Core", Look.Glow(Color.Lerp(color, Color.white, 0.45f), 1.6f));
-            j.arcs = new Weave(j.transform, "Arcs", Look.Glow(Color.Lerp(color, Color.white, 0.2f), 1.7f));
+            j.beam = Blaze.Beam(j.transform, "Beam", color);
+            j.thread = Blaze.Beam(j.transform, "Thread", Color.Lerp(color, Color.white, 0.4f));
             j.mark = Mark(j.transform, angle, half);
             return j;
         }
@@ -558,33 +558,15 @@ namespace StarGyre
         protected override void Draw(float dt)
         {
             if (mark != null) mark.enabled = Age < WarnTime && Blink;
-            core.Clear(); sheath.Clear(); arcs.Clear();
-            float w = Age < WarnTime ? 0f : Live ? Mathf.Lerp(0.3f, 1f, (Age - WarnTime) / 0.07f) * (1f + 0.06f * Mathf.Sin(Age * 90f)) : 1f - Left01, thread = 0.03f + 0.05f * Warned01;
-            Vector3 a = from(), b = Tunnel.Ring(angle), way = (b - a).normalized, end = b + way * 12f, side = Vector3.Cross(way, Vector3.up).normalized, up = Vector3.Cross(side, way).normalized;
-            float level = (b - a).magnitude / (end - a).magnitude;
-            Vector3 P(float u, float turn, float r) => Vector3.Lerp(a, end, u) + (side * Mathf.Cos(turn) + up * Mathf.Sin(turn)) * r;
-            float Width(float u) => wide * w * Mathf.Lerp(0.2f, 1f, Mathf.Min(1f, u / level));
-            for (int i = 0; i < Rings; i++)
-            {
-                float u0 = i / (float)Rings, u1 = (i + 1f) / Rings;
-                Vector3 mid = Vector3.Lerp(a, end, (u0 + u1) * 0.5f);
-                for (int k = 0; k < Sides; k++)
-                {
-                    float c0 = k * Tunnel.TwoPi / Sides, c1 = (k + 1) * Tunnel.TwoPi / Sides;
-                    float r0 = Mathf.Max(thread, Width(u0) * 0.2f), r1 = Mathf.Max(thread, Width(u1) * 0.2f);
-                    core.From(mid, P(u0, c0, r0), P(u0, c1, r0), P(u1, c1, r1), P(u1, c0, r1));
-                    if (w > 0f) sheath.From(mid, P(u0, c0, Width(u0)), P(u0, c1, Width(u0)), P(u1, c1, Width(u1)), P(u1, c0, Width(u1)));
-                }
-            }
-            if (w > 0f)
-                for (int s = 0; s < 3; s++)
-                    for (int i = 0; i < Rings * 2; i++)
-                    {
-                        float u0 = i / (Rings * 2f), u1 = (i + 1f) / (Rings * 2f), c0 = s * 2.1f + u0 * 15f - Age * 34f, c1 = s * 2.1f + u1 * 15f - Age * 34f;
-                        float n0 = 0.86f + 0.3f * (Forms.Hash(i, s + (int)(Age * 24f)) - 0.5f), n1 = 0.86f + 0.3f * (Forms.Hash(i + 1, s + (int)(Age * 24f)) - 0.5f), thick = 0.06f * wide * w;
-                        arcs.Both(P(u0, c0, Width(u0) * n0), P(u1, c1, Width(u1) * n1), P(u1, c1, Width(u1) * n1 + thick), P(u0, c0, Width(u0) * n0 + thick));
-                    }
-            core.Done(); sheath.Done(); arcs.Done();
+            float w = Age < WarnTime ? 0f : Live ? Mathf.Lerp(0.3f, 1f, (Age - WarnTime) / 0.07f) * (1f + 0.06f * Mathf.Sin(Age * 90f)) : 1f - Left01, fine = 0.03f + 0.03f * Warned01;
+            Vector3 a = from(), b = Tunnel.Ring(angle), way = (b - a).normalized;
+            if (way.sqrMagnitude < 0.5f) return;
+            Quaternion along = Quaternion.LookRotation(way);
+            beam.SetPositionAndRotation(a, along);
+            thread.SetPositionAndRotation(a, along);
+            float far = (b - a).magnitude + 12f, thick = wide * w * 0.75f;
+            beam.localScale = new Vector3(thick, thick, w > 0f ? far : 0f);
+            thread.localScale = new Vector3(fine, fine, w > 0f ? 0f : far);
             if (Live && (spray -= dt) <= 0f)
             {
                 spray = 0.05f;

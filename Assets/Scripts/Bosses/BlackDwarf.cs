@@ -45,7 +45,7 @@ namespace StarGyre
         bool held;
         int thrower, fired;
 
-        protected override float Uptime => 0.42f;
+        protected override float Uptime => 0.53f;
         protected override bool HullTurns => false;
 
         static Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
@@ -477,7 +477,7 @@ namespace StarGyre
         float angle, fromZ;
         MeshRenderer mark;
         Transform front;
-        readonly Transform[] sheets = new Transform[4];
+        readonly Transform[] flames = new Transform[26];
 
         public static EmberRing Create(Transform parent, float seam, float warn, System.Func<Vector3> mouth)
         {
@@ -486,37 +486,16 @@ namespace StarGyre
             e.mark = Mark(e.transform, seam + Mathf.PI, Mathf.PI - Cool);
             e.front = Smith.Node(e.transform, "Front");
             e.front.localRotation = Quaternion.Euler(0f, 0f, seam * Mathf.Rad2Deg);
-            for (int i = 0; i < e.sheets.Length; i++) e.sheets[i] = MeshKit.Child(e.front, "Flame", Sheet(i), Look.Halo(Color.white, i == 0 ? 1.5f : 1.15f), Vector3.zero, Vector3.zero).transform;
+            // Balls of fire side by side from one edge of the cool slice round to the other, near enough to run into one another.
+            for (int i = 0; i < e.flames.Length; i++)
+            {
+                Transform f = e.flames[i] = Blaze.Shot(e.front, "Flame", new Color(1f, 0.36f + 0.16f * Forms.Hash(i, 5), 0.07f), 0.085f + 0.03f * Forms.Hash(i, 2), 5f + 4f * Forms.Hash(i, 3), 0.7f);
+                float a = Mathf.Lerp(Cool + 0.08f, Tunnel.TwoPi - Cool - 0.08f, i / (e.flames.Length - 1f));
+                f.localPosition = Forge.Polar(a, 0.97f + 0.1f * (Forms.Hash(i, 4) - 0.5f));
+            }
             e.Draw(0f);
             return e;
         }
-
-        /// <summary>A sheet of flame round the ring, sized in ring radii, lying from Cool to as much short of a full turn: white at its root, torn into tongues outside.</summary>
-        static Mesh Sheet(int kind) => MeshKit.Keep("ember sheet" + kind, () =>
-        {
-            const int n = 260, rows = 7;
-            var v = new List<Vector3>(); var c = new List<Color>(); var u = new List<Vector2>(); var t = new List<int>();
-            for (int i = 0; i <= n; i++)
-            {
-                float k = i / (float)n, a = Mathf.Lerp(Cool, Tunnel.TwoPi - Cool, k), end = Mathf.Clamp01(Mathf.Min(k, 1f - k) * 16f);
-                float lick = 0.5f + 0.5f * Mathf.Sin(a * (17f + kind * 5f) + kind * 2f) * Mathf.Sin(a * (7f + kind) + 1f), roar = 0.5f + 0.5f * Mathf.Sin(a * (31f - kind * 4f) + kind);
-                float inner = 0.8f - 0.06f * roar - 0.05f * kind, outer = 1.06f + (0.42f * lick + 0.16f * roar) * end;
-                for (int j = 0; j < rows; j++)
-                {
-                    float w = j / (rows - 1f), r = Mathf.Lerp(inner, outer, w), lean = 0.07f * w * w * Mathf.Sin(a * 9f + kind * 3f) * end;
-                    v.Add(new Vector3(Mathf.Cos(a + lean) * r, Mathf.Sin(a + lean) * r, -0.12f * w + 0.05f * kind));
-                    float bright = Mathf.Clamp01(w * 5f) * Mathf.Pow(1f - w, 0.9f) * 1.5f * (0.55f + 0.45f * roar) * (0.25f + 0.75f * end);
-                    c.Add(Color.Lerp(new Color(1f, 0.74f, 0.34f), new Color(1f, 0.16f, 0.02f), Mathf.Pow(w, 0.6f)) * bright);
-                    u.Add(new Vector2(0.5f, 0.5f));
-                }
-            }
-            for (int i = 0; i < n; i++)
-                for (int j = 0; j + 1 < rows; j++) { int p = i * rows + j, q = p + rows; t.AddRange(new[] { p, p + 1, q, q, p + 1, q + 1 }); }
-            var m = new Mesh { name = "ember-sheet" };
-            m.SetVertices(v); m.SetColors(c); m.SetUVs(0, u); m.SetTriangles(t, 0);
-            m.RecalculateNormals(); m.RecalculateBounds();
-            return m;
-        });
 
         protected override bool Covers(Vector2 p, float hull, float at) => p.magnitude > 0.55f && Mathf.Abs(Tunnel.Delta(angle, Mathf.Atan2(p.y, p.x))) > Cool - hull - Wing;
 
@@ -534,12 +513,7 @@ namespace StarGyre
             float past = Mathf.Max(0f, Age - WarnTime), z = past > 0f ? -past * 24f : fromZ * (1f - k * k);
             float wide = past > 0f ? Tunnel.RingRadius * (1f + past * 0.5f) : Mathf.Lerp(1.6f, Tunnel.RingRadius, k);
             front.localPosition = new Vector3(0f, 0f, z);
-            for (int i = 0; i < sheets.Length; i++)
-            {
-                float flick = (1f + 0.05f * Mathf.Sin(Age * (43f + i * 9f) + i * 2f)) * (1f - 0.03f * i);
-                sheets[i].localScale = new Vector3(wide * flick, wide * flick, wide);
-                sheets[i].localPosition = new Vector3(0f, 0f, i * 0.8f * k);
-            }
+            front.localScale = Vector3.one * wide;
         }
 
         protected override void OnStrike()

@@ -673,6 +673,8 @@ namespace StarGyre
         internal const int Round = 72;
         const float Margin = 0.09f, Each = Tunnel.TwoPi / Round;
         readonly MeshRenderer[] bits = new MeshRenderer[Round], glow = new MeshRenderer[Round], beam = new MeshRenderer[2];
+        const int Burns = 6;        // lengths of it to each run of fire
+        readonly Transform[] fires = new Transform[Round / Burns];
         MeshRenderer mark, spot;
         System.Func<Vector3> from;
         System.Func<bool> on;
@@ -695,13 +697,26 @@ namespace StarGyre
             for (int k = 0; k < Round; k++)
             {
                 float a = start + way * (k + 0.5f) * Each;
-                l.bits[k] = Bit(l.transform, a, Tunnel.RingRadius);
+                l.bits[k] = Signals.Light(l.transform, "Heart", Signals.Bead);
+                l.bits[k].transform.localPosition = Tunnel.Ring(a) + Vector3.back * 0.05f;
+                l.bits[k].transform.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f), Vector3.back);
+                l.bits[k].transform.localScale = new Vector3(0.5f, 1f, 1.5f);
+                Signals.Tint(l.bits[k], Color.Lerp(GridWalker.Red, Color.white, 0.6f) * 1.8f);
                 l.glow[k] = Signals.Light(l.transform, "Glow", Signals.Bead);
                 l.glow[k].transform.localPosition = Tunnel.Ring(a);
                 l.glow[k].transform.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f), Vector3.back);
                 l.glow[k].transform.localScale = new Vector3(1.9f, 1f, 1.3f);
                 Signals.Tint(l.glow[k], GridWalker.Red * 0.5f);
                 l.bits[k].enabled = l.glow[k].enabled = false;
+            }
+            for (int i = 0; i < l.fires.Length; i++)
+            {
+                Vector3 p = Tunnel.Ring(start + way * i * Each * Burns), d = Tunnel.Ring(start + way * (i + 1) * Each * Burns) - p;
+                Transform t = l.fires[i] = Blaze.Rush(l.transform, GridWalker.Red, false);
+                t.localPosition = p;
+                t.localRotation = Quaternion.LookRotation(d);
+                t.localScale = new Vector3(0.18f, 0.18f, d.magnitude);
+                t.gameObject.SetActive(false);
             }
             for (int i = 0; i < 2; i++) l.beam[i] = Signals.Light(l.transform, "Beam", Signals.Ribbon);
             l.spot = Signals.Light(l.transform, "Spot", Look.HaloCard, Vector3.zero, 3.6f);
@@ -753,6 +768,11 @@ namespace StarGyre
             {
                 bool lit = runs && (k + 0.5f) * Each < drawn && (fading < 0f || Mathf.Repeat(k * 0.618f, 1f) < bright);
                 if (bits[k].enabled != lit) bits[k].enabled = glow[k].enabled = lit;
+            }
+            for (int i = 0; i < fires.Length; i++)
+            {
+                bool burns = runs && fading < 0f && (i + 1) * Burns * Each < drawn;
+                if (fires[i].gameObject.activeSelf != burns) fires[i].gameObject.SetActive(burns);
             }
             Vector3 a = from(), d = Tunnel.Ring(Head) - a;
             bool cuts = fading < 0f && (Drawing || !runs);

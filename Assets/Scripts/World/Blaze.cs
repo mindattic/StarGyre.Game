@@ -16,7 +16,7 @@ namespace StarGyre
 
         Color color;
         float radius, length, spit;
-        bool beam, seen;
+        bool beam, seen, glares = true;
         Vector3 was, way, moves;
         float gasDue, sparkDue, turn;
         uint seed;
@@ -43,12 +43,13 @@ namespace StarGyre
         }
 
         /// <summary>Only the fire, gas and sparks of a beam, for one whose light is drawn already.</summary>
-        internal static Transform Rush(Transform on, Color c)
+        internal static Transform Rush(Transform on, Color c, bool glare = true)
         {
             Blaze b = Make(on, "Rush", c);
             b.beam = true;
             b.radius = b.spit = 1f;
             b.light = new MeshRenderer[0];
+            b.glares = glare;
             return b.transform;
         }
 
@@ -236,8 +237,11 @@ namespace StarGyre
                     float u = Mathf.Repeat((i + Mathf.Repeat(Time.time * 2.6f, 1f) * 3f) / knots, 1f), n = Mathf.PerlinNoise(i * 5.3f + b.seed, Time.time * 9f);
                     Put(fires, ref fireCount, a + way * (u * far), r * (2f + 1.5f * n) * full, With(b.color, 0.75f * Mathf.Clamp01(u * 12f) * Mathf.Clamp01((1f - u) * 8f)), Time.time * (i % 2 == 0 ? 8f : -6f) + i, b.seed * 31u + (uint)i * 7919u);
                 }
-                Put(hearts, ref heartCount, a, r * 5.5f * flick, With(b.color, 0.8f * full), 0f, b.seed);
-                Put(hearts, ref heartCount, a, r * 2.4f * flick, With(Color.white, full), 0f, b.seed);
+                if (b.glares)
+                {
+                    Put(hearts, ref heartCount, a, r * 5.5f * flick, With(b.color, 0.8f * full), 0f, b.seed);
+                    Put(hearts, ref heartCount, a, r * 2.4f * flick, With(Color.white, full), 0f, b.seed);
+                }
                 if (dt <= 0f) return;
                 float share = Mathf.Min(2f, far / 12f) * full;
                 b.gasDue += 95f * share * dt;

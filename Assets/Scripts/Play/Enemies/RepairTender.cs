@@ -21,7 +21,7 @@ namespace StarGyre
         static void Register() => Foes.Add<RepairTender>("RepairTender", new Foe { Hp = 5, Points = 800, Radius = 1.3f, HoldZ = 22f, Near = 13f, Big = true, Color = Torch });
 
         Transform armL, armR, torchL, torchR;
-        LineRenderer beam, core;
+        Transform beam;
         readonly List<Ward> wards = new List<Ward>();
         Enemy ward;
         float heat, countIn, spark;
@@ -50,21 +50,8 @@ namespace StarGyre
         {
             armL = Find("ArmL"); armR = Find("ArmR"); torchL = Find("TorchL"); torchR = Find("TorchR");
             Tilt = 10f; Agility = 3f;
-            beam = Strand("Beam", Look.Glow(Torch, 1.5f));
-            core = Strand("Beam core", Look.Glow(Color.Lerp(Torch, Color.white, 0.6f), 3f));
-        }
-
-        LineRenderer Strand(string name, Material mat)
-        {
-            var r = new GameObject(name).AddComponent<LineRenderer>();
-            r.transform.SetParent(E.transform, false);
-            r.sharedMaterial = mat;
-            r.positionCount = 2;
-            r.numCapVertices = 3;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
-            r.enabled = false;
-            return r;
+            beam = Blaze.Beam(E.transform, "Beam", Torch);
+            beam.gameObject.SetActive(false);
         }
 
         protected override IEnumerator Attack()
@@ -176,16 +163,15 @@ namespace StarGyre
             Swing(armL, left && on, -1f);
             Swing(armR, !left && on, 1f);
             bool welding = on && heat > 0f;
-            beam.enabled = core.enabled = welding;
+            beam.gameObject.SetActive(welding);
             torchL.localScale = Vector3.one * (on && !left ? 0.15f : 0.15f + heat * Random.Range(0.7f, 1.3f));
             torchR.localScale = Vector3.one * (on && left ? 0.15f : 0.15f + heat * Random.Range(0.7f, 1.3f));
             if (!welding) return;
             Vector3 from = (left ? torchL : torchR).position, to = ward.Pos;
-            beam.SetPosition(0, from); beam.SetPosition(1, to);
-            core.SetPosition(0, from); core.SetPosition(1, to);
-            float wide = heat * Random.Range(0.16f, 0.26f);
-            beam.widthMultiplier = wide;
-            core.widthMultiplier = wide * 0.4f;
+            float wide = heat * Random.Range(0.1f, 0.15f), size = Mathf.Max(0.01f, E.transform.lossyScale.x);
+            beam.position = from;
+            if ((to - from).sqrMagnitude > 0.001f) beam.rotation = Quaternion.LookRotation(to - from);
+            beam.localScale = new Vector3(wide, wide, Vector3.Distance(from, to)) / size;
             spark -= Dt;
             if (spark > 0f) return;
             spark = 0.09f;
@@ -215,7 +201,7 @@ namespace StarGyre
         {
             over = true;
             ward = null;
-            beam.enabled = core.enabled = false;
+            beam.gameObject.SetActive(false);
             foreach (Ward w in wards)
             {
                 if (w.E == null || w.E.Dead || w.Patch == null) continue;

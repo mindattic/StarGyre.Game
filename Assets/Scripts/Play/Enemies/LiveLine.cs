@@ -22,7 +22,8 @@ namespace StarGyre
         public bool Live { get; private set; }
 
         Enemy owner;
-        LineRenderer core, glow;
+        LineRenderer glow;
+        Transform[] fire;
         Vector3[] shown;
         float warn;
 
@@ -34,7 +35,8 @@ namespace StarGyre
             l.At = new Vector3[Mathf.Max(2, points)];
             l.shown = new Vector3[l.At.Length];
             l.glow = l.Strand("Glow", GlowOf(color));
-            l.core = l.Strand("Core", Look.Glow(Color.Lerp(color, Color.white, 0.55f), 3.2f));
+            l.fire = new Transform[l.At.Length - 1];
+            for (int i = 0; i < l.fire.Length; i++) l.fire[i] = Blaze.Beam(l.transform, "Fire", color);
             l.Off();
             g.AddHazard(l);
             return l;
@@ -60,7 +62,9 @@ namespace StarGyre
             return r;
         }
 
-        public void Off() { Live = false; warn = 0f; core.enabled = glow.enabled = false; }
+        public void Off() { Live = false; warn = 0f; glow.enabled = false; Burn(false); }
+
+        void Burn(bool on) { foreach (Transform t in fire) if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on); }
 
         /// <summary>Show where it will be: k 0 to 1, how soon. It blinks near the end.</summary>
         public void Warn(float k) { Live = false; warn = Mathf.Max(0.05f, k); }
@@ -81,15 +85,20 @@ namespace StarGyre
             {
                 for (int i = 0; i < At.Length; i++)
                     shown[i] = Live && Crackle > 0f && i > 0 && i < At.Length - 1 ? At[i] + Random.insideUnitSphere * Crackle : At[i];
-                core.SetPositions(shown);
                 glow.SetPositions(shown);
                 float blink = warn > 0.65f && Mathf.Repeat(Time.time * 11f, 1f) < 0.45f ? 0.35f : 1f;
                 float w = Live ? Width * Random.Range(0.85f, 1.1f) : Mathf.Lerp(0.03f, 0.075f, warn) * blink;
-                core.widthMultiplier = Live ? w : w * 0.5f;
-                glow.widthMultiplier = Live ? w * 2f : w;
+                glow.widthMultiplier = w;
+                if (Live)
+                    for (int i = 0; i < fire.Length; i++)
+                    {
+                        Vector3 d = shown[i + 1] - shown[i];
+                        if (d.sqrMagnitude > 0.0001f) fire[i].SetPositionAndRotation(shown[i], Quaternion.LookRotation(d));
+                        fire[i].localScale = new Vector3(w * 0.7f, w * 0.7f, d.magnitude);
+                    }
             }
-            core.enabled = Live;
-            glow.enabled = on;
+            Burn(Live);
+            glow.enabled = on && !Live;
             PlayerShip ship = game.Player;
             if (Live && ship.Alive && Distance(ship.Position) < Width + Hull) game.PlayerHit();
         }

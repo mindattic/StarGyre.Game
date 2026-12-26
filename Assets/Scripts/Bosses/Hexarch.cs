@@ -125,7 +125,8 @@ namespace StarGyre
                 Vector3 at = P((i - 1) * 1.55f, i == 1 ? 0.75f : 0f, Long - 1.2f);
                 Works("GalacticLeopard_Parts_Thruster", 0.4f).Fill(1.7f, 1.7f, 3.4f).Put(k, at, P(0f, 180f, 0f));
                 Bit(k, "Nozzle", Turned("hex nozzle", 14, 0f, 0.62f, 0.5f, 0.86f, 0.62f, 0.82f, 0.3f, 0.5f, 0.1f, 0f), steel, at + P(0f, 0f, 1.5f));
-                plumes[i] = Bit(stern, "Plume", Turned("hex plume", 10, 0f, 0.5f, 0.5f, 0.6f, 2f, 0.3f, 4.2f, 0f), Look.Glow(new Color(0.42f, 0.2f, 1f), 1.8f), at + P(0f, 0f, 1.8f));
+                plumes[i] = Blaze.Rush(stern, new Color(0.42f, 0.2f, 1f));
+                plumes[i].localPosition = at + P(0f, 0f, 1.8f);
             }
             // Gun decks and radiators down the back of it, so its length can be read.
             for (int i = 0; i < 4; i++)
@@ -406,7 +407,7 @@ namespace StarGyre
             {
                 float burn = dead ? 0f : 0.85f + 0.1f * Mathf.Sin(FightTime * 27f + i * 2f) + 0.3f * Mathf.PerlinNoise(FightTime * 2.3f, i * 4f) + brace.Mix(0f, 0.2f, 0.7f);
                 if (Halved && i == 2 && Mathf.PerlinNoise(FightTime * 3f, 9f) > 0.55f) burn *= 0.2f;
-                plumes[i].localScale = P(1f, 1f, Mathf.Max(0.01f, burn));
+                plumes[i].localScale = P(0.5f * Mathf.Min(1f, burn), 0.5f * Mathf.Min(1f, burn), Mathf.Max(0.01f, 4.2f * burn));
             }
             Mirror();
         }

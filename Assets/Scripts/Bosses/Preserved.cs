@@ -905,7 +905,7 @@ namespace StarGyre
             held += damage;
             if (yours.Count < 14)
             {
-                yours.Add(MeshKit.Child(transform, "Held", MeshKit.Octa(0.14f, 0.14f, 0.8f), Look.Glow(new Color(0.15f, 0.55f, 1f), 2f), Vector3.zero, Vector3.zero).transform);
+                yours.Add(Blaze.Shot(transform, "Held", new Color(0.15f, 0.55f, 1f), 0.14f, 4f, 0.4f));
                 Vector2 at = Random.insideUnitCircle * Size * 0.7f;
                 yourAt.Add(new Vector3(at.x, at.y, Random.Range(-0.6f, 0.6f)));
             }

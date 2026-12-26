@@ -40,7 +40,7 @@ namespace StarGyre
         bool dying, locked;        // locked: the ring stands still while its armour shows the gap
 
         public override float Z => 18f;
-        protected override float Uptime => 0.66f;
+        protected override float Uptime => 1f;
         protected override bool HullTurns => false;
 
         protected override void Build()
@@ -396,13 +396,13 @@ namespace StarGyre
 
     /// <summary>
     /// One heavy beam from a gun, carried round the ring at a steady rate (RSG-T204). First a thread shows where it will start; then it is
-    /// a white core in a sheath of light that runs from the muzzle through the ring. A roll through it is safe.
+    /// a stream of fire that runs from the muzzle through the ring. A roll through it is safe.
     /// </summary>
     public sealed class SweptBeam : Standing
     {
         Func<Vector3> from;
         float start, rate, half;
-        Transform core, sheath, burn;
+        Transform core, burn;
         Material heat;
 
         public static SweptBeam Create(Transform parent, Func<Vector3> from, float start, float rate, float warn, float seconds, float half, Color hue)
@@ -410,8 +410,7 @@ namespace StarGyre
             SweptBeam b = New<SweptBeam>(parent, "Swept beam", warn, seconds, false);
             b.from = from; b.start = start; b.rate = rate; b.half = half;
             b.heat = Look.Halo(hue, 1.5f);
-            b.core = Slipway.Bit(b.transform, "Core", MeshKit.Prism(10, 1f, 1f), Look.Glow(Color.Lerp(hue, Color.white, 0.75f), 2.6f));
-            b.sheath = Slipway.Bit(b.transform, "Sheath", Slipway.Sleeve, b.heat);
+            b.core = Blaze.Beam(b.transform, "Core", hue);
             b.burn = MeshKit.Child(b.transform, "Burn", Look.HaloCard, b.heat, Vector3.zero, Vector3.zero, 0.01f).transform;
             b.Draw(0f);
             return b;
@@ -430,10 +429,8 @@ namespace StarGyre
             Vector3 a = from(), ship = Tunnel.Ring(AngleAt(Age)), b = a + (ship - a) * 1.3f;
             float grow = Live ? Mathf.Clamp01((Age - WarnTime) * 9f) : 0f, fade = 1f - Left01;
             float thick = Live || Left01 > 0f ? Mathf.Lerp(0.05f, 0.34f, Live ? grow : 1f) * fade : 0.03f + 0.02f * Warned01;
-            core.position = (a + b) * 0.5f;
-            core.rotation = Quaternion.LookRotation(b - a);
+            core.SetPositionAndRotation(a, Quaternion.LookRotation(b - a));
             core.localScale = new Vector3(thick, thick, (b - a).magnitude);
-            Slipway.Span(sheath, a, b, thick * 2.2f + 0.05f * Mathf.Sin(Age * 47f) * grow);
             burn.position = ship;
             burn.localScale = Vector3.one * Mathf.Max(0.01f, 3.4f * grow * fade);
             if (Live && Random.value < 0.4f) Effects.I.Sparks(ship * 1.02f, new Color(1f, 0.6f, 0.3f), 1);

@@ -140,7 +140,9 @@ namespace StarGyre
                     for (int i = 0; i < 2; i++)
                     {
                         float x = (i * 2 - 1) * bell.x;
-                        flares[i] = MeshKit.Child(trim, "Flame", MeshKit.Pyramid(6, 0.5f, 1f), Look.Glow(look.Accent, 1.3f), new Vector3(x, bell.y, 0.2f), Vector3.zero).transform;
+                        flares[i] = Blaze.Rush(trim, look.Accent);
+                        flares[i].localPosition = new Vector3(x, bell.y, 0.2f);
+                        flares[i].localRotation = Quaternion.Euler(-90f, 0f, 0f);
                         flares[i + 2] = MeshKit.Child(trim, "Plume", Look.HaloCard, Look.Halo(look.Accent, 1.1f), new Vector3(x, bell.y, 0.22f), Vector3.zero).transform;
                     }
                     break;
@@ -196,7 +198,7 @@ namespace StarGyre
                     float burn = (State == Phase.Hold ? 0.55f : 1.15f) * (0.8f + 0.35f * Mathf.PerlinNoise(holdT * 9f, animOffset));
                     for (int i = 0; i < 2; i++)
                     {
-                        flares[i].localScale = new Vector3(0.15f, burn * 0.75f, 0.15f);
+                        flares[i].localScale = new Vector3(0.16f, 0.16f, burn * 0.9f);
                         flares[i + 2].localScale = new Vector3(0.55f, burn * 1.5f, 1f);
                         flares[i + 2].localPosition = new Vector3((i * 2 - 1) * bell.x, bell.y + burn * 0.38f, 0.22f);
                     }

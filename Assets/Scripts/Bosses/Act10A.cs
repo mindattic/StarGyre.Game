@@ -182,7 +182,9 @@ namespace StarGyre
             {
                 Vector3 at = V((i % 2 * 2 - 1) * 2.7f, Deck - 2.9f, i < 2 ? 1.6f : -1.9f);
                 Steel("Cylinderical_Thruster").Fill(1.7f, 1.7f, 1.5f).Put(t, at, V(-90f, 0f, 0f));
-                jets[i] = MeshKit.Child(t, "Jet", Foundry.Lathe("sentinel jet", 10, new Vector2(0f, 0.55f), new Vector2(0.8f, 0.42f), new Vector2(3.2f, 0f)), Look.Glow(Cold, 1.1f), at + V(0f, -0.7f, 0f), V(90f, 0f, 0f)).transform;
+                jets[i] = Blaze.Rush(t, Cold);
+                jets[i].localPosition = at + V(0f, -0.7f, 0f);
+                jets[i].localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
             Steel("Bridge_TurretHexagonal").Fill(2.2f, 0.6f, 2.2f).Put(t, V(3.4f, Deck + 0.1f, 1.9f));        // the lance's socket
             Kitbash.Join(t, jets);
@@ -560,7 +562,7 @@ namespace StarGyre
             halo.localScale = Vector3.one * (shown <= 0f ? 0f : 1.6f + 3.4f * power + 0.15f * Mathf.Sin(FightTime * 9f));
             halo.rotation = Quaternion.identity;
             Look.Fade(channel, Cold * ((1.1f + 1.8f * power) * shown), Color.black, 0.999f);
-            for (int i = 0; i < jets.Length; i++) jets[i].localScale = V(1f, 1f, 0.75f + 0.12f * Mathf.Sin(FightTime * 23f + i * 1.9f)) * shown;
+            for (int i = 0; i < jets.Length; i++) jets[i].localScale = V(0.45f, 0.45f, 2.6f + 0.4f * Mathf.Sin(FightTime * 23f + i * 1.9f)) * shown;
             flow += dt * (0.25f + (Mathf.Abs(w) > 0.02f ? 1.7f * w : aimed ? 0.8f : 0f));
             Vector3 to = stand.T.InverseTransformPoint(Tip);
             for (int i = 0; i < Motes; i++)
