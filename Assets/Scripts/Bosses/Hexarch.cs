@@ -10,7 +10,7 @@ namespace StarGyre
     /// two; to attack it draws them all into an even hexagon, and whatever it does then it does six times. The blades hide the light bus
     /// each wing runs on until they turn edge-on. With all six gone the iris over its lens has nothing left to shut it.
     /// </summary>
-    public sealed class Hexarch : KitBoss
+    public sealed partial class Hexarch : KitBoss
     {
         static readonly Color Clear = new Color(0.1f, 0.85f, 1f), Beam = new Color(0.62f, 0.12f, 1f);
         const int Count = 6, Blades = 3, Dogs = 3;
@@ -99,6 +99,7 @@ namespace StarGyre
             for (int i = 0; i < Dogs; i++) BuildDog(i);
             var lockOn = new EdgeOn(this);
             for (int i = 0; i < Count; i++) { BuildWing(i); Guard(lockOn, wings[i].Part); }
+            BuildSecond();
         }
 
         // The hull runs from its nose, low on one side of the hub, up and away behind it to its engines on the other. Along it is +z in Stern.
@@ -329,6 +330,7 @@ namespace StarGyre
             w.Feather = Bones.Bend(f, Vector3.right * w.Hand, -14f, 98f, 1.7f, 0.5f);
 
             w.Part = WeakPoint("Wing " + (w.I + 1), Held6[w.I] * Mathf.Deg2Rad, 0.3f, 10, Clear, 0.75f, 0f, 1.2f);
+            w.Part.Form = 1;
             Ride(w.Part, w.Seat);
             w.Part.T.localScale = Vector3.one * Size;
             for (int k = 0; k < 3; k++) Lamp(w.Part.T, MeshKit.Octa(0.25f, 0.27f, 0.27f), P((k - 1) * 0.47f, 0f, 0f));
@@ -368,7 +370,7 @@ namespace StarGyre
             float square = Tunnel.EaseInOut(form);
             reload -= dt;
 
-            if (!dying)
+            if (!dying && Form == 1)
             {
                 Vector3 to = ship.InverseTransformPoint(mark);
                 keel.Lean = P(Mathf.Clamp(to.y / 8f, -1f, 1f) * 3f + brace.Mix(0f, -5f, 4f), Mathf.Clamp(to.x / 8f, -1f, 1f) * -5f, Mathf.Sin(FightTime * 0.5f) * 2.5f * (1f - square));
@@ -394,11 +396,12 @@ namespace StarGyre
             }
             wheel.localRotation = Quaternion.Euler(0f, 0f, dying ? ringAngle : ringAngle = mean);
 
+            bool drawn = CoreOpen || Form == 2;        // the crystal stands in the well (RSG-T313)
             for (int i = 0; i < Count; i++)
-                if (!iris[i].Limp) iris[i].Aim = CoreOpen ? -104f + Mathf.Sin(FightTime * 2f - i) * 4f : Mathf.Min(0f, -4f + Mathf.Sin(FightTime * 1.3f - i * 1.05f) * 3f - brace.Mix(0f, 0f, 14f));
+                if (!iris[i].Limp) iris[i].Aim = drawn ? -104f + Mathf.Sin(FightTime * 2f - i) * 4f : Mathf.Min(0f, -4f + Mathf.Sin(FightTime * 1.3f - i * 1.05f) * 3f - brace.Mix(0f, 0f, 14f));
             for (int k = 0; k < rings.Length; k++) rings[k].localRotation = Quaternion.Euler(0f, 0f, dead ? 0f : FightTime * (CoreOpen ? 34f : 9f) * (k % 2 == 0 ? 1f : -1f) + k * 15f);
             for (int i = 0; i < Dogs; i++)
-                if (!dogs[i].Limp) dogs[i].Aim = CoreOpen ? -118f : Mathf.Min(0f, -3f + Mathf.Sin(FightTime * 1.1f - i * 2.1f) * 3f - brace.Mix(0f, -3f, 22f));
+                if (!dogs[i].Limp) dogs[i].Aim = drawn ? -118f : Mathf.Min(0f, -3f + Mathf.Sin(FightTime * 1.1f - i * 2.1f) * 3f - brace.Mix(0f, -3f, 22f));
             for (int i = 0; i < plumes.Length; i++)
             {
                 float burn = dead ? 0f : 0.85f + 0.1f * Mathf.Sin(FightTime * 27f + i * 2f) + 0.3f * Mathf.PerlinNoise(FightTime * 2.3f, i * 4f) + brace.Mix(0f, 0.2f, 0.7f);
@@ -433,6 +436,7 @@ namespace StarGyre
 
         protected override void OnPartDestroyed(Part p)
         {
+            if (Form == 2) { SeatGone(p); return; }
             foreach (Wing w in wings)
             {
                 if (w.Part != p) continue;
@@ -608,7 +612,7 @@ namespace StarGyre
         {
             if (beams != null && !beams.Dead) beams.Remove();
             if (vanes != null && !vanes.Dead) vanes.Remove();
-            Ease();
+            if (Form == 2) yield return Shattered(); else Ease();
             foreach (Skeleton.Hinge h in dogs) { h.Limp = true; h.Droop = -90f; }
             foreach (Skeleton.Hinge h in iris) { h.Limp = true; h.Droop = -70f; }
             yield return Wait(0.5f);

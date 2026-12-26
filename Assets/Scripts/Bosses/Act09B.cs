@@ -599,7 +599,7 @@ namespace StarGyre
     /// each head between hinged jaws. Break one and its share of the reactor goes to the rest. With a single neck left there is more than
     /// it can carry, and the armour over the reactor deck has to lift.
     /// </summary>
-    public sealed class Hydra : KitBoss
+    public sealed partial class Hydra : KitBoss
     {
         static readonly Color Lit = new Color(1f, 0.2f, 0.03f), Ion = new Color(0.16f, 0.62f, 1f), Pale = new Color(0.85f, 1f, 1.05f), Dull = new Color(0.5f, 0.56f, 0.6f);
         const int Necks = 5, Links = 7, Jaws = 4, Plates = 6;
@@ -675,6 +675,7 @@ namespace StarGyre
             Heart("Reactor", 48, Ion, 0.7f, -0.5f);
             Ride(Core, Joint(hull, "Reactor", new Vector3(0f, 0f, -0.55f)));
             for (int i = 0; i < 3; i++) Lamp(Core.T, Foundry.Lathe("hydra ring" + i, 8, new Vector2(0f, 0.8f + i * 0.5f), new Vector2(-0.14f, 0.94f + i * 0.5f), new Vector2(0f, 1.08f + i * 0.5f)), new Vector3(0f, 0f, 0.15f + i * 0.14f));
+            BuildVessel();
             for (int k = 0; k < 4; k++) MeshKit.Child(Core.T, "Rod", Foundry.Hull("hydra rod", new Foundry.Rib(0.2f, 0.26f, 0.26f, 0.08f), new Foundry.Rib(1.9f, 0.2f, 0.2f, 0.06f)), worn, Vector3.zero, Vector3.zero).transform.localRotation = Quaternion.LookRotation(Forge.Polar((k + 0.5f) * Mathf.PI * 0.5f, 1f, 0.12f), Vector3.back);
         }
 
@@ -941,6 +942,7 @@ namespace StarGyre
 
         protected override void Pose(float dt)
         {
+            if (Form == 2) { PoseLoose(dt); return; }
             bool dying = State == St.Dying;
             float t = FightTime;
             CoreOpen = open && State == St.Fight;
@@ -983,6 +985,7 @@ namespace StarGyre
         /// <summary>The head tears off and the neck drops, sparking; every head that is left jerks as its share arrives.</summary>
         protected override void OnPartDestroyed(Part p)
         {
+            if (p.Form == 2) { InjectorGone(p); return; }
             Neck n = System.Array.Find(necks, x => x.Part == p);
             n.Broken = true;
             broken++;
@@ -1008,6 +1011,7 @@ namespace StarGyre
         /// <summary>The necks thrash and fall one by one, the reactor deck blows off, and the hull rolls under. The sea in the streets starts to go down.</summary>
         protected override IEnumerator Die()
         {
+            if (Form == 2) { yield return DieLoose(); yield break; }
             open = true; rattle = 0f;
             for (int i = 0; i < Necks; i++)
             {

@@ -12,7 +12,7 @@ namespace StarGyre
     /// the whole of it comes through the ring as one hoop, open only between its head and its tail. Wound tight, it has to turn its power
     /// cell outward.
     /// </summary>
-    public sealed class Constrictor : KitBoss
+    public sealed partial class Constrictor : KitBoss
     {
         static readonly Color Gold = new Color(0.5f, 0.355f, 0.13f), Seam = new Color(1f, 0.6f, 0.16f), Blue = new Color(0.16f, 0.5f, 1f), Shot = new Color(1f, 0.55f, 0.14f);
         const int Links = 37, CellAt = 8, FirstGun = 5, GunEvery = 4;
@@ -107,6 +107,7 @@ namespace StarGyre
             Ride(Core, seat);
             for (int k = 0; k < 5; k++) Lamp(Core.T, Turned("cell ring", 14, -0.05f, 0.24f, -0.03f, 0.4f, 0.03f, 0.4f, 0.05f, 0.24f), P(0f, 0f, (k - 2f) * 0.2f));
             Guard(new Shown(this), Core);
+            BuildSecond();
         }
 
         /// <summary>It narrows behind the head, is thickest a third of the way down, and runs out to a thin tail.</summary>
@@ -256,6 +257,7 @@ namespace StarGyre
 
         protected override void Pose(float dt)
         {
+            if (Form == 2 && !dying) { PoseWheel(dt); return; }      // it is a wheel then (RSG-T313); it dies as it always did
             clock += dt;
             // The lash and the hoop that is seen are one clock for as long as there is a lash.
             beat = lash != null && !lash.Dead ? lash.Now : beat + dt;

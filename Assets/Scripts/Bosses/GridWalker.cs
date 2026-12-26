@@ -10,7 +10,7 @@ namespace StarGyre
     /// and never cross what it has drawn. The coils on its back burn down as it draws. When they are dark it squats, the hood over its emitter
     /// hub lifts so that it can charge, and the hub can be hurt from right in front of it.
     /// </summary>
-    public sealed class GridWalker : KitBoss
+    public sealed partial class GridWalker : KitBoss
     {
         internal static readonly Color Red = new Color(1f, 0.13f, 0.08f);
         static readonly Color Steel = new Color(0.2f, 0.22f, 0.24f), Pale = new Color(0.42f, 0.46f, 0.48f), Wreck = new Color(0.13f, 0.14f, 0.15f);
@@ -25,6 +25,7 @@ namespace StarGyre
             public int Set;
             public Transform Upper, Lower, Pad, Hip;
             public bool Loose;
+            public float Knock;         // in the second form: 0 to 1, how far it hangs since its emitter was shot off (RSG-T313)
         }
 
         sealed class Hub : Lock
@@ -72,6 +73,7 @@ namespace StarGyre
             at.At = atTo;
             height.At = Stands;
             foreach (Leg l in legs) l.Foot = l.From = Rest(l);
+            BuildSecond();
             Walk(0f);
         }
 
@@ -307,6 +309,7 @@ namespace StarGyre
 
         protected override void Pose(float dt)
         {
+            if (Form == 2) return;      // it stands then, and PoseSecond says how (RSG-T313)
             bool dying = State == St.Dying;
             Around.Fade(backlight, CurrentZ - Z);
             if (!dying) at.Tick(atTo, 1.9f, 1f, dt);
@@ -376,6 +379,7 @@ namespace StarGyre
         /// <summary>It starts a last line, and closes it. The loop draws in, a net of them, and goes through the hulk and everything on it.</summary>
         protected override IEnumerator Die()
         {
+            if (Form == 2) { yield return DieStanding(); yield break; }
             squats = dry = false;
             charge = 1f;
             AudioHub.I.Play(Sfx.Warning, 0.8f, 0.5f);

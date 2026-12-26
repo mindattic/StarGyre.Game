@@ -10,7 +10,7 @@ namespace StarGyre
     /// Shut, they are a perfect mirror ball, and it comes down three hoops of track from wall to wall, always round by the same angle. After
     /// each bounce the seam gapes towards you; at rest the lunes stack back over one another and its two gun arms come out.
     /// </summary>
-    public sealed class Mirrorback : KitBoss
+    public sealed partial class Mirrorback : KitBoss
     {
         internal const float Size = 3.5f, Track = 1.075f;
         /// <summary>How far down the lane the three hoops of track stand.</summary>
@@ -76,6 +76,7 @@ namespace StarGyre
             BuildAxle();
             for (int s = 0; s < 2; s++) for (int k = 0; k < Side; k++) BuildLune(s * 2 - 1, k);
             for (int s = 0; s < 2; s++) BuildArm(s);
+            BuildSpider();
             track = MirrorTrack.Lay(G.HazardRoot);
             was = CentrePos;
         }
@@ -238,11 +239,12 @@ namespace StarGyre
         protected override void Pose(float dt)
         {
             if (Rolling) Follow(dt);
-            else
+            else if (Form == 1 || !dying)
             {
                 // Laid back a little, and it nods to where you are, no more than that.
                 Vector3 look = PlayerReady ? Tunnel.Ring(G.Player.Angle) : Vector3.zero;
                 face = rest * Quaternion.Euler(look.y * 0.8f, look.x * -0.8f, 0f);
+                if (Form == 2) face = Quaternion.Euler(0f, 0f, heading * Mathf.Rad2Deg) * face;
                 ball.localRotation = Quaternion.Slerp(ball.localRotation, face, 1f - Mathf.Exp(-dt * 4.5f));
                 gapeNow = gape;
             }
@@ -256,6 +258,7 @@ namespace StarGyre
             }
             spun = Mathf.Repeat(spun + dt * (gapeNow > 5f ? 260f : 700f), 360f);
             rotor[0].localRotation = Quaternion.Euler(0f, 0f, spun);
+            if (Form == 2) { PoseSpider(dt); return; }
             foreach (Arm a in arms)
             {
                 Vector3 folded = P(a.Sign * 0.75f, -1.1f, 1.35f), spread = P(a.Sign * 4.35f, -0.35f + 0.16f * Mathf.Sin(FightTime * 0.9f + a.Sign), 1.85f);
@@ -400,6 +403,7 @@ namespace StarGyre
         protected override IEnumerator Die()
         {
             dying = true;
+            if (Form == 2) { yield return DieBare(); yield break; }
             if (carom != null) carom.Remove();
             track.Leave();
             float z = CurrentZ, o = BodyOut;

@@ -44,7 +44,7 @@ namespace StarGyre
     /// through the ring in a knot of three loops and you fly inside them. Her skull follows you; lose her gaze and she
     /// turns her head to look for you, and the light behind her eyes is bare while she does.
     /// </summary>
-    public sealed class Progenitor : KitBoss
+    public sealed partial class Progenitor : KitBoss
     {
         const int Count = 52, Arms = 7;
         const float KnotWarn = 1.5f, Swim = 1.25f, Lag = 0.6f, Thick = 0.14f;
@@ -109,6 +109,7 @@ namespace StarGyre
             Skull(bone, old);
             Body.Radius = R * 0.55f;
             Guard(new Unseen(this), Core);
+            BuildSecond(bone, old);
         }
 
         /// <summary>One of her vertebrae: a waisted drum along z with a raked spine above, wings, locking horns and a keel below.</summary>
@@ -317,7 +318,9 @@ namespace StarGyre
 
         // ---------------------------------------------------------------- how she lies: s runs 0 at the neck to 1 at the fluke
 
-        enum Way { Coil, Knot, Lash, Laid }
+        enum Way { Coil, Knot, Lash, Laid, Cage }
+        /// <summary>Lying close by the ring she folds her own ribs flat.</summary>
+        static bool Folds(Way w) => w == Way.Knot || w == Way.Lash || w == Way.Cage;
         Way was = Way.Coil, now = Way.Coil;
         float changed = -9f, startWas, startNow;        // when each began, by the clock
         float knotAt, knotRate, lashAt;
@@ -378,13 +381,14 @@ namespace StarGyre
         float slid;
         Vector3 LaidAt(float s) => V(9f * Mathf.Sin(s * 10f) * Mathf.Min(1f, s * 4f), -11.6f + 0.5f * Mathf.Sin(s * 11f), 18f + 118f * s - slid);
 
-        Vector3 Shape(Way w, float s, float t) => w == Way.Knot ? KnotAt(s, t) : w == Way.Lash ? LashAt(s, t) : w == Way.Laid ? LaidAt(s) : CoilAt(s);
+        Vector3 Shape(Way w, float s, float t) => w == Way.Knot ? KnotAt(s, t) : w == Way.Lash ? LashAt(s, t) : w == Way.Laid ? LaidAt(s) : w == Way.Cage ? CageAt(s) : CoilAt(s);
 
         /// <summary>Every change runs down her from the skull, each joint later than the last.</summary>
         Vector3 Lies(float s, out float folded)
         {
+            if (now == Way.Cage) return IntoCage(s, out folded);
             float k = Tunnel.EaseInOut((clock - changed - Lag * s) / (Swim - Lag));
-            folded = Mathf.Lerp(was == Way.Knot || was == Way.Lash ? 1f : 0f, now == Way.Knot || now == Way.Lash ? 1f : 0f, k);
+            folded = Mathf.Lerp(Folds(was) ? 1f : 0f, Folds(now) ? 1f : 0f, k);
             Vector3 to = Shape(now, s, clock - startNow);
             if (k >= 1f) return to;
             return Vector3.Lerp(Shape(was, s, clock - startWas), to, k);
@@ -451,6 +455,7 @@ namespace StarGyre
         void Look_(float dt)
         {
             if (State == St.Dying) { search = 0f; CoreOpen = false; return; }
+            if (Form == 2) { LookDown(dt); return; }
             float me = G.Player.Angle, off = Tunnel.Delta(gaze, me);
             blind -= dt;
             if (search > 0f)
@@ -493,6 +498,7 @@ namespace StarGyre
                 Vector3 to = (G.Player.Position - neck).normalized;
                 way = Vector3.Slerp(Vector3.back, to, 0.3f * Mathf.InverseLerp(-14f, 6f, neck.z));
             }
+            else if (Form == 2) way = (Tunnel.Ring(gaze) - neck).normalized;
             else way = V(Mathf.Cos(gaze) * 6.5f * turned, Mathf.Sin(gaze) * 6.5f * turned, -Mathf.Max(9f, neck.z)).normalized;
             float roll = 5f * Mathf.Sin(clock * 0.9f) + (search > 0f ? -away * 9f : 0f) + (Halved ? 4f + 2f * Mathf.Sin(clock * 7f) * Mathf.Clamp01(Mathf.Sin(clock * 0.8f)) : 0f);
             Quaternion aim = Quaternion.LookRotation(-way, V(Mathf.Sin(roll * Mathf.Deg2Rad), Mathf.Cos(roll * Mathf.Deg2Rad), 0f));
@@ -639,6 +645,7 @@ namespace StarGyre
 
         protected override IEnumerator Die()
         {
+            if (Form == 2) yield return FallIn();
             // The jaw drops, she sags, and lets herself down along the lane.
             Jaw(30f);
             hurtSpeed += 5f;

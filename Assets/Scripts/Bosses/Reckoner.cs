@@ -10,7 +10,7 @@ namespace StarGyre
     /// the disc's face, a launching ring turning behind them, four armoured generators on outriggers, and one siege cannon on a jointed arm
     /// that slews round the reactor. The arm calls the bays one after another, and three of them stay shut.
     /// </summary>
-    public sealed class Reckoner : KitBoss
+    public sealed partial class Reckoner : KitBoss
     {
         static readonly Color Amber = new Color(1f, 0.55f, 0.1f), Siege = new Color(1f, 0.36f, 0.08f), Arc = new Color(0.12f, 0.45f, 1f), Red = new Color(1f, 0.08f, 0.05f), Violet = new Color(0.42f, 0.16f, 1f);
         const int Bays = TwelveCount.Bays, Gens = 4;
@@ -87,7 +87,7 @@ namespace StarGyre
             ship.localRotation = Quaternion.Euler(Tilt, 180f, 0f);
             ship.localScale = Vector3.one * Grown;
             // Its prow runs from x -1 to 1 and y -0.4 to 4 and ends at z -1.4; the holds from x 2.7 to 4.8, back of z -6; the pods hang at x 6.8, z -14.
-            if (Kitbash.Real && Fleet.Make(ship, "VoidWhale", 1, Livery.Blue, 18f, 0.25f) is Transform stock) stock.localPosition = P(0f, 1.8f, -10.4f);
+            if (Kitbash.Real && Fleet.Make(ship, "VoidWhale", 1, Livery.Blue, 18f, 0.25f) is Transform stock) { stock.localPosition = P(0f, 1.8f, -10.4f); cruiser = stock; }
             else BuildSpareShip();
             // A cold haze behind it, for its outline to stand against.
             MeshKit.Child(NewNode("Haze"), "Halo", Look.HaloCard, Look.Halo(new Color(0.3f, 0.5f, 0.8f), 0.35f), P(0f, 3f, 25f), Vector3.zero, 36f);
@@ -102,6 +102,7 @@ namespace StarGyre
             for (int i = 0; i < Bays; i++) BuildBay(i);
             for (int i = 0; i < Gens; i++) BuildGenerator(i);
             BuildArm();
+            BuildAstrolabe();
         }
 
         /// <summary>The same cruiser on the same lines for a machine without the fleet.</summary>
@@ -378,6 +379,7 @@ namespace StarGyre
         protected override void Pose(float dt)
         {
             fling.Tick(dt);
+            if (Form == 2) { PoseAstrolabe(dt); return; }
             Vector3 mark = PlayerReady ? G.Player.Position : CentrePos + Vector3.back * 17f;
             bool counting = Running(count) && !dying, laying = Running(siege) && !dying;
             dish.localRotation = Quaternion.Euler(0f, FightTime * 48f, 0f);
@@ -549,6 +551,7 @@ namespace StarGyre
             dying = true;
             if (Running(count)) count.Remove();
             if (Running(siege)) siege.Remove();
+            if (Form == 2) { yield return DieAstrolabe(); yield break; }
             slew.Damp = 0.5f;
             float stop = armAt = Mathf.Round(armAt / 30f) * 30f;
             for (int k = 0; k < 3; k++)

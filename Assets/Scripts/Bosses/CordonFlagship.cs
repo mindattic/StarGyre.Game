@@ -10,7 +10,7 @@ namespace StarGyre
     /// hold Outer Relay between them, and hand her on as she is swung round to stand between you and the ship. The couplings on the far side from her
     /// are bare. An arm whose coupling is shot away dies with its grab shut, so the ship ends up chained to her; and when the last goes, they let go.
     /// </summary>
-    public sealed class CordonFlagship : KitBoss
+    public sealed partial class CordonFlagship : KitBoss
     {
         static readonly Color Red = new Color(1f, 0.16f, 0.08f), Gold = new Color(0.62f, 0.42f, 0.13f), Black = new Color(0.055f, 0.055f, 0.07f), Burn = new Color(1f, 0.6f, 0.26f), Lit = new Color(1f, 0.74f, 0.42f), Cyan = new Color(0.3f, 1f, 0.95f);
         const int Count = 5, Fingers = 3, Batteries = 5;
@@ -25,7 +25,8 @@ namespace StarGyre
             public readonly Transform[] Tugs = new Transform[2], Cables = new Transform[3], Plumes = new Transform[2];
             public readonly Skeleton.Hinge[] Finger = new Skeleton.Hinge[Fingers], Cover = new Skeleton.Hinge[2];
             public Skeleton.Spring3 Mid, Bend, Hand;
-            public bool Holding, Dead, Loose;
+            public bool Holding, Dead, Loose, Hauls;
+            public float Haul;                  // how far it has gone over to hauling (RSG-T313)
             public GrabStrike Strike;
         }
 
@@ -77,6 +78,7 @@ namespace StarGyre
             Lamp(w, Foundry.Lathe("flagship winch", 8, new Vector2(0.05f, 0.62f), new Vector2(-0.08f, 0.7f), new Vector2(-0.16f, 0.5f), new Vector2(-0.05f, 0.42f)), Vector3.zero);
             Core = new Part { Name = "Winch", T = w, Hp = 1, Max = 1, Color = Red, Size = 2.4f };
             Ride(Core, winch);
+            BuildSecond(black, steel, gold);
             // Everything starts where it is held.
             Lay(0f, true);
         }
@@ -84,7 +86,7 @@ namespace StarGyre
         /// <summary>The flagship: a stock black hull going away up the tunnel behind its bow, a gold crest down its back, and its drives.</summary>
         void BuildShip(Material black, Material gold)
         {
-            Transform ship = SiegeYard.Node(rig, "Flagship", new Vector3(3.6f, 4.3f, 11.2f), new Vector3(20f, 198f, 0f));
+            Transform ship = flagship = SiegeYard.Node(rig, "Flagship", new Vector3(3.6f, 4.3f, 11.2f), new Vector3(20f, 198f, 0f));
             SiegeYard.Ship(ship, "StriderOx", 6, Livery.Grey, 25f, 1.7f, Vector3.zero, t =>
             {
                 Works("GalacticLeopard_Main_Storage", 0.12f).Fill(7f, 4.4f, 15f).Put(t);
@@ -92,10 +94,10 @@ namespace StarGyre
                 Works("VoidWhale_Main_End", 0.12f).Fill(5f, 3.6f, 6f).Put(t, new Vector3(0f, 0f, 9.6f));
             });
             Transform crest = SiegeYard.Node(ship, "Crest", Vector3.zero);
-            // A row of raked blades along the spine, tallest over the bridge, tied by a rail.
+            // A row of raked blades along the spine, rising to the stern like a sail, tied by a rail.
             for (int k = 0; k < 7; k++)
             {
-                float tall = 2.6f - 0.42f * Mathf.Abs(k - 2);
+                float tall = 0.7f + 0.34f * k;
                 SiegeYard.Put(crest, "Blade", Foundry.Hull("flagship crest" + k, new Foundry.Rib(-1.2f, 0.1f, 0.3f, 0.02f), new Foundry.Rib(-0.5f, 0.24f, tall, 0.05f, tall * 0.5f), new Foundry.Rib(0.3f, 0.2f, tall * 0.7f, 0.04f, tall * 0.35f), new Foundry.Rib(1.1f, 0.08f, 0.2f, 0.02f)), gold, new Vector3(0f, 4.4f, 5.5f - 2.4f * k), new Vector3(-10f, 0f, 0f));
             }
             SiegeYard.Put(crest, "Rail", Foundry.Rod("flagship rail", 6, 0.16f, 0.12f, new Vector3(0f, 4.3f, 8f), new Vector3(0f, 4.5f, 2f), new Vector3(0f, 4.4f, -10.5f)), gold);
@@ -124,6 +126,7 @@ namespace StarGyre
             {
                 float a = (i + 0.5f) * Tunnel.TwoPi / Batteries;
                 Transform seat = SiegeYard.Node(hub, "Battery", Forge.Polar(a, 2.5f, -0.2f), Quaternion.LookRotation(Vector3.back, Forge.Polar(a, 1f)));
+                seats[i] = seat;
                 Transform mount = SiegeYard.Node(seat, "Turret", new Vector3(0f, 0.15f, 0f)), barrels = SiegeYard.Node(mount, "Barrels", new Vector3(0f, 0.4f, 0.35f));
                 Works("Bridge_TurretHexagonal", 0.28f).Fill(1.2f, 0.3f, 1.2f).Put(seat);
                 Kitbash.Of("GalacticLeopard_Parts_Turret").Fill(0.95f, 0.65f, 1.2f).Paint(Livery.Grey, Color.white * 0.45f, 0.8f).Put(mount, new Vector3(0f, 0.38f, 0f));
@@ -181,6 +184,7 @@ namespace StarGyre
             Lamp(lamp, Foundry.Lathe("flagship coupling lamp", 8, new Vector2(0.1f, 0.5f), new Vector2(-0.34f, 0.5f), new Vector2(-0.5f, 0.34f), new Vector2(-0.5f, 0.12f), new Vector2(-0.34f, 0f)), Vector3.zero);
             for (int k = 0; k < 2; k++) SiegeYard.Put(lamp, "Hoop", Foundry.Lathe("flagship lamp hoop", 8, new Vector2(-0.05f, 0.5f), new Vector2(-0.05f, 0.57f), new Vector2(0.05f, 0.57f), new Vector2(0.05f, 0.5f)), steel, new Vector3(0f, 0f, -0.08f - 0.2f * k));
             a.Lamp = AddPart("Coupling " + i, lamp, a.Seat, 0.3f, 20, Red, 1.3f);
+            a.Lamp.Form = 1;
             Ride(a.Lamp, SiegeYard.Node(a.Coupling, "Seat", new Vector3(0f, 0f, -0.3f)));
             for (int k = 0; k < 2; k++)
             {
@@ -215,11 +219,15 @@ namespace StarGyre
         void BuildRelay()
         {
             station = NewNode("Outer Relay");
-            Transform t = SiegeYard.Node(station, "Hull", Vector3.zero, new Vector3(24f, -18f, 0f));
+            // In pieces that can part (RSG-T313): the wheel, the spine through it, and the spokes between them.
+            Transform t = relay = SiegeYard.Node(station, "Hull", Vector3.zero, new Vector3(24f, -18f, 0f));
+            wheel = SiegeYard.Node(t, "Wheel", Vector3.zero);
+            spine = SiegeYard.Node(t, "Spine", Vector3.zero);
+            spokes = SiegeYard.Node(spine, "Spokes", Vector3.zero);
             Color shell = new Color(0.5f, 0.52f, 0.6f), dull = new Color(0.22f, 0.22f, 0.28f);
             const int Sectors = 20;
             bool Gone(int k) => k == 4 || k == 5 || k == 13;
-            Forge.Weld(t, "flagship relay shell", shell, 0f, s =>
+            Forge.Weld(wheel, "flagship relay shell", shell, 0f, s =>
             {
                 for (int k = 0; k < Sectors; k++)
                 {
@@ -228,20 +236,30 @@ namespace StarGyre
                     bool big = k % 5 == 0;
                     s.Box(Forge.Polar(a, Rim), new Vector3(big ? 0.84f : 0.66f, 0.9f, big ? 1.1f : 0.8f), Quaternion.Euler(About(a)));
                 }
+            });
+            Forge.Weld(spine, "flagship relay spine", shell, 0f, s =>
+            {
                 float[] z = { -2.4f, -2f, -1.9f, -0.8f, -0.7f, 0.7f, 0.8f, 1.8f, 1.9f, 2.8f }, r = { 0.3f, 0.48f, 0.66f, 0.7f, 0.95f, 0.95f, 0.7f, 0.62f, 0.4f, 0.32f };
                 for (int i = 0; i + 1 < z.Length; i++) s.Tube(new[] { new Vector3(0f, 0f, z[i]), new Vector3(0f, 0f, z[i + 1]) }, new[] { r[i], r[i + 1] }, 16);
-                for (int k = 0; k < 4; k++) s.Rod(Forge.Polar(k * Mathf.PI * 0.5f + 0.2f, 0.9f), Forge.Polar(k * Mathf.PI * 0.5f + 0.2f, k == 1 ? 1.9f : Rim - 0.3f), 0.17f, 8);
             });
-            Forge.Weld(t, "flagship relay works", dull, 0f, s =>
+            Forge.Weld(spokes, "flagship relay spokes", shell, 0f, s => { for (int k = 0; k < 4; k++) s.Rod(Forge.Polar(k * Mathf.PI * 0.5f + 0.2f, 0.9f), Forge.Polar(k * Mathf.PI * 0.5f + 0.2f, k == 1 ? 1.9f : Rim - 0.3f), 0.17f, 8); });
+            Forge.Weld(spokes, "flagship relay stays", dull, 0f, s =>
             {
                 for (int k = 0; k < 4; k++) for (int e = -1; e <= 1; e += 2) s.Beam(Forge.Polar(k * Mathf.PI * 0.5f + 0.2f + e * 0.3f, 0.95f, 0.2f), Forge.Polar(k * Mathf.PI * 0.5f + 0.2f + e * 0.05f, Rim - 0.35f, 0.2f), 0.07f);
+            });
+            Forge.Weld(wheel, "flagship relay works", dull, 0f, s =>
+            {
                 for (int k = 0; k < Sectors; k++) if (!Gone(k)) s.Box(Forge.Polar((k + 0.5f) * Tunnel.TwoPi / Sectors, Rim), new Vector3(0.44f, 0.3f, 0.6f), Quaternion.Euler(About((k + 0.5f) * Tunnel.TwoPi / Sectors)));
                 // Bent frames where the sectors went, the mast, and the dish.
                 foreach (int k in new[] { 4, 5, 13 }) for (int e = -1; e <= 1; e += 2) s.Rod(Forge.Polar((k - 0.5f) * Tunnel.TwoPi / Sectors, Rim + 0.2f * e, 0.2f * e), Forge.Polar((k - 0.1f) * Tunnel.TwoPi / Sectors, Rim + 0.36f * e, 0.35f * e), 0.05f, 5);
+            });
+            mast = SiegeYard.Node(spine, "Mast", Vector3.zero);
+            Forge.Weld(mast, "flagship relay mast", dull, 0f, s =>
+            {
                 s.Truss(new Vector2(0f, 0.9f), new Vector2(0.4f, 2.4f), 1.2f, 0.36f, 0.36f, 0.06f, 5);
                 for (int k = 0; k < 3; k++) s.Rod(new Vector3(0f, 0f, 2.4f), new Vector3((k - 1f) * 1.6f, -0.4f, 3f), 0.05f, 5);
             });
-            Forge.Weld(t, "flagship relay windows", Lit, 1.7f, s =>
+            Forge.Weld(wheel, "flagship relay windows", Lit, 1.7f, s =>
             {
                 for (int k = 0; k < Sectors; k++)
                 {
@@ -249,17 +267,20 @@ namespace StarGyre
                     float a = k * Tunnel.TwoPi / Sectors;
                     for (int n = -1; n <= 1; n++) s.Box(Forge.Polar(a + n * 0.07f, Rim, k % 5 == 0 ? -0.56f : -0.41f), new Vector3(0.18f, 0.12f, 0.04f), Quaternion.Euler(About(a + n * 0.07f)));
                 }
+            });
+            Forge.Weld(spine, "flagship relay berth", Lit, 1.7f, s =>
+            {
                 for (int k = 0; k < 8; k++) if (k % 3 != 1) s.Box(Forge.Polar(k * Tunnel.TwoPi / 8f, 0.69f, -1.4f), new Vector3(0.05f, 0.14f, 0.3f), Quaternion.Euler(About(k * Tunnel.TwoPi / 8f)));
             });
-            Forge.Weld(t, "flagship relay lamps", Cyan, 2f, s => { for (int k = 0; k < 4; k++) s.Box(Forge.Polar(k * Mathf.PI * 0.5f + 0.8f, 0.5f, -2.1f), Vector3.one * 0.13f); });
-            SiegeYard.Put(t, "Dish", Foundry.Lathe("flagship relay dish", 20, new Vector2(0.1f, 0f), new Vector2(0f, 0.4f), new Vector2(-0.26f, 0.95f), new Vector2(-0.3f, 0.95f), new Vector2(-0.06f, 0.4f), new Vector2(0.04f, 0f)), Skins.Of(Surface.Plate, shell, 5f, 0.1f), new Vector3(0.5f, 2.4f, 0.9f), new Vector3(-16f, 22f, 0f));
+            Forge.Weld(spine, "flagship relay lamps", Cyan, 2f, s => { for (int k = 0; k < 4; k++) s.Box(Forge.Polar(k * Mathf.PI * 0.5f + 0.8f, 0.5f, -2.1f), Vector3.one * 0.13f); });
+            SiegeYard.Put(mast, "Dish", Foundry.Lathe("flagship relay dish", 20, new Vector2(0.1f, 0f), new Vector2(0f, 0.4f), new Vector2(-0.26f, 0.95f), new Vector2(-0.3f, 0.95f), new Vector2(-0.06f, 0.4f), new Vector2(0.04f, 0f)), Skins.Of(Surface.Plate, shell, 5f, 0.1f), new Vector3(0.5f, 2.4f, 0.9f), new Vector3(-16f, 22f, 0f));
             // Two lines from the ship that is trying to hold her up. They are seen when she comes free.
             for (int k = 0; k < tow.Length; k++)
             {
                 tow[k] = SiegeYard.Put(station, "Tow", Foundry.Rod("flagship relay tow", 5, 0.06f, 0.06f, Vector3.zero, new Vector3(-20f, 22f, 6f), new Vector3(-44f, 40f, 14f)), Look.Lit(new Color(0.5f, 0.5f, 0.6f), 0.3f), new Vector3(-1.6f + 2.6f * k, 2.4f, 0f));
                 tow[k].gameObject.SetActive(false);
             }
-            Piece shield = AddPiece("Shield", 0f, 0f, 3.3f);
+            shield = AddPiece("Shield", 0f, 0f, 3.3f);
             Ride(shield, station);
         }
 
@@ -356,6 +377,7 @@ namespace StarGyre
 
         protected override void OnPartDestroyed(Part p)
         {
+            if (Form == 2) { BreechGone(p); return; }
             bool any = false;
             foreach (Arm a in arms)
             {
@@ -381,8 +403,8 @@ namespace StarGyre
             bool dying = State == St.Dying;
             Around.Fade(backlight, CurrentZ - Z);
             Vector3 mark = G.Player.Position;
-            foreach (Skeleton.Turret g in guns) g.Track(mark);
-            if (!dying)
+            if (Form == 1) foreach (Skeleton.Turret g in guns) g.Track(mark);
+            if (!dying && Form == 1)
             {
                 // The ship leans away from her weight, and is dragged a little toward her.
                 Vector3 pull = Forge.Polar(Lies, 1f);
@@ -394,7 +416,7 @@ namespace StarGyre
             smoke -= dt;
             if (smoke < 0f)
             {
-                smoke = 0.13f;
+                smoke = Form == 1 ? 0.13f : 0.5f;
                 foreach (Arm a in arms) if (a.Dead && !a.Loose) Vfx.I.Burn(a.Coupling.position, 1.1f, Random.value);
             }
         }
@@ -410,6 +432,7 @@ namespace StarGyre
             station.localPosition = held;
             // She turns with the swing, as a thing gripped by its edge does.
             station.localRotation = Quaternion.Euler(0f, 0f, Lies * Mathf.Rad2Deg * 0.35f) * Quaternion.Euler(0f, 0f, swing.Speed * 5f);
+            if (Form == 2) held = LayWorn(held);
             bool dying = State == St.Dying;
             // Where the drum has gone, once the ship is going down: the arms are dragged after it.
             Vector3 fallen = dying ? transform.InverseTransformPoint(hub.position) : Vector3.zero;
@@ -433,6 +456,8 @@ namespace StarGyre
                     hand = held - way * (Rim + 1.5f);
                     mid = Vector3.Lerp(elbow, hand, 0.5f) + Forge.Polar(root, 0.8f, -0.9f);
                 }
+                bool worn = Form == 2 && !a.Loose;
+                if (worn) Brace(a, ref elbow, ref mid, ref hand, ref way);
                 if (a.Strike != null)
                 {
                     Vector3 at = transform.InverseTransformPoint(a.Strike.At);
@@ -442,8 +467,8 @@ namespace StarGyre
                     a.Bend.Tick(Vector3.Lerp(elbow, at, 0.5f) + Forge.Polar(root, 0.5f), 5f, 0.9f, dt);
                 }
                 else if (atOnce) { a.Hand.Set(hand); a.Bend.Set(mid); }
-                else { a.Hand.Tick(hand, grips ? 4f : 1.5f, 0.9f, dt); a.Bend.Tick(mid, 2f, 0.7f, dt); }
-                if (atOnce) a.Mid.Set(elbow); else a.Mid.Tick(elbow, 2.4f, 0.75f, dt);
+                else { a.Hand.Tick(hand, worn && a.Hauls ? 9f : worn ? 6f : grips ? 4f : 1.5f, 0.9f, dt); a.Bend.Tick(mid, worn ? 4f : 2f, 0.7f, dt); }
+                if (atOnce) a.Mid.Set(elbow); else a.Mid.Tick(elbow, worn ? 5f : 2.4f, 0.75f, dt);
 
                 Vector3 outward = Forge.Polar(root, 1f);
                 a.Coupling.SetLocalPositionAndRotation(a.Mid.At, Quaternion.LookRotation(Vector3.forward - outward * 0.35f, outward));
@@ -496,6 +521,7 @@ namespace StarGyre
                 yield return Wait(0.34f);
             }
             foreach (Transform t in tow) t.gameObject.SetActive(true);
+            if (Form == 2) yield return SlipOff();
             AudioHub.I.Play(Sfx.BigBoom, 0.9f, 0.5f);
             // Up, across and away from you, slowly at first.
             for (float t = 0f; t < 3.8f; t += Time.deltaTime)

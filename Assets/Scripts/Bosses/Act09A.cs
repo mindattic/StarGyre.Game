@@ -656,7 +656,7 @@ namespace StarGyre
     /// lit and traversed in the shape of the next volley, one beat before it is fired, and the shells land where the shape was. Then she vents:
     /// the doors under her keel stand open on the reactor.
     /// </summary>
-    public sealed class Basilisk : KitBoss
+    public sealed partial class Basilisk : KitBoss
     {
         static readonly Color Fire = new Color(1f, 0.46f, 0.12f), Tint = new Color(0.6f, 0.64f, 0.62f), Dark = new Color(0.36f, 0.38f, 0.38f), Reactor = new Color(1f, 0.32f, 0.08f), Drive = new Color(0.3f, 0.9f, 0.75f);
         const int Banks = 8, Each = 5;
@@ -731,6 +731,7 @@ namespace StarGyre
             bow = Bones.Bend(front, new Vector3(1f, 0.25f, 0f), -40f, 40f, 0.7f, 0.4f);
             stern = Bones.Bend(back, new Vector3(1f, 0.25f, 0f), -40f, 40f, 0.7f, 0.4f);
             Guard(vent = new Timed(2.7f), Core);
+            BuildNeck();
         }
 
         Kitbash.Job Bit(string name, Color? tint = null, float lights = 0f) => Kitbash.Of(name).Paint(Livery.Grey, tint ?? Tint, lights);
@@ -979,6 +980,7 @@ namespace StarGyre
 
         protected override void Pose(float dt)
         {
+            if (Form == 2) { PoseRisen(dt); return; }
             CoreOpen = vent.Open(Core) && State == St.Fight;
             float t = FightTime;
             lance.Tick(dt);
@@ -1034,6 +1036,7 @@ namespace StarGyre
         {
             dying = true;
             Bones.Jolt(1.4f);
+            if (Form == 2) { yield return DieRisen(); yield break; }
             foreach (Turret g in guns) { g.Lit = false; g.Lamp.sharedMaterial = armed; }
             StartCoroutine(Glide(1f, BodyAngle, 0f, Z));
             yield return Wait(0.45f);

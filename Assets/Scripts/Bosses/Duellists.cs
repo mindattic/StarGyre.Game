@@ -12,7 +12,7 @@ namespace StarGyre
     /// (RSG-T139). Whatever the blue one starts, the red one finishes from the opposite side of the ring exactly a beat later: a cut, a burst,
     /// or the ship itself let off its clamp and flown through the ring. The one that has just struck lies open for nearly two beats.
     /// </summary>
-    public sealed class Duellists : KitBoss
+    public sealed partial class Duellists : KitBoss
     {
         const float Reach = 6.1f, Big = 1.5f;
         static readonly Color Blue = new Color(0.22f, 0.55f, 1f), Red = new Color(1f, 0.16f, 0.1f), Pivot = new Color(1f, 0.8f, 0.45f);
@@ -52,7 +52,7 @@ namespace StarGyre
         float around, wantAround, beatWas, capAt;
         bool dying, stopped;
 
-        protected override float Uptime => 0.4f;
+        protected override float Uptime => 0.23f;
         protected override bool HullTurns => false;
 
         // ---------------------------------------------------------------- the body
@@ -72,6 +72,7 @@ namespace StarGyre
             for (int i = 0; i < 2; i++) BuildShip(i);
             keel = Bones.Hang(frame, 0.6f, 0.5f);
             keel.Breath = 0.1f; keel.Roll = 0.3f;
+            BuildVictor();
             Guard(turn, ships[0].Part, ships[1].Part);
             Guard(gate, Core);
         }
@@ -238,6 +239,7 @@ namespace StarGyre
 
         protected override void Pose(float dt)
         {
+            if (freed) { PoseVictor(dt); return; }
             float whole = Whole;
             if (whole != beatWas && !stopped)
             {
@@ -286,6 +288,7 @@ namespace StarGyre
 
         protected override void OnPartDestroyed(Part p)
         {
+            if (p.Form == 2) { EngineGone(p); return; }
             Ship s = ships[0].Part == p ? ships[0] : ships[1];
             foreach (Skeleton.Hinge d in s.Doors) Bones.Shed(d.T, (s.T.position - CentrePos).normalized * 3f + P(0f, 0f, -4f));
             s.Doors[0].Limp = s.Doors[1].Limp = true;
@@ -408,6 +411,7 @@ namespace StarGyre
         protected override IEnumerator Die()
         {
             dying = stopped = true;
+            if (Form == 2) { yield return DieVictor(); yield break; }
             foreach (Ship s in ships) { if (s.Flight != null && !s.Flight.Dead) s.Flight.Remove(); s.Flight = null; }
             Vector3[] from = { ships[0].T.position, ships[1].T.position };
             float a = 0f, b = 0f;

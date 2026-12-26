@@ -11,7 +11,7 @@ namespace StarGyre
     /// plate at a time, and under each plate is a line of open seams. When every seam of a layer is burnt out she drops what is left of it, falls
     /// back, and comes in again smaller, quicker and harder to stand in front of; at the last there is only a frame and the empty bridge.
     /// </summary>
-    public sealed class MeridianShadow : KitBoss
+    public sealed partial class MeridianShadow : KitBoss
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register() => BossCatalog.Add<MeridianShadow>(99, "throws its own armour plates and comes back smaller and faster, a seam bared under each");
@@ -58,10 +58,10 @@ namespace StarGyre
         Vector3 was;
         bool bright, armed, sending, dying, charging;
 
-        protected override float Uptime => 0.44f;
+        protected override float Uptime => 0.32f;
         protected override float Grade => 0.55f;
         protected override bool HullTurns => false;
-        protected override float BodyDepth => 3.6f * Sizes[layer];
+        protected override float BodyDepth => Form == 2 ? 4f : 3.6f * Sizes[layer];
 
         // ---------------------------------------------------------------- the body: her bow is to -z, toward you
 
@@ -91,6 +91,7 @@ namespace StarGyre
             BuildPods();
             BuildPlates();
             BuildReactor();
+            BuildSecond();
             frame.gameObject.SetActive(false);
             size.At = Sizes[0];
             SetBody();
@@ -124,6 +125,7 @@ namespace StarGyre
         {
             frame = Joint(hung, "Frame", Vector3.zero);
             Transform f = Joint(frame, "Works", Vector3.zero);
+            for (int k = 0; k < 2; k++) spars[k] = Joint(frame, "Spars", Vector3.zero);       // on their own, to swing (RSG-T313)
             for (int k = 0; k < 4; k++)
             {
                 float x = (k & 1) == 0 ? -1f : 1f, y = (k & 2) == 0 ? -1.6f : 0.5f;
@@ -141,15 +143,17 @@ namespace StarGyre
             }
             for (int s = -1; s <= 1; s += 2)
             {
-                for (int k = 0; k < 2; k++) Bit(f, "Spar", Foundry.Rod($"shadow spar {s} {k}", 6, 0.17f, 0.07f, P(s * 1f, -0.7f, 0.5f + k * 1.8f), P(s * 4.4f, -0.8f, 0.9f + k * 1.5f), P(s * 7.6f, -0.85f, 1.5f + k * 0.7f)), machine);
+                Transform arm = spars[s < 0 ? 0 : 1];
+                for (int k = 0; k < 2; k++) Bit(arm, "Spar", Foundry.Rod($"shadow spar {s} {k}", 6, 0.17f, 0.07f, P(s * 1f, -0.7f, 0.5f + k * 1.8f), P(s * 4.4f, -0.8f, 0.9f + k * 1.5f), P(s * 7.6f, -0.85f, 1.5f + k * 0.7f)), machine);
                 for (int k = 0; k < 6; k++)
                 {
                     float u = (k + 0.5f) / 6f, x = s * Mathf.Lerp(1.4f, 7f, u);
-                    Bit(f, "Lace", Foundry.Rod($"shadow lace {s} {k}", 5, 0.07f, 0.07f, P(x - s * 0.45f, -0.78f, Mathf.Lerp(0.6f, 1.45f, u)), P(x + s * 0.45f, -0.82f, Mathf.Lerp(2.3f, 2.2f, u))), steel);
+                    Bit(arm, "Lace", Foundry.Rod($"shadow lace {s} {k}", 5, 0.07f, 0.07f, P(x - s * 0.45f, -0.78f, Mathf.Lerp(0.6f, 1.45f, u)), P(x + s * 0.45f, -0.82f, Mathf.Lerp(2.3f, 2.2f, u))), steel);
                 }
                 Works("GalacticLeopard_Parts_Thruster", 0.34f).Fill(1.3f, 1.3f, 2.6f).Put(f, P(s * 1.65f, -0.6f, 2.6f));
                 Works("VoidWhale_Parts_Pipe", 0.3f).Fill(0.26f, 0.26f, 4.8f).Put(f, P(s * 0.55f, 0.25f, 0f));
-                Of("SpaceExcalibur_Small_Wing", plating).Fill(1.6f, 0.24f, 1.3f).Mirror(s < 0).Put(f, P(s * 6.4f, -0.8f, 1.7f), P(0f, 180f, 0f));       // a last rag of plate
+                Of("SpaceExcalibur_Small_Wing", plating).Fill(1.6f, 0.24f, 1.3f).Mirror(s < 0).Put(arm, P(s * 6.4f, -0.8f, 1.7f), P(0f, 180f, 0f));       // a last rag of plate
+                Kitbash.Join(arm);
             }
             Kitbash.Join(f);
         }
@@ -315,7 +319,7 @@ namespace StarGyre
 
             // She banks into the way she is going, unless a pass has laid her over.
             Vector3 at = BodyPos;
-            float across = dt > 0f ? (at.x - was.x) / dt : 0f;
+            float across = Form == 1 && dt > 0f ? (at.x - was.x) / dt : 0f;
             was = at;
             bank = Mathf.Lerp(bank, Mathf.Clamp(across * 3.2f, -30f, 30f), 1f - Mathf.Exp(-4f * dt));
             float to = charging ? rollTo : bank;
@@ -371,6 +375,7 @@ namespace StarGyre
 
         protected override void OnPartDestroyed(Part p)
         {
+            if (Form == 2) { CannonGone(p); return; }
             Vector3 at = p.T.position;
             Vfx.I.Fireball(at, 1.7f * size.At, Seam);
             Effects.I.Debris(at, new Color(0.6f, 0.55f, 0.5f), 7, 0.8f);
@@ -463,6 +468,7 @@ namespace StarGyre
         /// <summary>Where the open seams nearest this angle are to be shot from; NaN when none are open.</summary>
         internal float OpenSeam(float from)
         {
+            if (Form == 2) return Meeting(from);
             float best = float.NaN;
             foreach (Plate p in plates)
                 if (p.Part.Alive && p.Part.Targetable && !(Mathf.Abs(Tunnel.Delta(from, AimAt(p.Part))) >= Mathf.Abs(Tunnel.Delta(from, best)))) best = AimAt(p.Part);
@@ -576,6 +582,7 @@ namespace StarGyre
         /// and its lights go out and it settles into the star.</summary>
         protected override IEnumerator Die()
         {
+            if (Form == 2) CopyEnds();
             CoreOpen = armed = charging = false;
             dying = true;
             Vfx.I.Fireball(reactor.position, 2.4f, Seam);
