@@ -23,6 +23,8 @@ namespace StarGyre
         readonly Transform[] drives = new Transform[2];
         readonly bool[] called = new bool[Colours];
         Skeleton.Float keel;
+        readonly MeshRenderer[,] glass = new MeshRenderer[Colours, 3];
+        readonly float[] lit = new float[Colours];
         Transform rig, ship, collar, turret, seat;
         Timed bare;
         Skeleton.Spring sight, turn;
@@ -95,6 +97,7 @@ namespace StarGyre
             Bit(three, "Band", Turned("sunlance band", 14, 0.42f, 0.38f, 0.42f, 0.46f, 0.6f, 0.46f, 0.6f, 0.36f), enamel, P(0.36f, 0f, 0f));
             Bit(three, "Fin", Foundry.Sheet("sunlance fin", 3, 2, (u, v) => P(0.6f + 0.9f * u, 0f, 0.3f - v * (0.8f - 0.7f * u)), (u, v) => 0.06f), black);
             Kitbash.Join(one); Kitbash.Join(two); Kitbash.Join(three);
+            Bit(tip, "Crystal", Turned("sunlance tip crystal", 6, 0.2f, 0f, 0.32f, 0.25f, 0.85f, 0.2f, 1.75f, 0f), Skins.Of(Surface.Ice, c * 0.5f, 1.8f, 0.45f), P(0.36f, 0f, 0f));
             var w = wings[i] = new Wing { Tip = Joint(tip, "Mouth", P(0.36f, 0f, 1f)) };
             w.Lamp = Signals.Light(tip, "Glass", MeshKit.Ico(0.27f, 1), P(0.36f, 0f, 0.5f));
             w.Halo = Signals.Light(w.Tip, "Halo", Look.HaloCard);
@@ -110,7 +113,7 @@ namespace StarGyre
             w.Wrist = Bones.Bend(tip, Vector3.up, -70f, 70f, 2.4f, 0.75f);
         }
 
-        /// <summary>The sight in her bow: the lens in a barrel, and in front of it a turret of four coloured glasses about a pin of its own.</summary>
+        /// <summary>The sight in her bow: the lens in a barrel, and in front of it four blades of coloured crystal in a crown about a pin of its own.</summary>
         void BuildSight(Material graphite, Material steel)
         {
             Transform s = Joint(ship, "Sight", P(0f, 0f, 6.6f)), works = Joint(s, "Works", Vector3.zero);
@@ -126,9 +129,20 @@ namespace StarGyre
             for (int k = 0; k < Colours; k++)
             {
                 float a = -Mathf.PI * 0.5f + k * Mathf.PI * 0.5f;
-                Bit(frame, "Cell", Turned("sunlance cell", 20, -0.08f, 0.68f, -0.1f, 0.84f, 0.1f, 0.84f, 0.08f, 0.68f), graphite, Forge.Polar(a, 1.3f));
-                Bit(frame, "Arm", Foundry.Rod("sunlance cell arm" + k, 5, 0.1f, 0.08f, Forge.Polar(a, 0.3f), Forge.Polar(a, 0.6f)), steel);
-                Bit(frame, "Glass", Turned("sunlance filter", 20, -0.05f, 0f, -0.05f, 0.7f, 0.05f, 0.7f, 0.05f, 0f), Look.Lit(Hue[k] * 0.5f, 1.1f), Forge.Polar(a, 1.3f));
+                // A blade of cut crystal, long as the lens is broad twice over, held at its root between two claws.
+                Vector3 way = Forge.Polar(a, 1f), side = Forge.Polar(a + Mathf.PI * 0.5f, 1f);
+                for (int e = -1; e <= 1; e += 2)
+                    Bit(frame, "Claw", Foundry.Rod("sunlance claw" + k + e, 6, 0.13f, 0.04f, way * 0.28f, way * 0.62f + side * (0.42f * e), way * 1.05f + side * (0.7f * e) + P(0f, 0f, 0.1f), way * 1.5f + side * (0.58f * e) + P(0f, 0f, 0.24f)), graphite);
+                Bit(frame, "Clasp", Foundry.Hull("sunlance clasp", Rib(-0.16f, 0.5f, 0.42f, 0.1f), Rib(0.16f, 0.4f, 0.32f, 0.1f)), steel, way * 0.52f, P(0f, 0f, a * Mathf.Rad2Deg));
+                Material cut = Skins.Of(Surface.Ice, Hue[k] * 0.42f, 1.8f, 0.1f);
+                Transform blade = Joint(frame, "Blade", way * 1.3f);
+                blade.localRotation = Quaternion.LookRotation(way, Vector3.forward);
+                for (int n = 0; n < 3; n++)
+                {
+                    Transform one = Bit(blade, "Crystal", Turned("sunlance crystal", 6, -0.9f, 0f, -0.72f, 0.3f, -0.1f, 0.5f, 0.45f, 0.44f, 1.35f, 0f), cut, n == 0 ? Vector3.zero : P(n == 1 ? 0.4f : -0.42f, 0f, n == 1 ? -0.42f : -0.3f), P(0f, n == 0 ? 0f : n == 1 ? 24f : -19f, 30f * n));
+                    one.localScale = n == 0 ? P(1.3f, 0.5f, 1f) : P(0.46f, 0.34f, n == 1 ? 0.62f : 0.78f);
+                    glass[k, n] = one.GetComponent<MeshRenderer>();
+                }
             }
         }
 
@@ -215,6 +229,12 @@ namespace StarGyre
             spread = Mathf.MoveTowards(spread, CurrentZ < Z + 12f ? 1f : 0f, dt * 0.9f);
             sight.Tick(sightAt, 2.6f, 0.72f, dt);
             turn.Tick(turnAt, 0.9f, 0.85f, dt);
+            for (int k = 0; k < Colours; k++)
+            {
+                // Dark until its colour is called, and then alight from inside.
+                lit[k] = Mathf.MoveTowards(lit[k], !dying && (colour == k || called[k]) ? 1f : 0f, dt * 3f);
+                for (int n = 0; n < 3; n++) if (glass[k, n] != null) Look.Fade(glass[k, n], Hue[k] * 0.42f, Hue[k] * (0.05f + 1.5f * lit[k]), 0.999f);
+            }
             turret.localRotation = Quaternion.Euler(0f, 0f, sight.At);
             collar.localRotation = Quaternion.Euler(0f, 0f, turn.At);
             if (!dying) keel.Lean = P(2.5f * Mathf.Sin(FightTime * 0.5f), 3.5f * Mathf.Sin(FightTime * 0.37f), -turn.Speed * 0.05f);
