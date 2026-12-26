@@ -557,7 +557,7 @@ namespace StarGyre
             if (Did(0.9f))
             {
                 AudioHub.I.Play(Sfx.BigBoom, 0.9f, 0.4f);
-                Juice.I.Shake(0.55f); Juice.I.Aberrate(1f);
+                Juice.I.Shake(0.55f); Juice.I.Clench(1f);
                 Effects.I.Shock(CentrePos, Hue, 20f, 0.8f);
                 sway.Kick(P(0f, 0f, 2f), P(10f, 0f, -14f * spinWay));
             }
@@ -571,7 +571,7 @@ namespace StarGyre
 
         void Ended() { turning = quiet = lifted = false; settled = 0.05f; AudioHub.I.Play(Sfx.Warning, 0.8f, 0.6f); }
 
-        void FlickSky(int i, float pitch) { mood = i; country.Call(i); AudioHub.I.Play(Sfx.Ping, 0.35f, pitch); Juice.I.Aberrate(0.8f); }
+        void FlickSky(int i, float pitch) { mood = i; country.Call(i); AudioHub.I.Play(Sfx.Ping, 0.35f, pitch); Juice.I.Clench(0.8f); }
 
         /// <summary>The cut ends of the four untied strands, wherever they had got to, each sent to the next strand along.</summary>
         void Reclaim()
@@ -979,7 +979,7 @@ namespace StarGyre
             mood = -1;
             Effects.I.Shock(CentrePos, Thread, 12f, 0.5f);
             AudioHub.I.Play(Sfx.BigBoom, 1f, 0.45f);
-            Juice.I.Shake(0.7f); Juice.I.Aberrate(1f);
+            Juice.I.Shake(0.7f); Juice.I.Clench(1f);
         }
 
         // ---------------------------------------------------------------- what it does
@@ -994,7 +994,7 @@ namespace StarGyre
             country.Call(realm);
             AudioHub.I.Play(Sfx.Roll, 0.7f, 0.4f);
             yield return Wait(0.62f);
-            Juice.I.Aberrate(0.7f); Juice.I.Kick(3f); Juice.I.Shake(0.2f);
+            Juice.I.Clench(0.7f); Juice.I.Kick(3f); Juice.I.Shake(0.2f);
             var made = reality = StolenReality.Create(G.HazardRoot, realm, how, Me, hold, strays, Behind);
             G.AddHazard(made);
             for (float t = 0f; t < StolenReality.Due + 0.5f && !made.Going; t += Time.deltaTime) yield return null;
@@ -1225,7 +1225,7 @@ namespace StarGyre
             {
                 cut = t;
                 int due = Mathf.CeilToInt(whole * Mathf.Pow(Mathf.Clamp01(t), 1.5f)), realm = Mathf.Min(Strands - 1, (int)(t * Strands));
-                if (realm != called) { called = mood = realm; country.Call(realm); Juice.I.Aberrate(0.9f); AudioHub.I.Play(Sfx.WallPass, 0.7f, 0.5f + 0.08f * realm); }
+                if (realm != called) { called = mood = realm; country.Call(realm); Juice.I.Clench(0.9f); AudioHub.I.Play(Sfx.WallPass, 0.7f, 0.5f + 0.08f * realm); }
                 while (off < due) { off++; ShedNext(off); }
                 Pulled(1f, 1f);
                 Juice.I.Shake(0.03f + 0.07f * t);
@@ -1265,7 +1265,7 @@ namespace StarGyre
             country.Hurry = 2.6f;
             mood = -1;
             Juice.I.Flash(new Color(0.94f, 0.9f, 1f), 0.9f);
-            Juice.I.Shake(0.9f); Juice.I.Aberrate(1f); Juice.I.HitStop(0.12f);
+            Juice.I.Shake(0.9f); Juice.I.Clench(1f); Juice.I.HitStop(0.12f);
             AudioHub.I.Play(Sfx.BigBoom, 1f, 0.4f);
             for (int k = 0; k < 4; k++) Effects.I.Shock(CentrePos, k % 2 == 0 ? Hue : Color.white, 14f + 8f * k, 0.5f + 0.15f * k);
             Breakup.I.Wreck(transform, CentrePos, P(0f, 0f, 4f), 1.6f, 2.1f, 0f, 90, 0f);       // cold: there was never any fire in it
@@ -2041,7 +2041,7 @@ namespace StarGyre
                 if (rents && dt > 0f && Random.value < dt * 16f) Effects.I.Sparks(Tunnel.Ring(turned + way * Mathf.Lerp(tail, head, Random.value)), rent, 2);
             }
             sight.Lay(1.6f); lifted.Lay(2.2f); seams.Lay(2.4f);
-            if (!off && Age > Wind * 0.5f && Age < LiveTo) Juice.I.Aberrate(0.35f);
+            if (!off && Age > Wind * 0.5f && Age < LiveTo) Juice.I.Clench(0.35f);
         }
 
         protected override void OnStrike() { if (Hold <= 0f) return; AudioHub.I.Play(Sfx.BigBoom, 0.5f, 1.4f); Juice.I.Shake(0.2f); }

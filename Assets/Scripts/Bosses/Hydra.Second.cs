@@ -348,7 +348,7 @@ namespace StarGyre
             foreach (Neck2 n in plasma) { n.Grown = 1f; n.Injector.Targetable = true; }
             AudioHub.I.Play(Sfx.BigBoom, 0.8f, 1.2f);
             Vfx.I.Warp(CentrePos, Ion, 4f);
-            Juice.I.Shake(0.5f); Juice.I.Aberrate(0.5f);
+            Juice.I.Shake(0.5f); Juice.I.Clench(0.5f);
             yield return Wait(0.4f);
         }
 

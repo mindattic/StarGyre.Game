@@ -280,7 +280,7 @@ namespace StarGyre
             bristleTo = 1f;
             for (int k = 0; k < 6; k++) { AudioHub.I.Play(Sfx.Hit, 0.5f, 0.45f + 0.07f * k); yield return Wait(0.09f); }
             AudioHub.I.Play(Sfx.BigBoom, 0.7f, 1.1f);
-            Juice.I.Shake(0.5f); Juice.I.Aberrate(0.4f);
+            Juice.I.Shake(0.5f); Juice.I.Clench(0.4f);
             throat = true;
             yield return Wait(0.7f);
             throat = false;

@@ -655,6 +655,6 @@ namespace StarGyre
             }
         }
 
-        protected override void OnStrike() { AudioHub.I.Play(Sfx.PowerUp, 0.6f, 0.6f); Juice.I.Aberrate(0.4f); }
+        protected override void OnStrike() { AudioHub.I.Play(Sfx.PowerUp, 0.6f, 0.6f); Juice.I.Clench(0.4f); }
     }
 }

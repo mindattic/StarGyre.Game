@@ -227,7 +227,7 @@ namespace StarGyre
             AudioHub.I.Play(Sfx.Warning, 0.5f * how, 0.5f);
             Vfx.I.Warp(Core.T.position, Pale, 3.4f);
             Effects.I.Shock(Core.T.position, Pale, 6f);
-            Juice.I.Shake(0.55f * how); Juice.I.Aberrate(0.7f * how); Juice.I.Flash(Pale, 0.16f * how);
+            Juice.I.Shake(0.55f * how); Juice.I.Clench(0.7f * how); Juice.I.Flash(Pale, 0.16f * how);
             body.Kick(P(0f, 0f, 3f), Vector3.zero);
         }
 
@@ -305,19 +305,21 @@ namespace StarGyre
 
     /// <summary>
     /// What the Hush says (RSG-T313): it comes out between its plates and strikes everything that is not behind one. While it draws breath, faint bows of light run
-    /// in along those lanes toward it; then they come back.
+    /// in along those lanes toward it; then its breath comes back down them as a pale fire.
     /// </summary>
     public sealed class Utterance : Standing
     {
         const int Lanes = 14, Rows = 4, Points = 5;
         Hush of;
         Skein bows;
+        readonly Transform[] breath = new Transform[Lanes];
         Color color;
 
         public static Utterance Create(Transform parent, Hush of, float warn, float hold, Color color)
         {
             Utterance h = New<Utterance>(parent, "Utterance", warn, hold, false);
             h.of = of; h.color = color;
+            for (int k = 0; k < Lanes; k++) (h.breath[k] = Blaze.Rush(h.transform, color, false)).gameObject.SetActive(false);
             h.bows = new Skein(h.transform, "Bows", Lanes * Rows, Points);
             h.Draw(0f);
             return h;
@@ -343,7 +345,14 @@ namespace StarGyre
             for (int k = 0; k < Lanes; k++)
             {
                 float a = k * wide * 2f;
-                bool safe = of.Behind(a, 0f);
+                bool safe = of.Behind(a, 0f), burns = live && Left01 <= 0f && !safe;
+                if (breath[k].gameObject.activeSelf != burns) breath[k].gameObject.SetActive(burns);
+                if (burns)
+                {
+                    Vector3 from = Forge.Polar(a, 2.6f, of.transform.position.z - 1f), to = Forge.Polar(a, 10.4f, -3f);
+                    breath[k].SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
+                    breath[k].localScale = new Vector3(0.95f, 0.95f, (to - from).magnitude);
+                }
                 for (int n = 0; n < Rows; n++)
                 {
                     float u = Mathf.Repeat(run + n / (float)Rows, 1f), here = safe ? 0f : shown * (live ? 1f : 0.5f * Mathf.Sin(u * Mathf.PI)) * Mathf.Clamp01(u * 5f);
@@ -351,11 +360,11 @@ namespace StarGyre
                     for (int i = 0; i < Points; i++)
                     {
                         float x = i / (Points - 1f) * 2f - 1f;
-                        bows.Set(k * Rows + n, i, Forge.Polar(a + x * wide * 0.92f, r, z - 0.6f * (1f - x * x)), live ? 1.1f : 0.35f, live ? Color.Lerp(color, Color.white, 0.5f) : color, here);
+                        bows.Set(k * Rows + n, i, Forge.Polar(a + x * wide * 0.92f, r, z - 0.6f * (1f - x * x)), 0.35f, color, live ? here * 0.6f : here);
                     }
                 }
             }
-            bows.Lay(live ? 3f : 1.4f);
+            bows.Lay(1.4f);
         }
 
         protected override void OnDestroy() => bows?.Drop();

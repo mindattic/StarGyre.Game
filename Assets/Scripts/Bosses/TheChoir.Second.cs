@@ -228,7 +228,7 @@ namespace StarGyre
                 AudioHub.I.DuckMusic(false);
                 Vfx.I.Warp(collar.position, Song, 4f);
                 AudioHub.I.Play(Sfx.BigBoom, 1f, 0.45f);
-                Juice.I.Shake(0.6f); Juice.I.Flash(Song, 0.3f); Juice.I.Aberrate(0.5f);
+                Juice.I.Shake(0.6f); Juice.I.Flash(Song, 0.3f); Juice.I.Clench(0.5f);
             });
             go.At(4.1f, () => blazeTo = 0.15f);
             yield return go.Run(t =>

@@ -8,7 +8,7 @@ namespace StarGyre
     /// across the diameter (3 o'clock lands at 9): the ship flies nose first through the middle, rolling about its long
     /// axis, and pulls over to face the centre again as it lands (RSG-T87). Shots miss it on the way; anything solid
     /// doesn't (RSG-T88). Nothing marks where it will land. The roll then recharges from empty. RSG-T78 dresses the move: ribbons off
-    /// the wing tips, a landing sparkle, an aberration pulse and a small zoom kick; plus muzzle flashes and engine exhaust.
+    /// the wing tips, a landing sparkle, a clench of the edges and a small zoom kick; plus muzzle flashes and engine exhaust.
     /// </summary>
     public sealed class PlayerShip : MonoBehaviour
     {
@@ -136,7 +136,7 @@ namespace StarGyre
             AudioHub.I.Play(Sfx.PlayerDie, 0.9f);
             Juice.I.Shake(0.85f);
             Juice.I.Flash(Look.Danger, 0.45f);
-            Juice.I.Aberrate(1f);
+            Juice.I.Clench(1f);
             Juice.I.HitStop(0.12f);
             gameObject.SetActive(false);
         }
@@ -276,10 +276,10 @@ namespace StarGyre
             rollStart = Tunnel.Ring(Angle);
             rollEnd = Tunnel.Ring(Angle + Mathf.PI);
             AudioHub.I.Play(Sfx.Roll, 0.8f);
-            // RSG-T78: ribbons off the wing tips, a high whoosh over the roll sound, an aberration pulse and a zoom kick.
+            // RSG-T78: ribbons off the wing tips, a high whoosh over the roll sound, a clench of the edges and a zoom kick.
             Vfx.I.RollBegin();
             AudioHub.I.Play(Sfx.WallPass, 0.4f, 1.8f);
-            Juice.I.Aberrate(0.45f);
+            Juice.I.Clench(0.45f);
             Juice.I.Kick(5f);
             if (GameInput.I.LastRollSource == "Flick") AudioHub.I.Play(Sfx.Flick, 0.5f);
             Juice.I.Shake(0.18f);

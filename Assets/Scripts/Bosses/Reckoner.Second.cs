@@ -324,7 +324,7 @@ namespace StarGyre
             for (float t = 0f; t < 0.9f && !InLine; t += Time.deltaTime) yield return null;
             AudioHub.I.Play(Sfx.PowerUp, 0.8f, 0.5f);
             Vfx.I.Warp(eye.position, Red, 3f);
-            Juice.I.Aberrate(0.4f); Juice.I.Shake(0.3f);
+            Juice.I.Clench(0.4f); Juice.I.Shake(0.3f);
             yield return Wait(0.35f);
             Scatter();
         }

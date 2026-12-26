@@ -269,7 +269,7 @@ namespace StarGyre
             yield return Wait(0.35f);
             AudioHub.I.Play(Sfx.BigBoom, 0.8f, 1.2f);
             Vfx.I.Warp(red.T.position, Red, 3.4f);
-            Juice.I.Flash(Red, 0.2f); Juice.I.Aberrate(0.4f); Juice.I.Shake(0.4f);
+            Juice.I.Flash(Red, 0.2f); Juice.I.Clench(0.4f); Juice.I.Shake(0.4f);
             yield return Wait(0.45f);
             flatTo = 0f;
             yield return Wait(0.35f);

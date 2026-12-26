@@ -259,7 +259,7 @@ namespace StarGyre
                 // It has never stood before. Arms wide.
                 AudioHub.I.Play(Sfx.WallPass, 1f, 0.4f);
                 AudioHub.I.Play(Sfx.BigBoom, 0.8f, 0.45f);
-                Juice.I.Shake(0.6f); Juice.I.Aberrate(0.5f); Juice.I.Flash(Violet, 0.18f);
+                Juice.I.Shake(0.6f); Juice.I.Clench(0.5f); Juice.I.Flash(Violet, 0.18f);
                 Vfx.I.Warp(torso.position, Violet, 3.4f);
                 foreach (Skeleton.Limb a in arms) a.Kick(P(0f, 7f, -4f));
             });

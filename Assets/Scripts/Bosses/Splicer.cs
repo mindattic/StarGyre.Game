@@ -426,7 +426,7 @@ namespace StarGyre
                 rest = 0.3f;
                 Effects.I.Burst(Tunnel.Ring(to), color, 0.9f, 9, false);
                 AudioHub.I.Play(Sfx.WallPass, 0.6f, 1.5f);
-                Juice.I.Aberrate(0.4f);
+                Juice.I.Clench(0.4f);
                 return;
             }
         }

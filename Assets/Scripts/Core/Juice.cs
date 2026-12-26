@@ -6,7 +6,7 @@ namespace StarGyre
 {
     /// <summary>
     /// Camera and feedback (RSG-T12): a perspective camera looking down the tunnel, trauma-based screen shake,
-    /// hit-stop, a full-screen flash, and URP bloom plus a chromatic-aberration pulse when the player is hit.
+    /// hit-stop, a full-screen flash, and URP bloom, and a clench of dark at the edges when the player is hit.
     /// </summary>
     public sealed class Juice : MonoBehaviour
     {
@@ -17,10 +17,10 @@ namespace StarGyre
         float hitStopLeft;
         float flashAlpha;
         Color flashColor = Color.white;
-        float aberration;
+        float clench;
         Volume volume;
         Bloom bloom;
-        ChromaticAberration chroma;
+        Vignette vignette;
         Vector3 basePos = new Vector3(0f, 0f, Tunnel.CameraZ);
         float roll;
 
@@ -66,10 +66,8 @@ namespace StarGyre
             bloom.intensity.Override(FullBloom * bloomStrength);
             bloom.threshold.Override(0.85f);
             bloom.scatter.Override(0.65f);
-            chroma = profile.Add<ChromaticAberration>(true);
-            chroma.intensity.Override(0f);
-            var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.32f);
+            vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(Edges);
             vignette.smoothness.Override(0.5f);
             volume.sharedProfile = profile;
 
@@ -107,7 +105,9 @@ namespace StarGyre
             flashAlpha = Mathf.Max(flashAlpha, alpha);
         }
 
-        public void Aberrate(float amount) => aberration = Mathf.Max(aberration, amount);
+        const float Edges = 0.32f;
+        /// <summary>The edges of the picture darken for a moment. Nothing is split or blurred by it: the picture stays sharp (RSG-T345).</summary>
+        public void Clench(float amount) => clench = Mathf.Max(clench, Mathf.Clamp01(amount));
 
         /// <summary>A quick field-of-view punch in degrees (positive widens), easing in and settling back (RSG-T78). It
         /// is applied as a change on top of whatever the camera's FOV already is.</summary>
@@ -172,8 +172,8 @@ namespace StarGyre
             Cam.transform.position = basePos + off + sway;
             Cam.transform.rotation = Quaternion.Euler(0f, 0f, twist);
 
-            aberration = Mathf.Max(0f, aberration - dt * 2.2f);
-            chroma.intensity.Override(Mathf.Clamp01(aberration));
+            clench = Mathf.Max(0f, clench - dt * 2.2f);
+            vignette.intensity.Override(Edges + 0.14f * clench);
             // FOV kick (RSG-T78): the target decays, the kick chases it fast, and only the change is applied.
             fovTarget *= Mathf.Exp(-dt * 7f);
             if (Mathf.Abs(fovTarget) < 0.01f) fovTarget = 0f;

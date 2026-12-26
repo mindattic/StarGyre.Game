@@ -181,7 +181,7 @@ namespace StarGyre
                 Vfx.I.Warp(Core.T.position, WhiteHot, 3.2f);
                 Vfx.I.Fireball(Core.T.position, 2.4f, WhiteHot);
                 AudioHub.I.Play(Sfx.BigBoom, 1f, 0.45f);
-                Juice.I.Shake(0.7f); Juice.I.Flash(WhiteHot, 0.35f); Juice.I.Aberrate(0.6f);
+                Juice.I.Shake(0.7f); Juice.I.Flash(WhiteHot, 0.35f); Juice.I.Clench(0.6f);
             });
             go.At(4.5f, () => bare = false);
             yield return go.Run(t =>

@@ -177,7 +177,7 @@ namespace StarGyre
             yield return Over(0.75f, e => hood = e);
             Vfx.I.Warp(rings[4].position, Glint, 3.4f);
             AudioHub.I.Play(Sfx.BigBoom, 0.9f, 1.3f);
-            Juice.I.Flash(Glint, 0.25f); Juice.I.Aberrate(0.8f); Juice.I.Shake(0.5f);
+            Juice.I.Flash(Glint, 0.25f); Juice.I.Clench(0.8f); Juice.I.Shake(0.5f);
             yield return Wait(0.35f);
             gape = 0.4f; grind = 150f;
             foreach (Part p in eyes) p.Targetable = true;

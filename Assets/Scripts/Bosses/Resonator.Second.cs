@@ -123,7 +123,7 @@ namespace StarGyre
                 Vfx.I.Warp(Core.T.position, Ice, 3f);
                 Effects.I.Shock(Core.T.position, Ice, 3f, 0.6f);
                 AudioHub.I.Play(Sfx.BigBoom, 0.9f, 0.4f);
-                Juice.I.Shake(0.7f); Juice.I.Flash(Ice, 0.25f); Juice.I.Aberrate(0.7f);
+                Juice.I.Shake(0.7f); Juice.I.Flash(Ice, 0.25f); Juice.I.Clench(0.7f);
                 frame.Kick(new Vector3(0f, 0f, 3f), new Vector3(-25f, 0f, 0f));
             });
             yield return go.Run(t =>

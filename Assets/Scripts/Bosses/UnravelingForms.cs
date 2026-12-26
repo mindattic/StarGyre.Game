@@ -170,7 +170,7 @@ namespace StarGyre
         public Vector3 Place => In ? Forge.Polar(Angle, Out, 1.2f) : Forge.Polar(Angle, 3.6f, 14.5f);
         protected override bool Covers(Vector2 p, float hull, float at) => (p * Tunnel.RingRadius - (Vector2)Forge.Polar(Angle, Out)).magnitude < Wide + hull * Tunnel.RingRadius;
         protected override void Draw(float dt) => mark.enabled = !Off && Age < WarnTime && Blink;
-        protected override void OnStrike() { if (Off) return; AudioHub.I.Play(Sfx.BigBoom, 0.8f, 0.5f); Juice.I.Shake(0.5f); Juice.I.Aberrate(0.8f); }
+        protected override void OnStrike() { if (Off) return; AudioHub.I.Play(Sfx.BigBoom, 0.8f, 0.5f); Juice.I.Shake(0.5f); Juice.I.Clench(0.8f); }
     }
 
     /// <summary>
@@ -381,7 +381,7 @@ namespace StarGyre
                     whole.Set(i, k, Forge.Polar(at + i * Mathf.PI + (u * 2f - 1f) * (Patch - 0.06f), Tunnel.RingRadius * 1.04f), 0.3f, thread, (Off ? 0f : 0.8f) * Mathf.Clamp01(Age * 3f) * (1f - shut) * Mathf.Clamp01(Mathf.Min(u, 1f - u) * 10f + 0.2f));
                 }
             whole.Lay(2f);
-            if (!Off && Age > WarnTime * 0.5f && Age < LiveTo) Juice.I.Aberrate(0.45f);
+            if (!Off && Age > WarnTime * 0.5f && Age < LiveTo) Juice.I.Clench(0.45f);
         }
 
         protected override void OnStrike() { if (Off) return; AudioHub.I.Play(Sfx.BigBoom, 0.6f, 1.3f); Juice.I.Shake(0.3f); }
