@@ -110,7 +110,14 @@ namespace StarGyre
         /// <summary>Runs after the scenery has moved.</summary>
         internal void Tick(float dt, float speed)
         {
-            if (!listed && rail.Active && rail.View != null) { listed = true; ground.List(rail, rail.View); }        // outcrops feel for their walls by it too
+            if (!listed && rail.Active && rail.View != null) 
+            {
+                listed = true;
+                float t0 = Time.realtimeSinceStartup;
+                ground.List(rail, rail.View);
+                if (Time.realtimeSinceStartup - t0 > 0.008f) Debug.Log($"[StarGyre] slow: the ground listed in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
+                return;
+            }        // outcrops feel for their walls by it too
             if (!on) return;
             float share = Share;
             if (share <= 0.001f && clusters.Count == 0 && !traffic.Busy) { if (job.C != null) { Free(job.C); job.C = null; } return; }
