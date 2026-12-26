@@ -91,13 +91,13 @@ namespace StarGyre
             for (int i = 0; i < 9; i++) Ui.Fill(new Rect(x - 6f + i * 0.7f, 54f + i * 2f, i < 4 ? 7f + i * 2f : 14f - (i - 4), 2f), c);
         }
 
-        /// <summary>The ships left, shown only when one has just been lost: they flash, then go (RSG-T306). Past four, one and a count.</summary>
+        /// <summary>The ships left, always there (RSG-T340): they flash when one has just been lost, and the last is red. Past four, one and a count.</summary>
         void Ships(int left, float w)
         {
-            if (shipsLeft <= 0f || left <= 0) return;
-            float flash = 0.5f + 0.5f * Mathf.Cos((ShipsTime - shipsLeft) * 11f), a = Mathf.Clamp01(shipsLeft * 2f);
-            Color c = Color.Lerp(Look.Danger, Ui.White, flash);
-            c.a = a * (0.35f + 0.65f * flash);
+            if (left <= 0) return;
+            float hurt = Mathf.Clamp01(shipsLeft * 2f), flash = Mathf.Lerp(1f, 0.5f + 0.5f * Mathf.Cos((ShipsTime - shipsLeft) * 11f), hurt);
+            Color c = Color.Lerp(Look.Danger, left == 1 ? Color.Lerp(Look.Danger, Ui.White, 0.25f) : Ui.White, flash);
+            c.a = 0.35f + 0.65f * flash;
             bool many = left > 4;
             float x = w - Edge - 12f;
             if (many)
@@ -105,7 +105,11 @@ namespace StarGyre
                 Ui.Text(new Rect(x - 48f, 20f, 60f, 32f), "x" + left, 22, c, TextAnchor.MiddleRight, FontStyle.Normal);
                 x -= 56f;
             }
-            for (int i = 0; i < (many ? 1 : left); i++) Dart(new Vector2(x - i * 32f, 36f), c);
+            for (int i = 0; i < (many ? 1 : left); i++)
+            {
+                Dart(new Vector2(x - i * 32f + 1.5f, 37.5f), new Color(0f, 0f, 0f, 0.55f * c.a));      // so that it stands off a bright sky
+                Dart(new Vector2(x - i * 32f, 36f), c);
+            }
         }
 
         /// <summary>Where the lane splits: what lies on either side, and how nearly the ship has settled on one (RSG-T193).</summary>
@@ -164,7 +168,7 @@ namespace StarGyre
                 y += warning ? 40f : 62f;
             }
             if (!string.IsNullOrEmpty(g.BannerSub))
-                Ui.Text(new Rect(60, y, w - 120, 36), Words.Of(g.BannerSub), titled ? 20 : 19, new Color(0.96f, 0.98f, 1f, t * 0.95f), TextAnchor.UpperCenter, FontStyle.Normal);
+                Ui.Text(new Rect(60, y, w - 120, 36), Controls.Told(Words.Of(g.BannerSub)), titled ? 20 : 19, new Color(0.96f, 0.98f, 1f, t * 0.95f), TextAnchor.UpperCenter, FontStyle.Normal);
         }
     }
 }
