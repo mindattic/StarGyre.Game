@@ -56,7 +56,7 @@ namespace StarGyre
                 foreach (ProfilerRecorderHandle h in all)
                 {
                     ProfilerRecorderDescription d = ProfilerRecorderHandle.GetDescription(h);
-                    if (d.UnitType == ProfilerMarkerDataUnit.TimeNanoseconds) on.Add((d.Name, new ProfilerRecorder(h, 1, ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.SumAllSamplesInFrame)));
+                    if (d.UnitType == ProfilerMarkerDataUnit.TimeNanoseconds) on.Add((d.Name, new ProfilerRecorder(h, 1, ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.WrapAroundWhenCapacityReached | ProfilerRecorderOptions.SumAllSamplesInFrame)));
                 }
                 sum = new double[on.Count];
                 return;
@@ -66,7 +66,7 @@ namespace StarGyre
                 if (Time.unscaledDeltaTime < 0.1f || told >= 12) return;
                 told++;
                 var one = new StringBuilder($"[StarGyre] spike of {Time.unscaledDeltaTime * 1000f:0} ms at {Time.unscaledTime:0.0} s, frame {Time.frameCount}:\n");
-                foreach (var x in on.Where(o => o.r.Valid && o.r.LastValue > 3000000).OrderByDescending(o => o.r.LastValue).Take(45)) one.Append((x.r.LastValue * 1e-6).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append("  ").Append(x.name).Append('\n');
+                foreach (var x in on.Where(o => o.r.Valid && o.r.LastValue > 3000000 && o.r.LastValue < 20000000000L).OrderByDescending(o => o.r.LastValue).Take(45)) one.Append((x.r.LastValue * 1e-6).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append("  ").Append(x.name).Append('\n');
                 Debug.Log(one.ToString());
                 return;
             }
