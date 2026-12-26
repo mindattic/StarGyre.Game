@@ -21,6 +21,8 @@ namespace StarGyre
         static readonly float[,] Fin = { { 0f, -.42f, -1.05f, 0f, .06f }, { .3f, -.7f, -1.16f, 0f, .035f }, { .56f, -1f, -1.28f, 0f, .012f } };
         const float NacelleX = 0.33f, GunX = 0.62f, GunH = 0.05f, FinX = 0.36f, FinH = 0.12f, FinCant = 28f, TipX = 1.34f;
         const float Scale = 0.88f, Travel = 0.36f;
+        /// <summary>How broad the ship is for its length, wingtip to wingtip over nose to tail.</summary>
+        internal const float Broad = 2f * TipX / 3.35f;
         const float Ahead = 0.6f;           // set forward of the ring, so the tail stays on the screen at the bottom
 
         static readonly Color White = new Color(0.6f, 0.64f, 0.73f), Grey = new Color(0.3f, 0.33f, 0.41f), Dark = new Color(0.17f, 0.19f, 0.26f), Blue = new Color(0.12f, 0.34f, 0.95f);

@@ -27,7 +27,7 @@ namespace StarGyre
         public static readonly Color Accent = new Color(0.45f, 0.93f, 1f), White = new Color(0.96f, 0.98f, 1f);
         public static readonly Color Dim = new Color(0.8f, 0.87f, 0.95f, 0.72f), Faint = new Color(0.8f, 0.87f, 0.95f, 0.36f), Line = new Color(0.8f, 0.9f, 1f, 0.16f);
 
-        static Texture2D disc, ring, fade;
+        static Texture2D disc, ring, fade, dart;
         static GUIStyle label, button;
         static readonly Dictionary<string, Font> fonts = new Dictionary<string, Font>();
         const int TitleSize = 40;        // text this big or bigger is set in the light weight
@@ -277,6 +277,36 @@ namespace StarGyre
             Color old = GUI.color;
             GUI.color = color;
             GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        /// <summary>An isosceles triangle, point up, about its middle. It is drawn at its own size on the screen, to whole pixels, so both its edges are
+        /// clean and the same (RSG-T352).</summary>
+        public static void Triangle(Vector2 centre, Vector2 size, Color color)
+        {
+            float s = Scale;
+            Vector2 corner = Corner;
+            int w = Mathf.Max(3, Mathf.RoundToInt(size.x * s)), h = Mathf.Max(3, Mathf.RoundToInt(size.y * s));
+            if (dart == null || dart.width != w || dart.height != h)
+            {
+                if (dart != null) Object.Destroy(dart);
+                dart = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+                var px = new Color[w * h];
+                float half = w * 0.5f, lean = Mathf.Sqrt(half * half + h * (float)h);
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        // How far inside the slanted side the middle of this pixel is.
+                        float inside = (half * (h - y - 0.5f) - h * Mathf.Abs(x + 0.5f - half)) / lean;
+                        px[y * w + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(inside + 0.5f));
+                    }
+                dart.SetPixels(px);
+                dart.Apply();
+            }
+            var at = new Vector2(Mathf.Round(corner.x + centre.x * s - w * 0.5f), Mathf.Round(corner.y + centre.y * s - h * 0.5f));
+            Color old = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(new Rect((at.x - corner.x) / s, (at.y - corner.y) / s, w / s, h / s), dart);
             GUI.color = old;
         }
 

@@ -91,14 +91,14 @@ namespace StarGyre
             for (int i = 0; i < 9; i++) Ui.Fill(new Rect(x - 6f + i * 0.7f, 54f + i * 2f, i < 4 ? 7f + i * 2f : 14f - (i - 4), 2f), c);
         }
 
-        /// <summary>The ships left, always there (RSG-T340): they flash when one has just been lost, and the last is red. Past four, one and a count.</summary>
+        /// <summary>The ships left, always there (RSG-T340): they flash when one has just been lost, and the last is red. Past five, one and a count (RSG-T352).</summary>
         void Ships(int left, float w)
         {
             if (left <= 0) return;
             float hurt = Mathf.Clamp01(shipsLeft * 2f), flash = Mathf.Lerp(1f, 0.5f + 0.5f * Mathf.Cos((ShipsTime - shipsLeft) * 11f), hurt);
             Color c = Color.Lerp(Look.Danger, left == 1 ? Color.Lerp(Look.Danger, Ui.White, 0.25f) : Ui.White, flash);
             c.a = 0.35f + 0.65f * flash;
-            bool many = left > 4;
+            bool many = left > 5;
             float x = w - Edge - 12f;
             if (many)
             {
@@ -140,8 +140,8 @@ namespace StarGyre
 
         static void Dart(Vector2 at, Color c)
         {
-            // A stack of widening lines: a swept wing seen from above.
-            for (int i = 0; i < 10; i++) Ui.Fill(new Rect(at.x - (i + 1) * 1.1f, at.y - 10f + i * 2f, (i + 1) * 2.2f, 2f), c);
+            // The ship from above in one shape: from its nose to its wingtips (RSG-T352).
+            Ui.Triangle(at, new Vector2(24f * ShipModel.Broad, 24f), c);
         }
 
         void TouchControls(PlayerShip p, float w, float h)
