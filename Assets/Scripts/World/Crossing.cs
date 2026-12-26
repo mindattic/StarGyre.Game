@@ -252,11 +252,15 @@ namespace StarGyre
             made = null;
             if (coming != null)
             {
+                float a0 = Time.realtimeSinceStartup;
                 rail.Adopt(to, coming);
+                if (Time.realtimeSinceStartup - a0 > 0.008f) Debug.Log($"[StarGyre] slow: adopted in {(Time.realtimeSinceStartup - a0) * 1000f:0} ms");
                 coming.WorldBegins = begins;
                 coming.Reaching = 0f;
             }
+            float t0 = Time.realtimeSinceStartup;
             Game.I.TakeTheme(to);
+            if (Time.realtimeSinceStartup - t0 > 0.008f) Debug.Log($"[StarGyre] slow: theme taken in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
             swapping = false;
             swapped = true;
             rail.SpeedScale = pace / Own;           // SetTheme put it back to 1
