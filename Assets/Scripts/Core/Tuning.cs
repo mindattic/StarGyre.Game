@@ -31,8 +31,9 @@ namespace StarGyre
         public float shakeScale = 1f;
         public bool hitStop = true;
         // Options (RSG-T182)
-        public float music = 0.8f, effects = 0.9f, voices = 0.9f;      // 0 to 1
+        public float loudness = 1f, soundEffects = 1f, songs = 1f, speech = 1f;      // 0 to 1 (RSG-T328): new names, so that everybody starts at full
         public int language = Words.Auto;        // or English, Spanish, French, Korean (RSG-T318)
+        public string controls = "";             // what the player has moved to another key or button (RSG-T339); empty is as it comes
         public bool vsync = true;                // frames wait for the screen, so nothing tears (RSG-T176)
         // Graphics (RSG-T292), 0 to 1 where nothing else is said
         public int frameRate = 0;                // frames a second to hold; 0 is the screen's own
@@ -79,7 +80,7 @@ namespace StarGyre
 
         public static void ResetDefaults()
         {
-            data = new TuningData { language = D.language };     // not everybody could read their way back
+            data = new TuningData { language = D.language, controls = D.controls };     // not everybody could read, or steer, their way back
             Save();
             ApplyVSync();
         }

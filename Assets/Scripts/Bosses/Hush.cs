@@ -244,10 +244,10 @@ namespace StarGyre
             {
                 bool on = Of != null && Of.State == St.Fight && !Of.dying && Of.G.State == Game.Mode.Playing && Of.hush > 0f && Of.G.Player.Alive;
                 mute = Mathf.MoveTowards(mute, on ? Of.hush : 0f, Time.unscaledDeltaTime * (on ? 2.2f : Of != null && Of.loud ? 40f : 3.5f));
-                AudioListener.volume = 1f - 0.93f * mute;
+                AudioHub.I.Hush = 1f - 0.93f * mute;
             }
 
-            void OnDisable() => AudioListener.volume = 1f;
+            void OnDisable() { if (AudioHub.I != null) AudioHub.I.Hush = 1f; }
         }
 
         // ---------------------------------------------------------------- what it does

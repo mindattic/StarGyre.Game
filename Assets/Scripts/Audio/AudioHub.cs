@@ -46,7 +46,7 @@ namespace StarGyre
             AudioSource v = voices[next];
             next = (next + 1) % voices.Length;
             v.clip = c;
-            v.volume = volume * Tuning.D.effects;
+            v.volume = volume * Tuning.D.soundEffects;
             v.pitch = pitch * Random.Range(0.96f, 1.04f);
             v.Play();
         }
@@ -113,10 +113,15 @@ namespace StarGyre
         /// <summary>The music's level from the options (RSG-T182); call it when they change.</summary>
         public void SetVolumes()
         {
-            float v = Tuning.D.music * fade * (1f - 0.45f * under);
+            AudioListener.volume = Tuning.D.loudness * hush;
+            float v = Tuning.D.songs * fade * (1f - 0.45f * under);
             musicSource.volume = (ducked ? 0.18f : 0.52f) * v;
             score.Volume = (ducked ? 0.26f : 0.8f) * v;
         }
+
+        float hush = 1f;
+        /// <summary>All sound on top of the options' level, 0 to 1: a boss can take it away.</summary>
+        public float Hush { set { if (hush == value) return; hush = value; AudioListener.volume = Tuning.D.loudness * hush; } }
 
         float under;
         /// <summary>How far the music makes way for someone speaking, 0 to 1 (RSG-T324).</summary>

@@ -169,8 +169,8 @@ namespace StarGyre
                 typed = Mathf.Min(now.Text.Length, Mathf.FloorToInt(age * now.Pace));
                 // A blip about every third letter, none on spaces.
                 if (now.Voice == null && typed / 3 != was / 3 && typed > 0 && char.IsLetterOrDigit(now.Text[typed - 1])) Blip(now.Who.id);
-                mouth.volume = Mathf.Clamp01((length - age) / 0.2f) * Tuning.D.voices;       // cut off when the moment moves on, but never with a click
-                AudioHub.I.Under = Mathf.MoveTowards(Mathf.Clamp01(age * 4f), 0f, Mathf.Clamp01(1f - (length - age) * 2f)) * (now.Voice != null ? Mathf.Clamp01(Tuning.D.voices * 2f) : 0f);
+                mouth.volume = Mathf.Clamp01((length - age) / 0.2f) * Tuning.D.speech;       // cut off when the moment moves on, but never with a click
+                AudioHub.I.Under = Mathf.MoveTowards(Mathf.Clamp01(age * 4f), 0f, Mathf.Clamp01(1f - (length - age) * 2f)) * (now.Voice != null ? Mathf.Clamp01(Tuning.D.speech * 2f) : 0f);
                 if (age < length + Gap) return;
                 now = null;
                 mouth.Stop();
@@ -183,7 +183,7 @@ namespace StarGyre
             age = 0f;
             typed = 0;
             length = now.Length;
-            if (now.Voice != null) { mouth.clip = now.Voice; mouth.volume = Tuning.D.voices; mouth.Play(); }
+            if (now.Voice != null) { mouth.clip = now.Voice; mouth.volume = Tuning.D.speech; mouth.Play(); }
             height = 0f;
             Atmosphere.Swell(now.Cue);      // RSG-T291
             if (SelfTest.Active) Debug.Log($"[StarGyre] radio {now.Cue}: {now.Who.name}: {now.English}");
@@ -233,7 +233,7 @@ namespace StarGyre
         {
             // Machines speak on one note; people waver.
             voice.pitch = PitchOf(id) * (id == "works" ? 1f : Random.Range(0.94f, 1.07f));
-            voice.PlayOneShot(blip, 0.3f * Tuning.D.voices);
+            voice.PlayOneShot(blip, 0.3f * Tuning.D.speech);
         }
 
         static AudioClip MakeBlip()
