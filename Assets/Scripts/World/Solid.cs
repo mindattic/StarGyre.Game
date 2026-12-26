@@ -345,12 +345,23 @@ namespace StarGyre
             bodies.Clear(); List(boss, null, true, boss); mine.AddRange(bodies);
             bodies.Clear(); List(rail, null); theirs.AddRange(bodies);
             bodies.Clear(); bodies.AddRange(was);
+            // First what comes near the boss at all, then piece by piece.
+            if (mine.Count == 0) return;
+            Bounds whole = mine[0].R.bounds;
+            foreach (Body a in mine) whole.Encapsulate(a.R.bounds);
+            theirs.RemoveAll(b =>
+            {
+                if (!b.R.gameObject.activeInHierarchy) return true;
+                Bounds bb = b.R.bounds;
+                if (bb.min.z > whole.max.z || bb.max.z < whole.min.z || !b.Bent && !whole.Intersects(bb)) return true;
+                return !Beside(whole, b, rail);
+            });
+            if (theirs.Count == 0) return;
             foreach (Body a in mine)
             {
                 Bounds ba = a.R.bounds;
                 foreach (Body b in theirs)
                 {
-                    if (!b.R.gameObject.activeInHierarchy) continue;
                     Bounds bb = b.R.bounds;
                     if (bb.min.z > ba.max.z || bb.max.z < ba.min.z) continue;
                     if (!b.Bent && !ba.Intersects(bb)) continue;

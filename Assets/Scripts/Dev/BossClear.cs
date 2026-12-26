@@ -62,7 +62,7 @@ namespace StarGyre
             {
                 boss = Game.I.Boss;
                 if (boss != null && boss.State == Boss.St.Fight) break;
-                if (boss != null) Look(boss);
+                if (boss != null && Time.frameCount % LookEvery == 0) Look(boss);
                 yield return null;
             }
             if (boss == null) { Debug.LogWarning("[StarGyre] overlap " + stage + ": the fight never started"); yield break; }
