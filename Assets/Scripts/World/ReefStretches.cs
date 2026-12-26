@@ -323,9 +323,26 @@ namespace StarGyre
                 return p;
             }, rock, (r, e) => { float up = Mathf.Sin((e + 0.5f) / (n - 1f) * Tunnel.TwoPi); return Open(e, (r + 0.5f) * Half / 30f) ? -1 : Mathf.Clamp(Mathf.RoundToInt(2.2f - 1.4f * up + 1.5f * (Hash(e, 150) - 0.5f)), 0, 4); }, 1f);
             // What is seen through the holes in its sides: water with the last of the day in it.
-            Material blue = Shine(t => new Color(0.1f, 0.3f, 0.42f));
+            var water = new Material[12];
+            for (int i = 0; i < water.Length; i++) { Color c = Color.Lerp(new Color(0.02f, 0.085f, 0.15f), new Color(0.2f, 0.5f, 0.6f), Mathf.Pow(i / (water.Length - 1f), 1.6f)); water[i] = Shine(t => c); }
             await Slices.Breath;
-            Loft("Outside", Half, 12, r => { var p = new Vector2[9]; for (int i = 0; i < 9; i++) { float a = Mathf.Lerp(12f, 168f, i / 8f) * Mathf.Deg2Rad; p[i] = new Vector2(Mathf.Cos(a) * 47f, Mathf.Sin(a) * 40f); } return p; }, new[] { blue }, (r, e) => 0, 1f);
+            Loft("Outside", Half, 12, r =>
+            {
+                var p = new Vector2[49];
+                for (int i = 0; i < 49; i++) { float a = Mathf.Lerp(6f, 174f, i / 48f) * Mathf.Deg2Rad; p[i] = new Vector2(Mathf.Cos(a) * 47f, Mathf.Sin(a) * 40f); }
+                return p;
+            }, water, (r, e) => Mathf.Clamp((int)(Mathf.Sin(Mathf.Lerp(6f, 174f, (e + 0.5f) / 48f) * Mathf.Deg2Rad) * 13f - 1.5f), 0, 11), 1f);
+            await Slices.Breath;
+            // Broken shelf all round each hole, so that it was torn open and not cut.
+            Transform rim = Node("Torn Rim", Vector3.zero);
+            for (int h = 0; h < 2; h++)
+                for (int i = 0; i < 22; i++)
+                {
+                    float q = i / 22f * 4f, along = q < 1f ? q : q < 2f ? 1f : q < 3f ? 3f - q : 0f, over = q < 1f ? 0f : q < 2f ? q - 1f : q < 3f ? 1f : 4f - q;
+                    float ang = (h == 0 ? Mathf.Lerp(24f, 58f, over) : Mathf.Lerp(118f, 152f, over)) * Mathf.Deg2Rad, z = Half * (h == 0 ? Mathf.Lerp(0.2f, 0.36f, along) : Mathf.Lerp(0.66f, 0.84f, along)), size = 2.1f + 1.7f * Hash(i, 620 + h);
+                    Part(rim, "Torn Rock", StarGyre.Stones.Mesh(1f, 1, 0.3f, i + 7 * h), rock[1 + i % 3], new Vector3(Mathf.Cos(ang) * 33.5f, Mathf.Sin(ang) * 20.5f, z), new Vector3(50f * i, 80f * i, 30f * i), new Vector3(size, size, size * 1.4f));
+                }
+            Strew(rim, Half);
             await Slices.Breath;
             for (int c = 0; c < 2; c++) for (int k = 0; k < 2; k++)
                 {
