@@ -189,7 +189,7 @@ namespace StarGyre
 
         public Works Put(int slot, Mesh m, Vector3 at, Quaternion q, Vector3 size)
         {
-            if (!cuts.TryGetValue(m, out Vector3[] src)) cuts[m] = src = m.vertices;      // MeshKit's meshes are loose triangles, in order
+            if (!cuts.TryGetValue(m, out Vector3[] src)) cuts[m] = src = Loose(m);
             lay = keep != null ? Random.value * 0.024f : 0f;
             List<Vector3> to = v[slot] ?? (v[slot] = new List<Vector3>(1024));
             foreach (Vector3 p in src)
@@ -199,6 +199,16 @@ namespace StarGyre
                 to.Add(keep != null ? keep(r) : r);
             }
             return this;
+        }
+
+        /// <summary>A mesh's triangles, three corners each: rocks share theirs.</summary>
+        static Vector3[] Loose(Mesh m)
+        {
+            Vector3[] v = m.vertices;
+            int[] t = m.triangles;
+            var all = new Vector3[t.Length];
+            for (int i = 0; i < t.Length; i++) all[i] = v[t[i]];
+            return all;
         }
 
         public Works Box(int slot, Vector3 at, float deg, Vector3 size) => Put(slot, MeshKit.Box(Vector3.one), at, Quaternion.Euler(0f, 0f, deg), size);
