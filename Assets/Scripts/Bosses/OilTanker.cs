@@ -442,7 +442,11 @@ namespace StarGyre
             {
                 if (c.Part != p) continue;
                 c.Gone = true;
-                fires.Add(new SoftJet(body, c.At + new Vector3(0f, 0.1f, 0f), new Vector3(0f, 1f, 0.15f), 1.5f, 4f, Fire, 0.9f));
+                // Torn open and burning, no two alike: some gout, some only smoulder (RSG-T336).
+                float torn = Forms.Hash(Mathf.RoundToInt(c.At.x * 10f), 7), lean = Forms.Hash(Mathf.RoundToInt(c.At.x * 10f), 31) * 2f - 1f;
+                Vector3 from = c.At + new Vector3(lean * 0.9f, -0.2f + 0.3f * torn, 1.4f * (torn - 0.3f));
+                if (torn > 0.45f) fires.Add(new SoftJet(body, from, new Vector3(lean * 0.8f, 1f, 0.5f), 1f + 1.2f * torn, 2.2f + 3.4f * torn, Fire, 0.9f));
+                WreckFire.On(body, from, 4f + 5f * torn);
                 Bones.Shed(c.Gun.T, new Vector3(c.At.x * 0.35f, 5f, -3f));
             }
             smoke.Rate += 0.15f;
