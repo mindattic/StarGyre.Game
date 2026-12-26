@@ -19,6 +19,7 @@ namespace StarGyre
         float after;
         bool spikes;
         int told, again;
+        double clock;
         int frames;
         readonly List<(string name, ProfilerRecorder r)> on = new List<(string, ProfilerRecorder)>();
         double[] sum;
@@ -64,9 +65,11 @@ namespace StarGyre
             if (spikes)
             {
                 // The engine's own count of a frame is ready one frame later than the clock's, so both are told.
-                if (Time.unscaledDeltaTime >= 0.1f && told < 12) { told++; again = 2; }
+                if (Time.unscaledDeltaTime >= 0.1f && told < 12) { told++; again = 6; }
+                double now = System.Diagnostics.Stopwatch.GetTimestamp() * 1000.0 / System.Diagnostics.Stopwatch.Frequency, real = now - clock;
+                clock = now;
                 if (again-- <= 0) return;
-                var one = new StringBuilder($"[StarGyre] spike of {Time.unscaledDeltaTime * 1000f:0} ms at {Time.unscaledTime:0.0} s, frame {Time.frameCount}:\n");
+                var one = new StringBuilder($"[StarGyre] spike of {Time.unscaledDeltaTime * 1000f:0} ms ({real:0} by the machine's own clock) at {Time.unscaledTime:0.0} s, frame {Time.frameCount}:\n");
                 foreach (var x in on.Where(o => o.r.Valid && o.r.LastValue > 3000000 && o.r.LastValue < 20000000000L).OrderByDescending(o => o.r.LastValue).Take(45)) one.Append((x.r.LastValue * 1e-6).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append("  ").Append(x.name).Append('\n');
                 Debug.Log(one.ToString());
                 return;
