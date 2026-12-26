@@ -376,7 +376,7 @@ namespace StarGyre
                 float rib = r == 0 || r == 1 ? 1.1f : 0f;
                 for (int i = 0; i <= sides; i++) { float a = i * Tunnel.TwoPi / sides, far = 26f - rib - (i % 4 == 0 ? 0.9f : 0f); o[i] = new Vector2(Mathf.Cos(a) * far, Mathf.Sin(a) * far); }
                 return o;
-            }, new[] { dark, frame[0], steel }, (r, e) => r <= 1 ? 1 : e % 4 == 0 || e % 4 == 3 ? 0 : (r + e / 4) % 3 == 0 ? 2 : 0, -1f);
+            }, new[] { dark, frame[0], steel }, (r, e) => r <= 1 ? 1 : e % 4 == 0 || e % 4 == 3 ? 0 : (r + e / 4) % 3 == 0 ? 2 : 0, 1f);
             for (int n = 0; n < Conduits; n++)
             {
                 await Slices.Breath;
